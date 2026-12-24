@@ -3,6 +3,22 @@ import { describe, expect, it } from 'vitest';
 import { TableList } from './TableList';
 
 describe('TableList filters', () => {
+  it('labels the visibility button without displaying the Fields text', () => {
+    const markup = renderToStaticMarkup(
+      <TableList
+        rows={[]}
+        columns={[]}
+        rowKey={() => ''}
+        visibleKeys={[]}
+        onVisibleKeysChange={() => {}}
+        emptyMessage="No records"
+      />,
+    );
+
+    expect(markup).toContain('aria-label="Visible fields"');
+    expect(markup).not.toContain(' Fields</button>');
+  });
+
   it('places a search field before the filter control when searchable fields are supplied', () => {
     const markup = renderToStaticMarkup(
       <TableList

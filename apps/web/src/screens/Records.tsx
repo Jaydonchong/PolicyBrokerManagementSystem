@@ -63,6 +63,33 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
         </>
       ),
     },
+    ...(kind === 'customers'
+      ? [
+          {
+            key: 'address',
+            label: 'Full address',
+            render: (record: InsuranceRecord) =>
+              [record.address, record.state, record.postcode]
+                .filter((part) => part?.trim())
+                .join(', ') || '—',
+          },
+          {
+            key: 'contact',
+            label: 'Main contact',
+            render: (record: InsuranceRecord) => record.contact || '—',
+          },
+          {
+            key: 'state',
+            label: 'State',
+            render: (record: InsuranceRecord) => record.state || '—',
+          },
+          {
+            key: 'email',
+            label: 'Primary email',
+            render: (record: InsuranceRecord) => record.email || '—',
+          },
+        ]
+      : []),
     ...(kind === 'users'
       ? [
           { key: 'alias', label: 'Alias', render: (record: InsuranceRecord) => '@' + record.alias },
@@ -108,6 +135,29 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
             key: 'expiry',
             label: 'Expiry',
             render: (record: InsuranceRecord) => formatDate(record.expiryDate),
+          },
+        ]
+      : []),
+    ...(kind === 'quotes'
+      ? [
+          {
+            key: 'createdBy',
+            label: 'Created by',
+            render: (record: InsuranceRecord) => related(record.createdBy),
+          },
+        ]
+      : []),
+    ...(kind === 'policies'
+      ? [
+          {
+            key: 'issuingDate',
+            label: 'Issuing date',
+            render: (record: InsuranceRecord) => formatDate(record.issuingDate),
+          },
+          {
+            key: 'effectiveDate',
+            label: 'Effective date',
+            render: (record: InsuranceRecord) => formatDate(record.effectiveDate),
           },
         ]
       : []),

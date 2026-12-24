@@ -108,8 +108,8 @@ a {
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
-.nav-group button,
-.settings-nav button,
+.nav-group a,
+.settings-nav a,
 .reset-button {
   border: 0;
   background: transparent;
@@ -120,18 +120,22 @@ a {
   font-weight: 550;
   white-space: nowrap;
 }
-.nav-group button:focus-visible,
-.settings-nav button:focus-visible,
+.nav-group a,
+.settings-nav a {
+  text-decoration: none;
+}
+.nav-group a:focus-visible,
+.settings-nav a:focus-visible,
 .reset-button:focus-visible {
   outline-offset: -3px;
 }
-.nav-group button:hover,
-.settings-nav button:hover,
+.nav-group a:hover,
+.settings-nav a:hover,
 .reset-button:hover {
   background: var(--q-soft);
 }
-.nav-group .nav-active,
-.settings-nav .nav-active {
+.nav-group a[aria-current='page'],
+.settings-nav a[aria-current='page'] {
   background: var(--q-soft);
   color: var(--q-ink);
   font-weight: 700;
@@ -344,7 +348,7 @@ a {
   .settings-nav {
     padding-right: 8px;
   }
-  .settings-nav button {
+  .settings-nav a {
     white-space: normal;
   }
   .settings-content .filter-panel,

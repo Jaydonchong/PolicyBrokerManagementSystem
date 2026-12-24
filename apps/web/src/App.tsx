@@ -1,5 +1,6 @@
 import { DocumentList, EnumEditor, Select } from '@qbe/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   entityKinds,
   entityLabels,
@@ -12,9 +13,9 @@ import {
 import { createSeedData } from './data/seed';
 import { loadPrototypeData, savePrototypeData } from './data/storage';
 import {
-  hashForPage,
   isSettingsSection,
-  pageFromHash,
+  pageFromPath,
+  pathForPage,
   settingsSections,
   type Page,
 } from './navigation';
@@ -63,22 +64,36 @@ function isReferenced(record: InsuranceRecord, records: InsuranceRecord[]): bool
 export function App() {
   const [data, setData] = useState(loadPrototypeData);
   const dataRef = useRef(data);
-  const [page, setPage] = useState<Page>(() => pageFromHash(window.location.hash));
+  const location = useLocation();
+  const navigateTo = useNavigate();
+  const page = pageFromPath(location.pathname);
   const [mode, setMode] = useState<Mode>({ type: 'list' });
   const [notice, setNotice] = useState('');
   const [documentOwner, setDocumentOwner] = useState<string | null>(null);
   const [openedDocument, setOpenedDocument] = useState<string | null>(null);
 
-  useEffect(() => {
-    function onHashChange() {
-      setPage(pageFromHash(window.location.hash));
-      setMode({ type: 'list' });
-      setOpenedDocument(null);
-      setNotice('');
-    }
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+  const resetPageView = useCallback(() => {
+    setMode({ type: 'list' });
+    setOpenedDocument(null);
+    setNotice('');
   }, []);
+
+  useEffect(() => {
+    window.addEventListener('popstate', resetPageView);
+    return () => window.removeEventListener('popstate', resetPageView);
+  }, [resetPageView]);
+
+  function handlePageLinkClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    ) {
+      resetPageView();
+    }
+  }
 
   function commit(update: (previous: PrototypeData) => PrototypeData): boolean {
     const next = update(dataRef.current);
@@ -102,12 +117,8 @@ export function App() {
   }
 
   function navigate(next: Page) {
-    setPage(next);
-    setMode({ type: 'list' });
-    setOpenedDocument(null);
-    setNotice('');
-    const hash = hashForPage(next);
-    if (window.location.hash !== hash) window.location.hash = hash;
+    resetPageView();
+    navigateTo(pathForPage(next));
   }
 
   function saveRecord(record: InsuranceRecord) {
@@ -175,6 +186,11 @@ export function App() {
   );
   const entityPage = entityKinds.includes(page as EntityKind) ? (page as EntityKind) : null;
 
+  if (location.pathname === '/') return <Navigate to="/dashboard" replace />;
+  if (location.pathname === '/settings' || location.pathname === '/settings/') {
+    return <Navigate to={pathForPage('companies')} replace />;
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -186,28 +202,23 @@ export function App() {
         </div>
         <nav aria-label="Main navigation">
           <div className="nav-group" role="group" aria-label="Workspace">
-            <button
-              className={page === 'overview' ? 'nav-active' : ''}
-              aria-current={page === 'overview' ? 'page' : undefined}
-              type="button"
-              onClick={() => navigate('overview')}
-            >
-              Overview
-            </button>
+            <NavLink end caseSensitive to={pathForPage('dashboard')} onClick={handlePageLinkClick}>
+              Dashboard
+            </NavLink>
           </div>
           <div className="nav-group" role="group" aria-label="Records">
             {entityKinds
               .filter((kind) => !isSettingsSection(kind))
               .map((kind) => (
-                <button
+                <NavLink
+                  end
+                  caseSensitive
                   key={kind}
-                  className={page === kind ? 'nav-active' : ''}
-                  aria-current={page === kind ? 'page' : undefined}
-                  type="button"
-                  onClick={() => navigate(kind)}
+                  to={pathForPage(kind)}
+                  onClick={handlePageLinkClick}
                 >
                   {entityLabels[kind].plural}
-                </button>
+                </NavLink>
               ))}
           </div>
           <div className="nav-group" role="group" aria-label="Configuration">
@@ -217,24 +228,23 @@ export function App() {
                 ['controls', 'Shared controls'],
               ] as const
             ).map(([key, label]) => (
-              <button
+              <NavLink
+                end
+                caseSensitive
                 key={key}
-                className={page === key ? 'nav-active' : ''}
-                aria-current={page === key ? 'page' : undefined}
-                type="button"
-                onClick={() => navigate(key)}
+                to={pathForPage(key)}
+                onClick={handlePageLinkClick}
               >
                 {label}
-              </button>
+              </NavLink>
             ))}
-            <button
-              className={isSettingsSection(page) ? 'nav-active' : ''}
+            <Link
+              to={pathForPage('companies')}
               aria-current={isSettingsSection(page) ? 'page' : undefined}
-              type="button"
-              onClick={() => navigate('companies')}
+              onClick={handlePageLinkClick}
             >
               Settings
-            </button>
+            </Link>
           </div>
           <button className="reset-button" type="button" onClick={reset}>
             Reset sample data
@@ -258,21 +268,36 @@ export function App() {
             <nav className="settings-nav" aria-label="Settings sections">
               <span className="eyebrow">Sections</span>
               {settingsSections.map((section) => (
-                <button
+                <NavLink
+                  end
+                  caseSensitive
                   key={section}
-                  type="button"
-                  className={page === section ? 'nav-active' : ''}
-                  aria-current={page === section ? 'page' : undefined}
-                  onClick={() => navigate(section)}
+                  to={pathForPage(section)}
+                  onClick={handlePageLinkClick}
                 >
                   {section === 'options' ? 'Option values' : entityLabels[section].plural}
-                </button>
+                </NavLink>
               ))}
             </nav>
           )}
           <div className={isSettingsSection(page) ? 'settings-content' : undefined}>
-            {page === 'overview' && (
+            {page === 'dashboard' && (
               <Dashboard data={data} onPolicies={() => navigate('policies')} />
+            )}
+            {page === null && (
+              <section className="screen">
+                <h1>Page not found</h1>
+                <p>The requested page does not exist.</p>
+                <div>
+                  <Link
+                    className="q-button q-primary"
+                    to={pathForPage('dashboard')}
+                    onClick={handlePageLinkClick}
+                  >
+                    Go to dashboard
+                  </Link>
+                </div>
+              </section>
             )}
             {entityPage && mode.type === 'list' && (
               <Records

@@ -48,7 +48,6 @@ export function RecordDetails({
             {entityLabels[record.kind].singular} · {record.reference}
           </span>
           <h1>{record.name}</h1>
-          <StatusBadge label={status} tone={statusTone(status)} />
         </div>
         <div className="heading-actions">
           <button className="q-button" type="button" onClick={onDelete}>
@@ -60,20 +59,28 @@ export function RecordDetails({
         </div>
       </div>
       <dl className="q-surface detail-grid">
-        {fieldsByKind[record.kind].map((field) => {
-          const value = record[field.key];
-          const display = field.relationship
-            ? (records.find((item) => item.id === value)?.name ?? '—')
-            : field.input === 'date'
-              ? formatDate(value)
-              : value || '—';
-          return (
-            <div key={field.key}>
-              <dt>{field.label}</dt>
-              <dd>{display}</dd>
-            </div>
-          );
-        })}
+        {fieldsByKind[record.kind]
+          .filter((field) => field.key !== 'status')
+          .map((field) => {
+            const value = record[field.key];
+            const display = field.relationship
+              ? (records.find((item) => item.id === value)?.name ?? '—')
+              : field.input === 'date'
+                ? formatDate(value)
+                : value || '—';
+            return (
+              <div key={field.key}>
+                <dt>{field.label}</dt>
+                <dd>{display}</dd>
+              </div>
+            );
+          })}
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <StatusBadge label={status} tone={statusTone(status)} />
+          </dd>
+        </div>
         {record.kind === 'invoices' && (
           <div>
             <dt>Total (MYR)</dt>

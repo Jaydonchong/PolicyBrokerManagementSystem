@@ -19,6 +19,7 @@ Components receive values and report changes through callbacks where applicable.
 | [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)          | Display document metadata and add, open or remove documents.        | `documents`, `onAdd`, `onOpen`, `onRemove`                                        |
 | [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                         | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                        |
 | [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)    | Display a line or bar chart with a data table.                      | `title`, `kind`, `points`                                                         |
+| [`Dialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Dialog/Dialog.tsx)                            | Display a modal or mobile bottom drawer.                            | `open`, `onOpenChange`, `title`, `description`, `children`, `footer`              |
 
 ## Component behavior
 
@@ -42,14 +43,18 @@ Components receive values and report changes through callbacks where applicable.
   Use `<strong>` and `<em>` in `subtext` for bold and italic text.
 - `DocumentList` delegates file handling to the caller.
 - `AnalyticsChart` accepts `line` or `bar` and exposes chart values in a table.
+- `Dialog` opens as a centered modal above 560px and a content-height bottom drawer at 560px and below.
+  The caller owns `open` and handles dismissal through `onOpenChange`.
+  Escape, the close button and the backdrop request dismissal.
+  The body scrolls when content exceeds the available height.
 
 ## Public types
 
-| Group    | Exported types                                                                                                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Controls | `TextFilterProps`, `SelectOption`, `SelectProps`, `MultiSelectProps`                                                                                                                                   |
-| Dates    | `ISODate`, `DatePickerProps`, `DateRange`, `DateRangePickerProps`                                                                                                                                      |
-| Display  | `TableColumn`, `TableListProps`, `SubmissionFormProps`, `EnumEditorProps`, `StatusBadgeProps`, `BannerProps`, `DocumentItem`, `DocumentListProps`, `KpiCardProps`, `ChartPoint`, `AnalyticsChartProps` |
+| Group    | Exported types                                                                                                                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Controls | `TextFilterProps`, `SelectOption`, `SelectProps`, `MultiSelectProps`                                                                                                                                                  |
+| Dates    | `ISODate`, `DatePickerProps`, `DateRange`, `DateRangePickerProps`                                                                                                                                                     |
+| Display  | `TableColumn`, `TableListProps`, `SubmissionFormProps`, `EnumEditorProps`, `StatusBadgeProps`, `BannerProps`, `DocumentItem`, `DocumentListProps`, `KpiCardProps`, `ChartPoint`, `AnalyticsChartProps`, `DialogProps` |
 
 Before adding a component, check the registry for a component that can be reused or extended.
 Update the registry when a shared component or its public props change.

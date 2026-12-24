@@ -56,7 +56,6 @@ a {
 }
 .app-header {
   background: var(--q-paper);
-  border-bottom: 1px solid var(--q-line);
   padding: 6px clamp(16px, 3vw, 40px);
   display: flex;
   align-items: center;
@@ -148,16 +147,6 @@ a {
 .main-content {
   min-width: 0;
   padding: 0 clamp(16px, 3vw, 40px) 48px;
-}
-.topbar {
-  min-height: 62px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--q-line);
-  color: var(--q-muted);
-  font-weight: 600;
 }
 .settings-layout {
   display: grid;

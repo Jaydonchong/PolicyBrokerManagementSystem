@@ -25,13 +25,7 @@ export function SharedControls({ records }: { records: InsuranceRecord[] }) {
   }
   return (
     <section className="screen">
-      <div className="screen-heading">
-        <div>
-          <span className="eyebrow">Component examples</span>
-          <h1>Shared controls</h1>
-          <p>Explore the available inputs.</p>
-        </div>
-      </div>
+      <h1>Shared controls</h1>
       <div className="control-grid">
         <div className="q-surface control-example">
           <h2>Single date</h2>

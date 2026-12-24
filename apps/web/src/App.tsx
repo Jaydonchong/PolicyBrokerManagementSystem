@@ -253,9 +253,6 @@ export function App() {
         </nav>
       </header>
       <main className="main-content">
-        <div className="topbar">
-          <span>{isSettingsSection(page) ? 'Settings' : 'Insurance operations'}</span>
-        </div>
         {notice && (
           <div className="notice" role="status">
             <span>{notice}</span>
@@ -356,13 +353,7 @@ export function App() {
             )}
             {page === 'options' && (
               <section className="screen">
-                <div className="screen-heading">
-                  <div>
-                    <span className="eyebrow">Configuration</span>
-                    <h1>Option values</h1>
-                    <p>Manage option values used in record forms.</p>
-                  </div>
-                </div>
+                <h1>Option values</h1>
                 <p>Removing an option preserves values on existing records.</p>
                 {optionKeys.map((key) => (
                   <section className="q-surface control-example" key={key}>
@@ -394,13 +385,7 @@ export function App() {
             )}
             {page === 'documents' && (
               <section className="screen">
-                <div className="screen-heading">
-                  <div>
-                    <span className="eyebrow">Records</span>
-                    <h1>Documents</h1>
-                    <p>Manage documents attached to a record. Files are limited to 1 MB each.</p>
-                  </div>
-                </div>
+                <h1>Documents</h1>
                 <div className="q-surface control-example">
                   <Select
                     label="Record"

@@ -166,11 +166,7 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
   return (
     <section className="screen">
       <div className="screen-heading">
-        <div>
-          <span className="eyebrow">Records</span>
-          <h1>{entityLabels[kind].plural}</h1>
-          <p>Search and manage {entityLabels[kind].plural.toLowerCase()}.</p>
-        </div>
+        <h1>{entityLabels[kind].plural}</h1>
         <div className="heading-actions">
           <button className="q-button q-primary" type="button" onClick={onNew}>
             + New {entityLabels[kind].singular.toLowerCase()}

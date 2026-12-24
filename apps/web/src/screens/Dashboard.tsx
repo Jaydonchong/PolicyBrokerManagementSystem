@@ -30,16 +30,7 @@ export function Dashboard({ data, onPolicies }: { data: PrototypeData; onPolicie
   ];
   return (
     <section className="screen">
-      <div className="screen-heading">
-        <div>
-          <span className="eyebrow">Dashboard · 17 Dec 2026</span>
-          <h1>Policy attention</h1>
-          <p>Track policy expiry and issuance.</p>
-        </div>
-        <button className="q-button q-primary" type="button" onClick={onPolicies}>
-          View policies
-        </button>
-      </div>
+      <h1 className="q-sr-only">Dashboard</h1>
       {within(7) > 0 && (
         <Banner
           variant="warning"
@@ -74,11 +65,6 @@ export function Dashboard({ data, onPolicies }: { data: PrototypeData; onPolicie
           value={pending.length}
           detail="Since creation"
         />
-      </div>
-      <div className="section-heading">
-        <span className="eyebrow">Analytics · sample data</span>
-        <h2>Patterns behind the counts</h2>
-        <p>Weekly issue history and non-overlapping expiry bands.</p>
       </div>
       <div className="chart-grid">
         <AnalyticsChart title="Policies issued by week" kind="line" points={data.weeklyIssues} />

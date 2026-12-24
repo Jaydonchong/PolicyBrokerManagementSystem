@@ -233,19 +233,9 @@ a {
 .notice {
   margin-top: 14px;
 }
-.filter-panel {
-  padding: 14px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  align-items: end;
-}
 .range-filter {
   display: grid;
   gap: 5px;
-}
-.filter-panel > .q-button {
-  justify-self: start;
 }
 .control-example,
 .detail-grid {
@@ -332,9 +322,6 @@ a {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .filter-panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 800px) {
   .settings-layout {
@@ -347,7 +334,6 @@ a {
   .settings-nav button {
     white-space: normal;
   }
-  .settings-content .filter-panel,
   .settings-content .form-grid,
   .settings-content .detail-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -360,7 +346,6 @@ a {
   .control-grid,
   .form-grid,
   .detail-grid,
-  .filter-panel,
   .invoice-item {
     grid-template-columns: 1fr;
   }

@@ -8,6 +8,7 @@ import {
   type InsuranceRecord,
   type InvoiceItem,
 } from '../data/model';
+import type { OptionValues } from '../data/optionValues';
 import { validateQuoteDates } from '../data/validation';
 
 interface RecordFormProps {
@@ -15,6 +16,7 @@ interface RecordFormProps {
   record?: InsuranceRecord;
   records: InsuranceRecord[];
   followUpOptions: string[];
+  optionValues: OptionValues;
   onSave: (record: InsuranceRecord) => void;
   onCancel: () => void;
 }
@@ -44,6 +46,8 @@ function optionsFor(
   field: FieldDefinition,
   records: InsuranceRecord[],
   followUpOptions: string[],
+  optionValues: OptionValues,
+  existingValue?: string,
 ): SelectOption[] {
   if (field.relationship) {
     return records
@@ -54,7 +58,14 @@ function optionsFor(
         description: record.alias ? '@' + record.alias : undefined,
       }));
   }
-  return (field.key === 'followUp' ? followUpOptions : (field.options ?? [])).map((value) => ({
+  const values = field.optionKey
+    ? optionValues[field.optionKey]
+    : field.key === 'followUp'
+      ? followUpOptions
+      : [];
+  const available =
+    existingValue && !values.includes(existingValue) ? [...values, existingValue] : values;
+  return available.map((value) => ({
     value,
     label: value,
   }));
@@ -65,6 +76,7 @@ export function RecordForm({
   record,
   records,
   followUpOptions,
+  optionValues,
   onSave,
   onCancel,
 }: RecordFormProps) {
@@ -150,7 +162,13 @@ export function RecordForm({
               ) : field.input === 'select' || field.input === 'relationship' ? (
                 <Select
                   label={label}
-                  options={optionsFor(field, records, followUpOptions)}
+                  options={optionsFor(
+                    field,
+                    records,
+                    followUpOptions,
+                    optionValues,
+                    record?.[field.key],
+                  )}
                   value={value || null}
                   searchable={field.relationship === 'customers'}
                   display={field.display}

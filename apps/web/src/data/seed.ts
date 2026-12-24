@@ -1,4 +1,5 @@
 import type { InsuranceRecord, PrototypeData } from './model';
+import { defaultOptionValues } from './optionValues';
 
 const records: InsuranceRecord[] = [
   {
@@ -257,6 +258,7 @@ const records: InsuranceRecord[] = [
 export function createSeedData(): PrototypeData {
   return {
     records: structuredClone(records),
+    optionValues: defaultOptionValues(),
     followUpOptions: ['Follow up next year', 'Waiting for client', 'Not proceeding'],
     weeklyIssues: [3, 2, 4, 5, 3, 6, 4, 7, 5, 8, 4, 2].map((value, index) => ({
       label: new Date(Date.UTC(2026, 8, 28 + index * 7)).toLocaleDateString('en-GB', {

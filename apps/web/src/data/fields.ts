@@ -1,4 +1,5 @@
 import type { EntityKind, InsuranceRecord } from './model';
+import type { OptionKey } from './optionValues';
 
 export type StringField = {
   [K in keyof InsuranceRecord]-?: InsuranceRecord[K] extends string | undefined ? K : never;
@@ -9,7 +10,7 @@ export interface FieldDefinition {
   label: string;
   input?: 'date' | 'select' | 'relationship' | 'textarea';
   required?: boolean;
-  options?: string[];
+  optionKey?: OptionKey;
   relationship?: EntityKind;
   display?: 'text' | 'chip' | 'user';
   readOnly?: boolean;
@@ -64,7 +65,7 @@ const insuranceClass: FieldDefinition = {
   key: 'insuranceClass',
   label: 'Insurance class',
   input: 'select',
-  options: ['Car', 'Marine', 'Default'],
+  optionKey: 'insuranceClass',
   required: true,
 };
 const description: FieldDefinition = {
@@ -88,14 +89,14 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       key: 'role',
       label: 'Access',
       input: 'select',
-      options: ['Admin', 'Editor', 'Read only'],
+      optionKey: 'userAccess',
       required: true,
     },
     {
       key: 'status',
       label: 'Status',
       input: 'select',
-      options: ['Active', 'Inactive'],
+      optionKey: 'userStatus',
       required: true,
     },
   ],
@@ -125,7 +126,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       key: 'renewable',
       label: 'Renewable',
       input: 'select',
-      options: ['Renewable', 'Non-renewable'],
+      optionKey: 'renewable',
       required: true,
     },
     { key: 'rootPolicyId', label: 'Root policy', input: 'relationship', relationship: 'policies' },
@@ -167,7 +168,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       key: 'status',
       label: 'Status',
       input: 'select',
-      options: ['Draft', 'Open', 'Part paid', 'Paid', 'Cancelled'],
+      optionKey: 'invoiceStatus',
       required: true,
     },
     description,
@@ -186,7 +187,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       key: 'endorsementType',
       label: 'Type',
       input: 'select',
-      options: ['Premium', 'Non-premium'],
+      optionKey: 'endorsementType',
       required: true,
     },
     { key: 'change', label: 'Change', required: true },

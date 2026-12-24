@@ -1,4 +1,5 @@
 import type { DocumentItem } from '@qbe/ui';
+import type { OptionValues } from './optionValues';
 
 export const entityKinds = [
   'users',
@@ -77,6 +78,7 @@ export interface StoredDocument extends DocumentItem {
 
 export interface PrototypeData {
   records: InsuranceRecord[];
+  optionValues: OptionValues;
   followUpOptions: string[];
   weeklyIssues: { label: string; value: number }[];
 }

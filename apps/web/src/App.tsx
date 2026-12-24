@@ -11,6 +11,7 @@ import {
   type StoredDocument,
 } from './data/model';
 import { createSeedData } from './data/seed';
+import { optionGroups, optionKeys } from './data/optionValues';
 import { loadPrototypeData, savePrototypeData } from './data/storage';
 import {
   isSettingsSection,
@@ -323,6 +324,7 @@ export function App() {
                   record={current}
                   records={data.records}
                   followUpOptions={data.followUpOptions}
+                  optionValues={data.optionValues}
                   onSave={saveRecord}
                   onCancel={() =>
                     setMode(current ? { type: 'view', id: current.id } : { type: 'list' })
@@ -358,30 +360,36 @@ export function App() {
                   <div>
                     <span className="eyebrow">Configuration</span>
                     <h1>Option values</h1>
-                    <p>Manage the follow-up options available on quotes.</p>
+                    <p>Manage option values used in record forms.</p>
                   </div>
                 </div>
-                <div className="q-surface control-example">
-                  <h2>Quote follow-up</h2>
-                  <p>Removing an option preserves values on existing records.</p>
-                  <EnumEditor
-                    options={data.followUpOptions.map((value) => ({ value, label: value }))}
-                    onAdd={(label) =>
-                      commit((previous) => ({
-                        ...previous,
-                        followUpOptions: [...new Set([...previous.followUpOptions, label])],
-                      }))
-                    }
-                    onRemove={(value) =>
-                      commit((previous) => ({
-                        ...previous,
-                        followUpOptions: previous.followUpOptions.filter(
-                          (option) => option !== value,
-                        ),
-                      }))
-                    }
-                  />
-                </div>
+                <p>Removing an option preserves values on existing records.</p>
+                {optionKeys.map((key) => (
+                  <section className="q-surface control-example" key={key}>
+                    <h2>{optionGroups[key].label}</h2>
+                    <EnumEditor
+                      options={data.optionValues[key].map((value) => ({ value, label: value }))}
+                      onAdd={(label) =>
+                        commit((previous) => ({
+                          ...previous,
+                          optionValues: {
+                            ...previous.optionValues,
+                            [key]: [...new Set([...previous.optionValues[key], label])],
+                          },
+                        }))
+                      }
+                      onRemove={(value) =>
+                        commit((previous) => ({
+                          ...previous,
+                          optionValues: {
+                            ...previous.optionValues,
+                            [key]: previous.optionValues[key].filter((option) => option !== value),
+                          },
+                        }))
+                      }
+                    />
+                  </section>
+                ))}
               </section>
             )}
             {page === 'documents' && (

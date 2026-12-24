@@ -32,6 +32,8 @@ Components receive values and report changes through callbacks where applicable.
 - `TableList` uses `TableColumn<T>` render functions.
   Set `hideable: false` for columns that must remain visible.
   Supply `filters` with an applied count and content to display the filter control in the toolbar.
+  Supply `searchFields` with row accessors to search the returned values.
+- `TextFilter` supports `hideLabel` to visually hide the accessible label.
 - `SubmissionForm` receives field content as children and displays the caller's validation state.
   The caller owns field values and persistence.
 - `StatusBadge` accepts `neutral`, `info`, `success`, `warning` or `danger` tones.

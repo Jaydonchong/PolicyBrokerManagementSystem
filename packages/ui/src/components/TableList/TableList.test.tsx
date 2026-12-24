@@ -3,6 +3,24 @@ import { describe, expect, it } from 'vitest';
 import { TableList } from './TableList';
 
 describe('TableList filters', () => {
+  it('places a search field before the filter control when searchable fields are supplied', () => {
+    const markup = renderToStaticMarkup(
+      <TableList
+        rows={[{ name: 'Marine' }]}
+        columns={[]}
+        rowKey={(row) => row.name}
+        visibleKeys={[]}
+        onVisibleKeysChange={() => {}}
+        emptyMessage="No records"
+        searchFields={[(row) => row.name]}
+        filters={{ count: 0, content: <span>Filter options</span> }}
+      />,
+    );
+
+    expect(markup).toContain('type="search"');
+    expect(markup.indexOf('type="search"')).toBeLessThan(markup.indexOf('aria-label="Filters"'));
+  });
+
   it('shows an accessible filter button without a count when no filters are applied', () => {
     const markup = renderToStaticMarkup(
       <TableList

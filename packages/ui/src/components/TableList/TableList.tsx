@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
+import { TextFilter } from '../TextFilter/TextFilter';
 import './styles.scss';
 
 export interface TableColumn<T> {
@@ -16,6 +17,7 @@ export interface TableListProps<T> {
   onVisibleKeysChange: (keys: string[]) => void;
   emptyMessage: string;
   filters?: { count: number; content: ReactNode };
+  searchFields?: ((row: T) => string | number | null | undefined)[];
 }
 
 export function TableList<T>({
@@ -26,11 +28,24 @@ export function TableList<T>({
   onVisibleKeysChange,
   emptyMessage,
   filters,
+  searchFields,
 }: TableListProps<T>) {
   const filterPanelId = useId();
   const filterButton = useRef<HTMLButtonElement>(null);
   const [showColumns, setShowColumns] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [query, setQuery] = useState('');
+  const search = query.trim().toLowerCase();
+  const matchingRows =
+    search && searchFields?.length
+      ? rows.filter((row) =>
+          searchFields.some((field) =>
+            String(field(row) ?? '')
+              .toLowerCase()
+              .includes(search),
+          ),
+        )
+      : rows;
   const visible = columns.filter(
     (column) => column.hideable === false || visibleKeys.includes(column.key),
   );
@@ -59,13 +74,24 @@ export function TableList<T>({
         }}
       >
         <span className="q-muted">
-          {rows.length} {rows.length === 1 ? 'record' : 'records'}
+          {matchingRows.length} {matchingRows.length === 1 ? 'record' : 'records'}
         </span>
         <div className="q-table-actions">
+          {!!searchFields?.length && (
+            <div
+              className="q-table-search"
+              onFocus={() => {
+                setShowFilters(false);
+                setShowColumns(false);
+              }}
+            >
+              <TextFilter label="Records" value={query} onChange={setQuery} hideLabel />
+            </div>
+          )}
           {filters && (
             <button
               ref={filterButton}
-              className={`q-button q-filter-trigger ${filters.count > 0 ? 'q-filter-active' : ''}`}
+              className={`q-button q-table-action-button q-filter-trigger ${filters.count > 0 ? 'q-filter-active' : ''}`}
               type="button"
               aria-label={filters.count ? `Filters, ${filters.count} applied` : 'Filters'}
               title="Filters"
@@ -94,7 +120,7 @@ export function TableList<T>({
           )}
           <div className="q-column-picker">
             <button
-              className="q-button"
+              className="q-button q-table-action-button"
               type="button"
               aria-expanded={showColumns}
               onClick={() => {
@@ -142,7 +168,7 @@ export function TableList<T>({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
+            {matchingRows.map((row) => (
               <tr key={rowKey(row)}>
                 {visible.map((column) => (
                   <td key={column.key}>{column.render(row)}</td>
@@ -152,7 +178,7 @@ export function TableList<T>({
           </tbody>
         </table>
       </div>
-      {!rows.length && <div className="q-empty">{emptyMessage}</div>}
+      {!matchingRows.length && <div className="q-empty">{emptyMessage}</div>}
     </div>
   );
 }

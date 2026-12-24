@@ -4,6 +4,7 @@
 .q-table-toolbar {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
@@ -12,13 +13,19 @@
 }
 .q-table-actions {
   display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
 }
-.q-filter-trigger {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 7px 12px;
+.q-table-search {
+  flex: 0 1 220px;
+  min-width: 120px;
+}
+.q-table-action-button {
+  width: 90px;
+  min-height: 38px;
 }
 .q-filter-trigger.q-filter-active {
   border-color: var(--q-accent);

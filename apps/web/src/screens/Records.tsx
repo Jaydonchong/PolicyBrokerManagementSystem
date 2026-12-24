@@ -4,7 +4,6 @@ import {
   Select,
   StatusBadge,
   TableList,
-  TextFilter,
   type DateRange,
   type TableColumn,
 } from '@qbe/ui';
@@ -27,7 +26,6 @@ interface RecordsProps {
 }
 
 export function Records({ kind, records, onNew, onView }: RecordsProps) {
-  const [query, setQuery] = useState('');
   const [company, setCompany] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
@@ -40,22 +38,11 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
     .filter((record) => record.kind === 'companies')
     .map((record) => ({ value: record.id, label: record.name }));
   const rows = source.filter((record) => {
-    const searchable = [
-      record.name,
-      record.reference,
-      record.policyNumber,
-      record.description,
-      record.insured,
-      records.find((item) => item.id === record.customerId)?.name,
-    ]
-      .join(' ')
-      .toLowerCase();
     const date = kind === 'policies' || kind === 'quotes' ? record.expiryDate : record.createdDate;
     const matchesDate =
       (!range.from || (!!date && date >= range.from)) &&
       (!range.to || (!!date && date <= range.to));
     return (
-      searchable.includes(query.toLowerCase()) &&
       (!company || record.companyId === company || record.id === company) &&
       (!statuses.length || statuses.includes(recordStatus(record))) &&
       matchesDate
@@ -167,13 +154,11 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
   ];
   const activeKeys = visibleKeys ?? columns.map((column) => column.key);
   const filterCount = [
-    Boolean(query),
     Boolean(company),
     statuses.length > 0,
     Boolean(range.from || range.to),
   ].filter(Boolean).length;
   function clear() {
-    setQuery('');
     setCompany(null);
     setStatuses([]);
     setRange({ from: null, to: null });
@@ -199,11 +184,18 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
         visibleKeys={activeKeys}
         onVisibleKeysChange={setVisibleKeys}
         emptyMessage={'No ' + entityLabels[kind].plural.toLowerCase() + ' match these filters.'}
+        searchFields={[
+          (record) => record.name,
+          (record) => record.reference,
+          (record) => record.policyNumber,
+          (record) => record.description,
+          (record) => record.insured,
+          (record) => records.find((item) => item.id === record.customerId)?.name,
+        ]}
         filters={{
           count: filterCount,
           content: (
             <>
-              <TextFilter label="Records" value={query} onChange={setQuery} />
               {['policies', 'quotes', 'invoices', 'suppliers'].includes(kind) && (
                 <Select
                   label="Company"

@@ -1,8 +1,8 @@
 # QBE Insurance
 
-QBE Insurance is a React and TypeScript prototype managed with npm workspaces.
+QBE Insurance is a React and TypeScript application managed with npm workspaces.
 The web application uses sample data and browser localStorage.
-The prototype has no backend, authentication or database.
+The application has no backend, authentication or database.
 
 ## Repository structure
 

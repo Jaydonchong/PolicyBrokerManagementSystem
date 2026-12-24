@@ -34,7 +34,7 @@ export function Dashboard({ data, onPolicies }: { data: PrototypeData; onPolicie
         <div>
           <span className="eyebrow">Dashboard · 17 Dec 2026</span>
           <h1>Policy attention</h1>
-          <p>Expiry and issuance tracking using prototype data.</p>
+          <p>Track policy expiry and issuance.</p>
         </div>
         <button className="q-button q-primary" type="button" onClick={onPolicies}>
           View policies

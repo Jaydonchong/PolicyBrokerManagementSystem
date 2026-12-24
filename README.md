@@ -1,8 +1,8 @@
 # QBE Insurance
 
-React prototype for insurance operations.
+React application for insurance operations.
 The application uses browser storage for changes and ships with replaceable sample data.
-The prototype has no backend, authentication, or database.
+The application has no backend, authentication, or database.
 
 ## Run locally
 

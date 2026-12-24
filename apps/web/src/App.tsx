@@ -159,7 +159,7 @@ export function App() {
   }
 
   function reset() {
-    if (!window.confirm('Replace all saved prototype data with the sample data?')) return;
+    if (!window.confirm('Replace all saved data with the sample data?')) return;
     if (commit(() => createSeedData())) {
       setMode({ type: 'list' });
       setDocumentOwner(null);
@@ -177,33 +177,30 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <header className="app-header">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">
             Q
           </span>
-          <div>
-            <strong>QBE Insurance</strong>
-            <small>Operations prototype</small>
-          </div>
+          <strong>QBE Insurance</strong>
         </div>
         <nav aria-label="Main navigation">
-          <div className="nav-group">
-            <span className="nav-heading">Workspace</span>
+          <div className="nav-group" role="group" aria-label="Workspace">
             <button
               className={page === 'overview' ? 'nav-active' : ''}
+              aria-current={page === 'overview' ? 'page' : undefined}
               type="button"
               onClick={() => navigate('overview')}
             >
               Overview
             </button>
           </div>
-          <div className="nav-group">
-            <span className="nav-heading">Records</span>
+          <div className="nav-group" role="group" aria-label="Records">
             {entityKinds.map((kind) => (
               <button
                 key={kind}
                 className={page === kind ? 'nav-active' : ''}
+                aria-current={page === kind ? 'page' : undefined}
                 type="button"
                 onClick={() => navigate(kind)}
               >
@@ -211,8 +208,7 @@ export function App() {
               </button>
             ))}
           </div>
-          <div className="nav-group">
-            <span className="nav-heading">Configuration</span>
+          <div className="nav-group" role="group" aria-label="Configuration">
             {(
               [
                 ['documents', 'Documents'],
@@ -223,6 +219,7 @@ export function App() {
               <button
                 key={key}
                 className={page === key ? 'nav-active' : ''}
+                aria-current={page === key ? 'page' : undefined}
                 type="button"
                 onClick={() => navigate(key)}
               >
@@ -230,15 +227,14 @@ export function App() {
               </button>
             ))}
           </div>
+          <button className="reset-button" type="button" onClick={reset}>
+            Reset sample data
+          </button>
         </nav>
-        <button className="reset-button" type="button" onClick={reset}>
-          Reset sample data
-        </button>
-      </aside>
+      </header>
       <main className="main-content">
         <div className="topbar">
           <span>Insurance operations</span>
-          <span className="prototype-label">Local prototype</span>
         </div>
         {notice && (
           <div className="notice" role="status">

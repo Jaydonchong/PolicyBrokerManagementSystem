@@ -29,7 +29,7 @@ export function SharedControls({ records }: { records: InsuranceRecord[] }) {
         <div>
           <span className="eyebrow">Component examples</span>
           <h1>Shared controls</h1>
-          <p>Explore the controlled inputs with prototype data.</p>
+          <p>Explore the available inputs.</p>
         </div>
       </div>
       <div className="control-grid">

@@ -97,7 +97,7 @@ export function RecordDetails({
       {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (
         <section className="section-heading">
           <h2>Documents</h2>
-          <p>Files are stored in this browser for the prototype. Maximum 1 MB per file.</p>
+          <p>Files are stored in this browser. Maximum 1 MB per file.</p>
           <DocumentList
             documents={record.documents ?? []}
             onAdd={onAddDocuments}

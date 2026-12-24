@@ -1,0 +1,80 @@
+import { StatusBadge, TableList, type TableColumn } from '@qbe/ui';
+import { useState } from 'react';
+import { formatDate, recordStatus, statusTone, type InsuranceRecord } from '../data/model';
+
+export function PolicyEndorsements({
+  policyId,
+  records,
+  onViewRecord,
+}: {
+  policyId: string;
+  records: InsuranceRecord[];
+  onViewRecord: (record: InsuranceRecord) => void;
+}) {
+  const [visibleKeys, setVisibleKeys] = useState([
+    'name',
+    'type',
+    'change',
+    'effectiveDate',
+    'status',
+    'actions',
+  ]);
+  const endorsements = records
+    .filter((record) => record.kind === 'endorsements' && record.policyId === policyId)
+    .sort((a, b) => (b.effectiveDate ?? '').localeCompare(a.effectiveDate ?? ''));
+  const columns: TableColumn<InsuranceRecord>[] = [
+    {
+      key: 'name',
+      label: 'Name / reference',
+      hideable: false,
+      render: (record) => (
+        <>
+          <strong>{record.name}</strong>
+          <small className="cell-sub">{record.reference}</small>
+        </>
+      ),
+    },
+    { key: 'type', label: 'Type', render: (record) => record.endorsementType || '—' },
+    { key: 'change', label: 'Change', render: (record) => record.change || '—' },
+    {
+      key: 'effectiveDate',
+      label: 'Effective date',
+      render: (record) => formatDate(record.effectiveDate),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (record) => (
+        <StatusBadge label={recordStatus(record)} tone={statusTone(recordStatus(record))} />
+      ),
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      hideable: false,
+      render: (record) => (
+        <button className="q-button" type="button" onClick={() => onViewRecord(record)}>
+          Open
+        </button>
+      ),
+    },
+  ];
+  return (
+    <section className="section-heading">
+      <h2>Endorsements</h2>
+      <TableList
+        rows={endorsements}
+        columns={columns}
+        rowKey={(record) => record.id}
+        visibleKeys={visibleKeys}
+        onVisibleKeysChange={setVisibleKeys}
+        emptyMessage="No endorsements linked to this policy."
+        searchFields={[
+          (record) => record.name,
+          (record) => record.reference,
+          (record) => record.change,
+        ]}
+      />
+    </section>
+  );
+}

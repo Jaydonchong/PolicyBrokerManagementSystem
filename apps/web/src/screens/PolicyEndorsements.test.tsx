@@ -1,0 +1,63 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { createSeedData } from '../data/seed';
+import type { InsuranceRecord } from '../data/model';
+import { RecordDetails } from './RecordDetails';
+
+describe('Policy endorsements', () => {
+  it('lists only linked endorsements in descending effective date order', () => {
+    const { records } = createSeedData();
+    const policy = records.find((record) => record.id === 'p45')!;
+    const endorsements: InsuranceRecord[] = [
+      {
+        id: 'old',
+        kind: 'endorsements',
+        name: 'Older change',
+        reference: 'EN-OLD',
+        status: 'Effective',
+        policyId: policy.id,
+        effectiveDate: '2026-02-01',
+      },
+      {
+        id: 'other',
+        kind: 'endorsements',
+        name: 'Unrelated change',
+        reference: 'EN-OTHER',
+        status: 'Effective',
+        policyId: 'p41',
+        effectiveDate: '2026-12-20',
+      },
+      {
+        id: 'new',
+        kind: 'endorsements',
+        name: 'Newer change',
+        reference: 'EN-NEW',
+        status: 'Effective',
+        policyId: policy.id,
+        effectiveDate: '2026-11-01',
+      },
+    ];
+    const markup = renderToStaticMarkup(
+      <RecordDetails
+        record={policy}
+        records={[policy, ...endorsements]}
+        onEdit={() => {}}
+        onDelete={() => {}}
+        onBack={() => {}}
+        onViewRecord={() => {}}
+        onAddDocuments={() => {}}
+        onRemoveDocument={() => {}}
+        onOpenDocument={() => {}}
+        onCloseDocument={() => {}}
+      />,
+    );
+
+    expect(markup).toContain('Endorsements');
+    expect(markup).toContain('<table');
+    expect(markup).not.toContain('Unrelated change');
+    expect(markup).toContain('Newer change');
+    expect(markup).toContain('Older change');
+    expect(markup.indexOf('Newer change')).toBeLessThan(markup.indexOf('Older change'));
+    expect(markup).toContain('01/11/2026');
+  });
+});

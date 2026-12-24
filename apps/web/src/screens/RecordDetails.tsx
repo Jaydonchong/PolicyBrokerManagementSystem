@@ -1,6 +1,7 @@
 import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
 import { fieldsByKind } from '../data/fields';
+import { PolicyEndorsements } from './PolicyEndorsements';
 import {
   entityLabels,
   formatDate,
@@ -93,6 +94,9 @@ export function RecordDetails({
           <h2>Invoice items</h2>
           <InvoiceItemTable items={record.items} records={records} onViewRecord={onViewRecord} />
         </section>
+      )}
+      {record.kind === 'policies' && (
+        <PolicyEndorsements policyId={record.id} records={records} onViewRecord={onViewRecord} />
       )}
       {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (
         <section className="section-heading">

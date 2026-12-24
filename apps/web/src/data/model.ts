@@ -33,6 +33,13 @@ export interface InvoiceItem {
   unitPrice: number;
 }
 
+export const invoiceItemKinds: Partial<Record<InvoiceItem['type'], EntityKind>> = {
+  QUOTE: 'quotes',
+  POLICY: 'policies',
+  RENEWAL: 'policies',
+  ENDORSEMENT: 'endorsements',
+};
+
 export interface InsuranceRecord {
   id: string;
   kind: EntityKind;

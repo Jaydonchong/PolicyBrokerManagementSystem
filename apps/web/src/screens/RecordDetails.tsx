@@ -1,6 +1,7 @@
 import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
 import { fieldsByKind } from '../data/fields';
+import { LinkedInvoices } from './LinkedInvoices';
 import { PolicyEndorsements } from './PolicyEndorsements';
 import {
   entityLabels,
@@ -97,6 +98,9 @@ export function RecordDetails({
       )}
       {record.kind === 'policies' && (
         <PolicyEndorsements policyId={record.id} records={records} onViewRecord={onViewRecord} />
+      )}
+      {['policies', 'quotes', 'endorsements'].includes(record.kind) && (
+        <LinkedInvoices record={record} records={records} onViewRecord={onViewRecord} />
       )}
       {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (
         <section className="section-heading">

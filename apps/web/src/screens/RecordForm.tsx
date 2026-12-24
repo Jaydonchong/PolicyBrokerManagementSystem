@@ -4,6 +4,7 @@ import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fi
 import {
   DEMO_DATE,
   entityLabels,
+  invoiceItemKinds,
   type EntityKind,
   type InsuranceRecord,
   type InvoiceItem,
@@ -208,13 +209,6 @@ export function RecordForm({
 }
 
 const itemTypes: InvoiceItem['type'][] = ['QUOTE', 'POLICY', 'RENEWAL', 'ENDORSEMENT', 'DISCOUNTS'];
-const itemKinds: Partial<Record<InvoiceItem['type'], EntityKind>> = {
-  QUOTE: 'quotes',
-  POLICY: 'policies',
-  RENEWAL: 'policies',
-  ENDORSEMENT: 'endorsements',
-};
-
 function InvoiceItems({
   items,
   records,
@@ -248,11 +242,11 @@ function InvoiceItems({
               ))}
             </select>
           </label>
-          {itemKinds[item.type] ? (
+          {invoiceItemKinds[item.type] ? (
             <Select
               label="Linked record"
               value={item.referenceId || null}
-              options={relationshipOptions(records, itemKinds[item.type]!)}
+              options={relationshipOptions(records, invoiceItemKinds[item.type]!)}
               searchable
               onChange={(value) => updateItem(item.id, { referenceId: value ?? '' })}
             />

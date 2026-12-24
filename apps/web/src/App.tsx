@@ -320,7 +320,6 @@ export function App() {
                   kind={entityPage}
                   record={current}
                   records={data.records}
-                  followUpOptions={data.followUpOptions}
                   optionValues={data.optionValues}
                   onSave={saveRecord}
                   onCancel={() =>

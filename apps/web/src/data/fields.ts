@@ -153,7 +153,6 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       relationship: 'users',
       display: 'user',
     },
-    { key: 'followUp', label: 'Follow-up', input: 'select' },
     description,
   ],
   invoices: [

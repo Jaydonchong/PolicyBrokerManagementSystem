@@ -5,6 +5,20 @@ import { createSeedData } from '../data/seed';
 import { RecordForm } from './RecordForm';
 
 describe('record form options', () => {
+  it('does not show a follow-up field on quotes', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      createElement(RecordForm, {
+        kind: 'quotes',
+        records: data.records,
+        optionValues: data.optionValues,
+        onSave: () => {},
+        onCancel: () => {},
+      }),
+    );
+    expect(markup).not.toContain('Follow-up');
+  });
+
   it('displays an existing insurance class after the option is removed', () => {
     const data = createSeedData();
     const record = data.records.find((item) => item.kind === 'policies')!;
@@ -14,7 +28,6 @@ describe('record form options', () => {
         kind: 'policies',
         record: { ...record, insuranceClass: 'Marine' },
         records: data.records,
-        followUpOptions: data.followUpOptions,
         optionValues: data.optionValues,
         onSave: () => {},
         onCancel: () => {},

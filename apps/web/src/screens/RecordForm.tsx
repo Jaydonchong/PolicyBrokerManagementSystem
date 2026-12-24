@@ -15,7 +15,6 @@ interface RecordFormProps {
   kind: EntityKind;
   record?: InsuranceRecord;
   records: InsuranceRecord[];
-  followUpOptions: string[];
   optionValues: OptionValues;
   onSave: (record: InsuranceRecord) => void;
   onCancel: () => void;
@@ -45,7 +44,6 @@ function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecor
 function optionsFor(
   field: FieldDefinition,
   records: InsuranceRecord[],
-  followUpOptions: string[],
   optionValues: OptionValues,
   existingValue?: string,
 ): SelectOption[] {
@@ -58,11 +56,7 @@ function optionsFor(
         description: record.alias ? '@' + record.alias : undefined,
       }));
   }
-  const values = field.optionKey
-    ? optionValues[field.optionKey]
-    : field.key === 'followUp'
-      ? followUpOptions
-      : (field.options ?? []);
+  const values = field.optionKey ? optionValues[field.optionKey] : (field.options ?? []);
   const available =
     !field.options && existingValue && !values.includes(existingValue)
       ? [...values, existingValue]
@@ -77,7 +71,6 @@ export function RecordForm({
   kind,
   record,
   records,
-  followUpOptions,
   optionValues,
   onSave,
   onCancel,
@@ -164,13 +157,7 @@ export function RecordForm({
               ) : field.input === 'select' || field.input === 'relationship' ? (
                 <Select
                   label={label}
-                  options={optionsFor(
-                    field,
-                    records,
-                    followUpOptions,
-                    optionValues,
-                    record?.[field.key],
-                  )}
+                  options={optionsFor(field, records, optionValues, record?.[field.key])}
                   value={value || null}
                   searchable={field.relationship === 'customers'}
                   display={field.display}

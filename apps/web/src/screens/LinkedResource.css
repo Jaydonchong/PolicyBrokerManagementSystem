@@ -18,3 +18,7 @@
   color: var(--q-muted);
   font-size: 11px;
 }
+.linked-resource strong {
+  color: var(--q-muted);
+  font-size: 11px;
+}

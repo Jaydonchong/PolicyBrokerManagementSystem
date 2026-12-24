@@ -1,4 +1,5 @@
-import type { PrototypeData } from './model';
+import { isValid, ulid } from 'ulid';
+import { invoiceItemKinds, type PrototypeData } from './model';
 import { createSeedData } from './seed';
 import { defaultOptionValues, optionKeys, type OptionValues } from './optionValues';
 
@@ -18,12 +19,52 @@ export function loadPrototypeData(): PrototypeData {
           defaults[key] = values;
         }
       }
-      return { ...data, optionValues: defaults };
+      const normalized = { ...data, optionValues: defaults };
+      const migrated = migrateResourceIds(normalized);
+      if (migrated === normalized || savePrototypeData(migrated)) return migrated;
+      return normalized;
     }
   } catch {
     // Storage may be unavailable or contain an invalid value.
   }
   return createSeedData();
+}
+
+function migrateResourceIds(data: PrototypeData): PrototypeData {
+  const ids = new Map<string, string>();
+  for (const record of data.records) {
+    const isCanonical =
+      isValid(record.id) && /^[0-7]/.test(record.id) && record.id === record.id.toUpperCase();
+    if (!isCanonical) ids.set(record.id, ulid());
+  }
+  if (ids.size === 0) return data;
+
+  const relationshipFields = [
+    'customerId',
+    'companyId',
+    'supplierId',
+    'policyId',
+    'rootPolicyId',
+    'createdBy',
+    'securedBy',
+  ] as const;
+  const records = data.records.map((record) => {
+    const updated = { ...record, id: ids.get(record.id) ?? record.id };
+    for (const field of relationshipFields) {
+      const replacement = record[field] && ids.get(record[field]);
+      if (replacement) updated[field] = replacement;
+    }
+    if (record.items) {
+      updated.items = record.items.map((item) => ({
+        ...item,
+        referenceId: invoiceItemKinds[item.type]
+          ? (ids.get(item.referenceId) ?? item.referenceId)
+          : item.referenceId,
+      }));
+    }
+    return updated;
+  });
+  return { ...data, records };
 }
 
 function isPrototypeData(

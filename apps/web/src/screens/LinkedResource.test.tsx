@@ -40,8 +40,9 @@ describe('linked resources', () => {
 
     expect(markup).toContain('<dt>Customer</dt><dd><button');
     expect(markup).toContain('Selat Marine');
-    expect(markup).toContain('ID: customer-1');
-    expect(markup).toContain('Reference ID: CUST-001');
+    expect(markup).toContain('<strong>customer-1</strong>');
+    expect(markup).toContain('<small>CUST-001</small>');
+    expect(markup).not.toContain('Reference ID:');
   });
 
   it('shows clickable resource identifiers in list relationship cells', () => {
@@ -52,8 +53,8 @@ describe('linked resources', () => {
     expect(markup).toContain(
       '<td><button class="linked-resource" type="button"><span>Selat Marine</span>',
     );
-    expect(markup).toContain('ID: customer-1');
-    expect(markup).toContain('Reference ID: CUST-001');
+    expect(markup).toContain('<strong>customer-1</strong>');
+    expect(markup).toContain('<small>CUST-001</small>');
     expect(markup).toContain('<th scope="col">Root policy</th>');
   });
 });

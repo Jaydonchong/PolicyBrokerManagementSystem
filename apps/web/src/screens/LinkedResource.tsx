@@ -18,8 +18,8 @@ export function LinkedResource({
   return (
     <button className="linked-resource" type="button" onClick={() => onView(record)}>
       <span>{record.name}</span>
-      <small>ID: {record.id}</small>
-      {record.reference && <small>Reference ID: {record.reference}</small>}
+      <strong>{record.id}</strong>
+      {record.reference && <small>{record.reference}</small>}
     </button>
   );
 }

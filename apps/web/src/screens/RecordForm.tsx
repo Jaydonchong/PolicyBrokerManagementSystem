@@ -1,5 +1,6 @@
 import { DatePicker, Select, SubmissionForm, type SelectOption } from '@qbe/ui';
 import { useState } from 'react';
+import { ulid } from 'ulid';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
 import {
   DEMO_DATE,
@@ -24,7 +25,7 @@ interface RecordFormProps {
 
 function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecord {
   return {
-    id: crypto.randomUUID(),
+    id: ulid(),
     kind,
     name: '',
     reference: '',

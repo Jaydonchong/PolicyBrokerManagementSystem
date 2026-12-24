@@ -7,9 +7,9 @@ import { RecordDetails } from './RecordDetails';
 describe('Linked invoices', () => {
   it('lists invoices containing each resource as an item once', () => {
     const { records } = createSeedData();
-    const policy = records.find((record) => record.id === 'p45')!;
-    const quote = records.find((record) => record.id === 'q43')!;
-    const endorsement = records.find((record) => record.id === 'e8')!;
+    const policy = records.find((record) => record.reference === 'VESSEL-055')!;
+    const quote = records.find((record) => record.reference === 'QT-2026-043')!;
+    const endorsement = records.find((record) => record.reference === 'EN-008')!;
     const item = (type: InvoiceItem['type'], referenceId: string, id: string): InvoiceItem => ({
       id,
       type,

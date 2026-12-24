@@ -28,8 +28,8 @@ function OptionLabel({
     return (
       <span className="q-user-label">
         <strong>{option.label}</strong>
-        <small>ID: {option.details.id}</small>
-        {option.details.referenceId && <small>Reference ID: {option.details.referenceId}</small>}
+        <small className="q-resource-id">{option.details.id}</small>
+        {option.details.referenceId && <small>{option.details.referenceId}</small>}
         {option.description && <small>{option.description}</small>}
       </span>
     );
@@ -46,13 +46,7 @@ function OptionLabel({
 
 function optionText(option: SelectOption): string {
   if (!option.details) return option.label;
-  return [
-    option.label,
-    'ID: ' + option.details.id,
-    option.details.referenceId && 'Reference ID: ' + option.details.referenceId,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  return [option.label, option.details.id, option.details.referenceId].filter(Boolean).join(' · ');
 }
 
 export function Select({
@@ -112,27 +106,36 @@ export function Select({
     >
       <label htmlFor={id}>{label}</label>
       {searchable ? (
-        <input
-          id={id}
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={`${id}-options`}
-          aria-autocomplete="list"
-          aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
-          value={open ? query : selected ? optionText(selected) : ''}
-          placeholder={selected ? optionText(selected) : 'Search options'}
-          onFocus={() => {
-            setOpen(true);
-            setQuery('');
-          }}
-          onClick={() => setOpen(true)}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-            setActive(-1);
-          }}
-          onKeyDown={handleKey}
-        />
+        <div className="q-search-select">
+          <input
+            id={id}
+            role="combobox"
+            className={selected?.details && !open ? 'q-search-select-rendered' : undefined}
+            aria-expanded={open}
+            aria-controls={`${id}-options`}
+            aria-autocomplete="list"
+            aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
+            value={open ? query : selected ? optionText(selected) : ''}
+            placeholder={selected ? optionText(selected) : 'Search options'}
+            onFocus={() => {
+              setOpen(true);
+              setQuery('');
+            }}
+            onClick={() => setOpen(true)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setOpen(true);
+              setActive(-1);
+            }}
+            onKeyDown={handleKey}
+          />
+          {selected?.details && !open && (
+            <span className="q-search-select-value" aria-hidden="true">
+              {selected.label} · <strong>{selected.details.id}</strong>
+              {selected.details.referenceId && ` · ${selected.details.referenceId}`}
+            </span>
+          )}
+        </div>
       ) : (
         <button
           id={id}

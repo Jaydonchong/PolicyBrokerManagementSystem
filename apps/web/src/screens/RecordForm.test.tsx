@@ -83,7 +83,8 @@ describe('record relationship selectors', () => {
       />,
     );
 
-    expect(markup).toContain('value="Marine Cargo · ID: policy-42 · Reference ID: POL-042"');
+    expect(markup).toContain('value="Marine Cargo · policy-42 · POL-042"');
+    expect(markup).toContain('<strong>policy-42</strong>');
   });
 
   it('shows the selected endorsement policy without an empty reference ID', () => {
@@ -106,7 +107,7 @@ describe('record relationship selectors', () => {
       />,
     );
 
-    expect(markup).toContain('value="Marine Cargo · ID: policy-42"');
+    expect(markup).toContain('value="Marine Cargo · policy-42"');
   });
 
   it('shows the selected invoice linked record name, ID and reference ID', () => {
@@ -138,6 +139,6 @@ describe('record relationship selectors', () => {
       />,
     );
 
-    expect(markup).toContain('value="Marine Cargo · ID: policy-42 · Reference ID: POL-042"');
+    expect(markup).toContain('value="Marine Cargo · policy-42 · POL-042"');
   });
 });

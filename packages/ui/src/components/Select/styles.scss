@@ -17,3 +17,23 @@
   color: var(--q-muted);
   font-size: 11px;
 }
+.q-resource-id {
+  font-weight: 700;
+}
+.q-search-select {
+  position: relative;
+  min-width: 0;
+}
+.q-search-select .q-search-select-rendered {
+  color: transparent;
+}
+.q-search-select-value {
+  position: absolute;
+  inset: 1px 10px;
+  display: block;
+  align-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}

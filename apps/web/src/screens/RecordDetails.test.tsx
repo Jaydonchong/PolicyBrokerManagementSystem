@@ -7,7 +7,7 @@ describe('Invoice items', () => {
   it('shows the linked record name, reference ID and ID in a table', () => {
     const { records } = createSeedData();
     const invoice = records.find((record) => record.kind === 'invoices')!;
-    const quote = records.find((record) => record.id === 'q43')!;
+    const quote = records.find((record) => record.reference === 'QT-2026-043')!;
     const markup = renderToStaticMarkup(
       <RecordDetails
         record={invoice}

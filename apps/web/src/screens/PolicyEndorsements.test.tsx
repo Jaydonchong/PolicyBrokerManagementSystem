@@ -7,7 +7,7 @@ import { RecordDetails } from './RecordDetails';
 describe('Policy endorsements', () => {
   it('lists only linked endorsements in descending effective date order', () => {
     const { records } = createSeedData();
-    const policy = records.find((record) => record.id === 'p45')!;
+    const policy = records.find((record) => record.reference === 'VESSEL-055')!;
     const endorsements: InsuranceRecord[] = [
       {
         id: 'old',
@@ -24,7 +24,7 @@ describe('Policy endorsements', () => {
         name: 'Unrelated change',
         reference: 'EN-OTHER',
         status: 'Effective',
-        policyId: 'p41',
+        policyId: records.find((record) => record.reference === 'VESSEL-021')!.id,
         effectiveDate: '2026-12-20',
       },
       {

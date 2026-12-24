@@ -1,0 +1,122 @@
+import type { DocumentItem } from '@qbe/ui';
+
+export const entityKinds = [
+  'users',
+  'customers',
+  'companies',
+  'suppliers',
+  'policies',
+  'quotes',
+  'invoices',
+  'endorsements',
+] as const;
+export type EntityKind = (typeof entityKinds)[number];
+
+export const entityLabels: Record<EntityKind, { singular: string; plural: string }> = {
+  users: { singular: 'User', plural: 'Users' },
+  customers: { singular: 'Customer', plural: 'Customers' },
+  companies: { singular: 'Company', plural: 'Companies' },
+  suppliers: { singular: 'Supplier', plural: 'Suppliers' },
+  policies: { singular: 'Policy', plural: 'Policies' },
+  quotes: { singular: 'Quote', plural: 'Quotes' },
+  invoices: { singular: 'Invoice', plural: 'Invoices' },
+  endorsements: { singular: 'Endorsement', plural: 'Endorsements' },
+};
+
+export interface InvoiceItem {
+  id: string;
+  type: 'QUOTE' | 'POLICY' | 'RENEWAL' | 'ENDORSEMENT' | 'DISCOUNTS';
+  referenceId: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface InsuranceRecord {
+  id: string;
+  kind: EntityKind;
+  name: string;
+  reference: string;
+  policyNumber?: string;
+  status: string;
+  description?: string;
+  address?: string;
+  postcode?: string;
+  state?: string;
+  contact?: string;
+  email?: string;
+  alias?: string;
+  role?: string;
+  customerId?: string;
+  companyId?: string;
+  supplierId?: string;
+  policyId?: string;
+  rootPolicyId?: string;
+  securedBy?: string;
+  createdBy?: string;
+  insuranceClass?: string;
+  insured?: string;
+  createdDate?: string;
+  effectiveDate?: string;
+  expiryDate?: string;
+  issuingDate?: string;
+  securedDate?: string;
+  cancellationDate?: string;
+  endorsementType?: string;
+  change?: string;
+  renewable?: string;
+  followUp?: string;
+  amount?: number;
+  items?: InvoiceItem[];
+  documents?: StoredDocument[];
+}
+
+export interface StoredDocument extends DocumentItem {
+  dataUrl?: string;
+}
+
+export interface PrototypeData {
+  records: InsuranceRecord[];
+  followUpOptions: string[];
+  weeklyIssues: { label: string; value: number }[];
+}
+
+export const DEMO_DATE = '2026-12-17';
+
+export function recordStatus(record: InsuranceRecord): string {
+  if (record.status === 'Cancelled' || record.cancellationDate) return 'Cancelled';
+  if (record.kind === 'policies') {
+    if (!record.issuingDate) return 'Awaiting issue';
+    if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
+    if (record.expiryDate && daysBetween(DEMO_DATE, record.expiryDate) <= 30)
+      return 'Expiring soon';
+    return 'Issued';
+  }
+  if (
+    record.kind === 'quotes' &&
+    !record.securedDate &&
+    record.expiryDate &&
+    record.expiryDate < DEMO_DATE
+  )
+    return 'Expired';
+  if (record.kind === 'quotes' && record.securedDate) return 'Secured';
+  return record.status;
+}
+
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000);
+}
+
+export function formatDate(value?: string): string {
+  if (!value) return '—';
+  const [year, month, day] = value.split('-');
+  return day && month && year ? `${day}/${month}/${year}` : '—';
+}
+
+export function statusTone(status: string): 'neutral' | 'info' | 'success' | 'warning' | 'danger' {
+  if (['Issued', 'Secured', 'Paid', 'Active', 'Effective'].includes(status)) return 'success';
+  if (['Expiring soon', 'Part paid', 'Open'].includes(status)) return 'warning';
+  if (['Cancelled', 'Expired', 'Inactive'].includes(status)) return 'danger';
+  if (['Awaiting issue', 'Draft'].includes(status)) return 'info';
+  return 'neutral';
+}

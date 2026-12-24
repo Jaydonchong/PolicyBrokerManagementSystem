@@ -1,0 +1,198 @@
+import type { EntityKind, InsuranceRecord } from './model';
+
+export type StringField = {
+  [K in keyof InsuranceRecord]-?: InsuranceRecord[K] extends string | undefined ? K : never;
+}[keyof InsuranceRecord];
+
+export interface FieldDefinition {
+  key: StringField;
+  label: string;
+  input?: 'date' | 'select' | 'relationship' | 'textarea';
+  required?: boolean;
+  options?: string[];
+  relationship?: EntityKind;
+  display?: 'text' | 'chip' | 'user';
+  readOnly?: boolean;
+}
+
+const name: FieldDefinition = { key: 'name', label: 'Name', required: true };
+const reference: FieldDefinition = { key: 'reference', label: 'Reference ID', required: true };
+const customer: FieldDefinition = {
+  key: 'customerId',
+  label: 'Customer',
+  input: 'relationship',
+  relationship: 'customers',
+  required: true,
+};
+const company: FieldDefinition = {
+  key: 'companyId',
+  label: 'Company',
+  input: 'relationship',
+  relationship: 'companies',
+  display: 'chip',
+  required: true,
+};
+const supplier: FieldDefinition = {
+  key: 'supplierId',
+  label: 'Supplier',
+  input: 'relationship',
+  relationship: 'suppliers',
+  required: true,
+};
+const created: FieldDefinition = {
+  key: 'createdDate',
+  label: 'Created date',
+  input: 'date',
+  required: true,
+};
+const creator: FieldDefinition = {
+  key: 'createdBy',
+  label: 'Created by',
+  input: 'relationship',
+  relationship: 'users',
+  display: 'user',
+  required: true,
+};
+const expiry: FieldDefinition = { key: 'expiryDate', label: 'Expiry date', input: 'date' };
+const effective: FieldDefinition = {
+  key: 'effectiveDate',
+  label: 'Effective date',
+  input: 'date',
+  required: true,
+};
+const insuranceClass: FieldDefinition = {
+  key: 'insuranceClass',
+  label: 'Insurance class',
+  input: 'select',
+  options: ['Car', 'Marine', 'Default'],
+  required: true,
+};
+const description: FieldDefinition = {
+  key: 'description',
+  label: 'Description',
+  input: 'textarea',
+};
+const address: FieldDefinition[] = [
+  { key: 'address', label: 'Address', required: true },
+  { key: 'postcode', label: 'Postcode', required: true },
+  { key: 'state', label: 'State', required: true },
+];
+
+export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
+  users: [
+    name,
+    reference,
+    { key: 'alias', label: 'Alias', required: true },
+    created,
+    {
+      key: 'role',
+      label: 'Access',
+      input: 'select',
+      options: ['Admin', 'Editor', 'Read only'],
+      required: true,
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      input: 'select',
+      options: ['Active', 'Inactive'],
+      required: true,
+    },
+  ],
+  customers: [
+    name,
+    reference,
+    ...address,
+    { key: 'contact', label: 'Main contact' },
+    { key: 'email', label: 'Primary email' },
+    description,
+  ],
+  companies: [name, reference, ...address, description],
+  suppliers: [name, reference, { ...company, required: false }, ...address, description],
+  policies: [
+    name,
+    reference,
+    { key: 'policyNumber', label: 'Policy number' },
+    insuranceClass,
+    customer,
+    company,
+    supplier,
+    effective,
+    { ...expiry, required: true },
+    { key: 'issuingDate', label: 'Issuing date', input: 'date' },
+    { key: 'cancellationDate', label: 'Cancellation date', input: 'date' },
+    {
+      key: 'renewable',
+      label: 'Renewable',
+      input: 'select',
+      options: ['Renewable', 'Non-renewable'],
+      required: true,
+    },
+    { key: 'rootPolicyId', label: 'Root policy', input: 'relationship', relationship: 'policies' },
+    description,
+  ],
+  quotes: [
+    name,
+    { ...reference, label: 'Quote number' },
+    insuranceClass,
+    customer,
+    { ...company, label: 'Provider company' },
+    supplier,
+    { key: 'insured', label: 'Insured', required: true },
+    created,
+    expiry,
+    { key: 'securedDate', label: 'Secured date', input: 'date' },
+    { key: 'cancellationDate', label: 'Cancellation date', input: 'date' },
+    creator,
+    {
+      key: 'securedBy',
+      label: 'Secured by',
+      input: 'relationship',
+      relationship: 'users',
+      display: 'user',
+    },
+    { key: 'followUp', label: 'Follow-up', input: 'select' },
+    description,
+  ],
+  invoices: [
+    name,
+    { ...reference, label: 'Invoice number' },
+    customer,
+    company,
+    created,
+    { key: 'issuingDate', label: 'Issuing date', input: 'date' },
+    { key: 'cancellationDate', label: 'Cancellation date', input: 'date' },
+    expiry,
+    {
+      key: 'status',
+      label: 'Status',
+      input: 'select',
+      options: ['Draft', 'Open', 'Part paid', 'Paid', 'Cancelled'],
+      required: true,
+    },
+    description,
+  ],
+  endorsements: [
+    name,
+    { ...reference, label: 'Endorsement number' },
+    {
+      key: 'policyId',
+      label: 'Policy',
+      input: 'relationship',
+      relationship: 'policies',
+      required: true,
+    },
+    {
+      key: 'endorsementType',
+      label: 'Type',
+      input: 'select',
+      options: ['Premium', 'Non-premium'],
+      required: true,
+    },
+    { key: 'change', label: 'Change', required: true },
+    created,
+    effective,
+    creator,
+    description,
+  ],
+};

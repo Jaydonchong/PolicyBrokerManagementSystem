@@ -1,0 +1,318 @@
+import { DatePicker, Select, SubmissionForm, type SelectOption } from '@qbe/ui';
+import { useState } from 'react';
+import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
+import {
+  DEMO_DATE,
+  entityLabels,
+  type EntityKind,
+  type InsuranceRecord,
+  type InvoiceItem,
+} from '../data/model';
+import { validateQuoteDates } from '../data/validation';
+
+interface RecordFormProps {
+  kind: EntityKind;
+  record?: InsuranceRecord;
+  records: InsuranceRecord[];
+  followUpOptions: string[];
+  onSave: (record: InsuranceRecord) => void;
+  onCancel: () => void;
+}
+
+function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecord {
+  return {
+    id: crypto.randomUUID(),
+    kind,
+    name: '',
+    reference: '',
+    status:
+      kind === 'quotes'
+        ? 'Open'
+        : kind === 'invoices'
+          ? 'Draft'
+          : kind === 'endorsements'
+            ? 'Effective'
+            : 'Active',
+    createdDate: DEMO_DATE,
+    createdBy: records.find((record) => record.kind === 'users')?.id,
+    ...(kind === 'policies' ? { renewable: 'Renewable' } : {}),
+    ...(kind === 'invoices' ? { items: [] } : {}),
+  };
+}
+
+function optionsFor(
+  field: FieldDefinition,
+  records: InsuranceRecord[],
+  followUpOptions: string[],
+): SelectOption[] {
+  if (field.relationship) {
+    return records
+      .filter((record) => record.kind === field.relationship)
+      .map((record) => ({
+        value: record.id,
+        label: record.name,
+        description: record.alias ? '@' + record.alias : undefined,
+      }));
+  }
+  return (field.key === 'followUp' ? followUpOptions : (field.options ?? [])).map((value) => ({
+    value,
+    label: value,
+  }));
+}
+
+export function RecordForm({
+  kind,
+  record,
+  records,
+  followUpOptions,
+  onSave,
+  onCancel,
+}: RecordFormProps) {
+  const [values, setValues] = useState<InsuranceRecord>(() =>
+    record ? structuredClone(record) : newRecord(kind, records),
+  );
+  const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
+  const fields = fieldsByKind[kind];
+
+  function updateField(key: StringField, value: string) {
+    setValues((previous) => {
+      const next = { ...previous, [key]: value };
+      if (key === 'customerId' && kind === 'quotes') {
+        const previousCustomer = records.find((item) => item.id === previous.customerId);
+        if (!previous.insured || previous.insured === previousCustomer?.name) {
+          next.insured = records.find((item) => item.id === value)?.name ?? '';
+        }
+      }
+      return next;
+    });
+    setErrors((previous) => ({ ...previous, [key]: undefined }));
+  }
+
+  function submit(next: InsuranceRecord) {
+    const nextErrors: Partial<Record<keyof InsuranceRecord, string>> = {};
+    fields.forEach((field) => {
+      if (field.required && !next[field.key]?.trim())
+        nextErrors[field.key] = field.label + ' is required.';
+    });
+    if (
+      records.some(
+        (item) =>
+          item.kind === kind &&
+          item.id !== next.id &&
+          (kind !== 'policies' || item.companyId === next.companyId) &&
+          item.reference.toLowerCase() === next.reference.trim().toLowerCase(),
+      )
+    ) {
+      nextErrors.reference =
+        kind === 'policies'
+          ? 'Reference ID already exists for this company.'
+          : 'Reference ID already exists for this record type.';
+    }
+    if (next.expiryDate && next.effectiveDate && next.expiryDate < next.effectiveDate) {
+      nextErrors.expiryDate = 'Expiry must be on or after the effective date.';
+    }
+    if (kind === 'quotes') {
+      const error = validateQuoteDates(next);
+      if (error) nextErrors.securedDate = error;
+    }
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
+    const amount = next.items?.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+    onSave({
+      ...next,
+      name: next.name.trim(),
+      reference: next.reference.trim(),
+      ...(kind === 'invoices' ? { amount: amount ?? 0 } : {}),
+    });
+  }
+
+  return (
+    <SubmissionForm
+      title={(record ? 'Edit ' : 'New ') + entityLabels[kind].singular.toLowerCase()}
+      values={values}
+      errors={errors}
+      onChange={setValues}
+      onSubmit={submit}
+      onCancel={onCancel}
+    >
+      <div className="form-grid">
+        {fields.map((field) => {
+          const label = field.label + (field.required ? ' *' : '');
+          const value = values[field.key] ?? '';
+          return (
+            <div className="form-field" key={field.key}>
+              {field.input === 'date' ? (
+                <DatePicker
+                  label={label}
+                  value={value || null}
+                  onChange={(date) => updateField(field.key, date ?? '')}
+                />
+              ) : field.input === 'select' || field.input === 'relationship' ? (
+                <Select
+                  label={label}
+                  options={optionsFor(field, records, followUpOptions)}
+                  value={value || null}
+                  searchable={field.relationship === 'customers'}
+                  display={field.display}
+                  onChange={(selected) => updateField(field.key, selected ?? '')}
+                />
+              ) : (
+                <label className="q-field">
+                  <span>{label}</span>
+                  {field.input === 'textarea' ? (
+                    <textarea
+                      value={value}
+                      onChange={(event) => updateField(field.key, event.target.value)}
+                    />
+                  ) : (
+                    <input
+                      value={value}
+                      onChange={(event) => updateField(field.key, event.target.value)}
+                    />
+                  )}
+                </label>
+              )}
+              {errors[field.key] && (
+                <span className="field-error" role="alert">
+                  {errors[field.key]}
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {kind === 'invoices' && (
+        <InvoiceItems
+          items={values.items ?? []}
+          records={records}
+          onChange={(items) => setValues((previous) => ({ ...previous, items }))}
+        />
+      )}
+    </SubmissionForm>
+  );
+}
+
+const itemTypes: InvoiceItem['type'][] = ['QUOTE', 'POLICY', 'RENEWAL', 'ENDORSEMENT', 'DISCOUNTS'];
+const itemKinds: Partial<Record<InvoiceItem['type'], EntityKind>> = {
+  QUOTE: 'quotes',
+  POLICY: 'policies',
+  RENEWAL: 'policies',
+  ENDORSEMENT: 'endorsements',
+};
+
+function InvoiceItems({
+  items,
+  records,
+  onChange,
+}: {
+  items: InvoiceItem[];
+  records: InsuranceRecord[];
+  onChange: (items: InvoiceItem[]) => void;
+}) {
+  function updateItem(id: string, changes: Partial<InvoiceItem>) {
+    onChange(items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
+  }
+  return (
+    <section className="invoice-items">
+      <h3>Invoice items</h3>
+      {items.map((item, index) => (
+        <div className="invoice-item" key={item.id}>
+          <label>
+            Type
+            <select
+              value={item.type}
+              onChange={(event) =>
+                updateItem(item.id, {
+                  type: event.target.value as InvoiceItem['type'],
+                  referenceId: '',
+                })
+              }
+            >
+              {itemTypes.map((type) => (
+                <option key={type}>{type}</option>
+              ))}
+            </select>
+          </label>
+          {itemKinds[item.type] ? (
+            <Select
+              label="Linked record"
+              value={item.referenceId || null}
+              options={records
+                .filter((record) => record.kind === itemKinds[item.type])
+                .map((record) => ({ value: record.id, label: record.reference }))}
+              onChange={(value) => updateItem(item.id, { referenceId: value ?? '' })}
+            />
+          ) : (
+            <label>
+              Discount value
+              <input
+                type="number"
+                value={item.referenceId}
+                onChange={(event) => updateItem(item.id, { referenceId: event.target.value })}
+              />
+            </label>
+          )}
+          <label>
+            Description
+            <input
+              value={item.description}
+              onChange={(event) => updateItem(item.id, { description: event.target.value })}
+            />
+          </label>
+          <label>
+            Quantity
+            <input
+              type="number"
+              min="1"
+              value={item.quantity}
+              onChange={(event) =>
+                updateItem(item.id, { quantity: Math.max(1, Number(event.target.value)) })
+              }
+            />
+          </label>
+          <label>
+            Unit price (MYR)
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={item.unitPrice}
+              onChange={(event) =>
+                updateItem(item.id, { unitPrice: Math.max(0, Number(event.target.value)) })
+              }
+            />
+          </label>
+          <button
+            className="q-button"
+            type="button"
+            onClick={() => onChange(items.filter((entry) => entry.id !== item.id))}
+          >
+            Remove item {index + 1}
+          </button>
+        </div>
+      ))}
+      <button
+        className="q-button"
+        type="button"
+        onClick={() =>
+          onChange([
+            ...items,
+            {
+              id: crypto.randomUUID(),
+              type: 'QUOTE',
+              referenceId: '',
+              description: '',
+              quantity: 1,
+              unitPrice: 0,
+            },
+          ])
+        }
+      >
+        Add item
+      </button>
+      <strong>
+        Total MYR {items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0).toFixed(2)}
+      </strong>
+    </section>
+  );
+}

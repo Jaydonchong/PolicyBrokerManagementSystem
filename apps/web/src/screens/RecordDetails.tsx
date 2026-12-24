@@ -2,6 +2,7 @@ import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui'
 import { useState } from 'react';
 import { fieldsByKind } from '../data/fields';
 import { LinkedInvoices } from './LinkedInvoices';
+import { LinkedResource } from './LinkedResource';
 import { PolicyEndorsements } from './PolicyEndorsements';
 import {
   entityLabels,
@@ -65,11 +66,18 @@ export function RecordDetails({
           .filter((field) => field.key !== 'status')
           .map((field) => {
             const value = record[field.key];
-            const display = field.relationship
-              ? (records.find((item) => item.id === value)?.name ?? '—')
-              : field.input === 'date'
-                ? formatDate(value)
-                : value || '—';
+            const display = field.relationship ? (
+              <LinkedResource
+                id={value}
+                kind={field.relationship}
+                records={records}
+                onView={onViewRecord}
+              />
+            ) : field.input === 'date' ? (
+              formatDate(value)
+            ) : (
+              value || '—'
+            );
             return (
               <div key={field.key}>
                 <dt>{field.label}</dt>

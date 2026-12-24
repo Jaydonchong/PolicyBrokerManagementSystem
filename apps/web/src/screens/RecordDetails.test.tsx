@@ -24,10 +24,11 @@ describe('Invoice items', () => {
     );
 
     expect(markup).toContain('<table');
-    expect(markup).not.toContain('Reference ID:');
-    expect(markup).not.toContain('class="cell-sub">ID:');
-    expect(markup).toContain(quote.reference);
-    expect(markup).toContain(quote.id);
-    expect(markup).toContain(quote.name);
+    const items = markup.split('<h2>Invoice items</h2>')[1]?.split('</section>')[0] ?? '';
+    expect(items).not.toContain('Reference ID:');
+    expect(items).not.toContain('class="cell-sub">ID:');
+    expect(items).toContain(quote.reference);
+    expect(items).toContain(quote.id);
+    expect(items).toContain(quote.name);
   });
 });

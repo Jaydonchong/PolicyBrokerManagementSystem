@@ -50,6 +50,8 @@ describe('Records list', () => {
     );
 
     expect(markup).toContain('<th scope="col">Created by</th>');
-    expect(markup).toContain('<td>Maya Tan</td>');
+    expect(markup).toContain('<span>Maya Tan</span>');
+    expect(markup).toContain('ID: u1');
+    expect(markup).toContain('Reference ID: EMP-001');
   });
 });

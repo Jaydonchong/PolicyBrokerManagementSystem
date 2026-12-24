@@ -122,6 +122,12 @@ export function App() {
     navigateTo(pathForPage(next));
   }
 
+  function viewRecord(record: InsuranceRecord) {
+    resetPageView();
+    if (page !== record.kind) navigateTo(pathForPage(record.kind));
+    setMode({ type: 'view', id: record.id });
+  }
+
   function saveRecord(record: InsuranceRecord) {
     if (updateRecord(record)) setMode({ type: 'view', id: record.id });
   }
@@ -291,11 +297,7 @@ export function App() {
                     setNotice('');
                     setMode({ type: 'new' });
                   }}
-                  onView={(record) => {
-                    setNotice('');
-                    setOpenedDocument(null);
-                    setMode({ type: 'view', id: record.id });
-                  }}
+                  onView={viewRecord}
                 />
                 <Dialog
                   open={mode.type === 'new'}
@@ -354,11 +356,7 @@ export function App() {
                   setMode({ type: 'list' });
                   setOpenedDocument(null);
                 }}
-                onViewRecord={(record) => {
-                  resetPageView();
-                  navigateTo(pathForPage(record.kind));
-                  setMode({ type: 'view', id: record.id });
-                }}
+                onViewRecord={viewRecord}
                 onEdit={() => {
                   setNotice('');
                   setMode({ type: 'edit', id: current.id });

@@ -8,6 +8,8 @@ import {
   type TableColumn,
 } from '@qbe/ui';
 import { useState } from 'react';
+import { fieldsByKind } from '../data/fields';
+import { LinkedResource } from './LinkedResource';
 import {
   DEMO_DATE,
   entityLabels,
@@ -48,7 +50,6 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
       matchesDate
     );
   });
-  const related = (id?: string) => records.find((record) => record.id === id)?.name ?? '—';
   const columns: TableColumn<InsuranceRecord>[] = [
     {
       key: 'name',
@@ -96,29 +97,24 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
           { key: 'role', label: 'Access', render: (record: InsuranceRecord) => record.role },
         ]
       : []),
-    ...(kind === 'suppliers'
-      ? [
-          {
-            key: 'company',
-            label: 'Company',
-            render: (record: InsuranceRecord) => related(record.companyId),
-          },
-        ]
-      : []),
-    ...(['policies', 'quotes', 'invoices'].includes(kind)
-      ? [
-          {
-            key: 'customer',
-            label: 'Customer',
-            render: (record: InsuranceRecord) => related(record.customerId),
-          },
-          {
-            key: 'company',
-            label: 'Company',
-            render: (record: InsuranceRecord) => related(record.companyId),
-          },
-        ]
-      : []),
+    ...fieldsByKind[kind].flatMap((field) => {
+      const relationship = field.relationship;
+      if (!relationship) return [];
+      return [
+        {
+          key: field.key,
+          label: field.label,
+          render: (record: InsuranceRecord) => (
+            <LinkedResource
+              id={record[field.key]}
+              kind={relationship}
+              records={records}
+              onView={onView}
+            />
+          ),
+        },
+      ];
+    }),
     ...(['policies', 'quotes'].includes(kind)
       ? [
           {
@@ -127,23 +123,9 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
             render: (record: InsuranceRecord) => record.insuranceClass ?? '—',
           },
           {
-            key: 'supplier',
-            label: 'Supplier',
-            render: (record: InsuranceRecord) => related(record.supplierId),
-          },
-          {
             key: 'expiry',
             label: 'Expiry',
             render: (record: InsuranceRecord) => formatDate(record.expiryDate),
-          },
-        ]
-      : []),
-    ...(kind === 'quotes'
-      ? [
-          {
-            key: 'createdBy',
-            label: 'Created by',
-            render: (record: InsuranceRecord) => related(record.createdBy),
           },
         ]
       : []),
@@ -172,11 +154,6 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
       : []),
     ...(kind === 'endorsements'
       ? [
-          {
-            key: 'policy',
-            label: 'Policy',
-            render: (record: InsuranceRecord) => related(record.policyId),
-          },
           {
             key: 'type',
             label: 'Type',

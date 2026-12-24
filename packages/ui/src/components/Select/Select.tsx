@@ -5,7 +5,7 @@ export interface SelectOption {
   value: string;
   label: string;
   description?: string;
-  details?: { id: string; referenceId?: string };
+  details?: { id: string; referenceId?: string; showId?: boolean };
 }
 
 export interface SelectProps {
@@ -28,7 +28,9 @@ function OptionLabel({
     return (
       <span className="q-user-label">
         <strong>{option.label}</strong>
-        <small className="q-resource-id">{option.details.id}</small>
+        {option.details.showId !== false && (
+          <small className="q-resource-id">{option.details.id}</small>
+        )}
         {option.details.referenceId && <small>{option.details.referenceId}</small>}
         {option.description && <small>{option.description}</small>}
       </span>
@@ -46,7 +48,10 @@ function OptionLabel({
 
 function optionText(option: SelectOption): string {
   if (!option.details) return option.label;
-  return [option.label, option.details.id, option.details.referenceId].filter(Boolean).join(' · ');
+  const id = option.details.showId === false ? undefined : option.details.id;
+  return [option.label, id, option.details.referenceId, option.description]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export function Select({
@@ -131,8 +136,15 @@ export function Select({
           />
           {selected?.details && !open && (
             <span className="q-search-select-value" aria-hidden="true">
-              {selected.label} · <strong>{selected.details.id}</strong>
+              {selected.label}
+              {selected.details.showId !== false && (
+                <>
+                  {' '}
+                  · <strong>{selected.details.id}</strong>
+                </>
+              )}
               {selected.details.referenceId && ` · ${selected.details.referenceId}`}
+              {selected.description && ` · ${selected.description}`}
             </span>
           )}
         </div>

@@ -70,8 +70,12 @@ function relationshipOptions(records: InsuranceRecord[], kind: EntityKind): Sele
     .map((record) => ({
       value: record.id,
       label: record.name,
-      details: { id: record.id, referenceId: record.reference || undefined },
-      description: record.alias ? '@' + record.alias : undefined,
+      details: {
+        id: record.id,
+        showId: !['companies', 'suppliers', 'users'].includes(record.kind),
+        referenceId: record.kind === 'users' ? undefined : record.reference || undefined,
+      },
+      description: record.kind === 'users' && record.alias ? '@' + record.alias : undefined,
     }));
 }
 

@@ -51,8 +51,7 @@ describe('Records list', () => {
 
     expect(markup).toContain('<th scope="col">Created by</th>');
     expect(markup).toContain('<span>Maya Tan</span>');
-    const user = createSeedData().records.find((record) => record.reference === 'EMP-001')!;
-    expect(markup).toContain(`<strong>${user.id}</strong>`);
-    expect(markup).toContain('<small>EMP-001</small>');
+    expect(markup).toContain('<small>@mayatan</small>');
+    expect(markup).not.toContain('<small>EMP-001</small>');
   });
 });

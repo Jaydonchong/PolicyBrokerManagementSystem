@@ -66,6 +66,27 @@ const policy: InsuranceRecord = {
 };
 
 describe('record relationship selectors', () => {
+  it('shows company and supplier references and user aliases in selected relationships', () => {
+    const data = createSeedData();
+    const quote = data.records.find((record) => record.kind === 'quotes')!;
+    const company = data.records.find((record) => record.kind === 'companies')!;
+    const supplier = data.records.find((record) => record.kind === 'suppliers')!;
+    const user = data.records.find((record) => record.kind === 'users')!;
+    const markup = renderToStaticMarkup(
+      createElement(RecordForm, {
+        kind: 'quotes',
+        record: { ...quote, companyId: company.id, supplierId: supplier.id, createdBy: user.id },
+        records: data.records,
+        optionValues: data.optionValues,
+        onSave: () => {},
+        onCancel: () => {},
+      }),
+    );
+    expect(markup).toContain(`value="${company.name} · ${company.reference}"`);
+    expect(markup).toContain(`value="${supplier.name} · ${supplier.reference}"`);
+    expect(markup).toContain(`value="${user.name} · @${user.alias}"`);
+  });
+
   it('shows the selected root policy name, ID and reference ID in a searchable input', () => {
     const record: InsuranceRecord = {
       ...policy,

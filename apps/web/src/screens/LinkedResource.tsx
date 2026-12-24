@@ -14,12 +14,16 @@ export function LinkedResource({
 }) {
   const record = records.find((item) => item.id === id && item.kind === kind);
   if (!record) return <>—</>;
+  const isUser = kind === 'users';
+  const isCompanyOrSupplier = kind === 'companies' || kind === 'suppliers';
 
   return (
     <button className="linked-resource" type="button" onClick={() => onView(record)}>
       <span>{record.name}</span>
-      <strong>{record.id}</strong>
-      {record.reference && <small>{record.reference}</small>}
+      {!isUser && !isCompanyOrSupplier && <strong>{record.id}</strong>}
+      {isUser
+        ? record.alias && <small>@{record.alias}</small>
+        : record.reference && <small>{record.reference}</small>}
     </button>
   );
 }

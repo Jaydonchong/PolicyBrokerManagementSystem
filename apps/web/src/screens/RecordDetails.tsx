@@ -4,6 +4,7 @@ import { fieldsByKind } from '../data/fields';
 import { LinkedInvoices } from './LinkedInvoices';
 import { LinkedResource } from './LinkedResource';
 import { PolicyEndorsements } from './PolicyEndorsements';
+import { Records } from './Records';
 import {
   entityLabels,
   formatDate,
@@ -110,6 +111,16 @@ export function RecordDetails({
       {['policies', 'quotes', 'endorsements'].includes(record.kind) && (
         <LinkedInvoices record={record} records={records} onViewRecord={onViewRecord} />
       )}
+      {record.kind === 'customers' &&
+        (['policies', 'quotes', 'invoices', 'endorsements'] as const).map((kind) => (
+          <Records
+            key={kind}
+            kind={kind}
+            records={records}
+            customerId={record.id}
+            onView={onViewRecord}
+          />
+        ))}
       {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (
         <section className="section-heading">
           <h2>Documents</h2>

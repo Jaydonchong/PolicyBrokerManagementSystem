@@ -23,16 +23,27 @@ import {
 interface RecordsProps {
   kind: EntityKind;
   records: InsuranceRecord[];
-  onNew: () => void;
+  customerId?: string;
+  onNew?: () => void;
   onView: (record: InsuranceRecord) => void;
 }
 
-export function Records({ kind, records, onNew, onView }: RecordsProps) {
+export function Records({ kind, records, customerId, onNew, onView }: RecordsProps) {
   const [company, setCompany] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
   const [visibleKeys, setVisibleKeys] = useState<string[] | null>(null);
-  const source = records.filter((record) => record.kind === kind);
+  const customerPolicyIds = new Set(
+    records
+      .filter((record) => record.kind === 'policies' && record.customerId === customerId)
+      .map((record) => record.id),
+  );
+  const source = records.filter((record) => {
+    if (record.kind !== kind) return false;
+    if (customerId === undefined) return true;
+    if (record.kind === 'endorsements') return customerPolicyIds.has(record.policyId ?? '');
+    return record.customerId === customerId;
+  });
   const options = Array.from(new Set(source.map(recordStatus)))
     .sort()
     .map((value) => ({ value, label: value }));
@@ -100,6 +111,7 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
     ...fieldsByKind[kind].flatMap((field) => {
       const relationship = field.relationship;
       if (!relationship) return [];
+      if (customerId !== undefined && field.key === 'customerId') return [];
       return [
         {
           key: field.key,
@@ -191,15 +203,21 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
     setRange({ from: null, to: null });
   }
   return (
-    <section className="screen">
-      <div className="screen-heading">
-        <h1>{entityLabels[kind].plural}</h1>
-        <div className="heading-actions">
-          <button className="q-button q-primary" type="button" onClick={onNew}>
-            + New {entityLabels[kind].singular.toLowerCase()}
-          </button>
+    <section className={customerId === undefined ? 'screen' : 'section-heading'}>
+      {customerId === undefined ? (
+        <div className="screen-heading">
+          <h1>{entityLabels[kind].plural}</h1>
+          {onNew && (
+            <div className="heading-actions">
+              <button className="q-button q-primary" type="button" onClick={onNew}>
+                + New {entityLabels[kind].singular.toLowerCase()}
+              </button>
+            </div>
+          )}
         </div>
-      </div>
+      ) : (
+        <h2>{entityLabels[kind].plural}</h2>
+      )}
       <TableList
         rows={rows}
         columns={columns}

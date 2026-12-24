@@ -169,10 +169,8 @@ function InvoiceItemTable({
         return (
           <>
             <strong>{value(linked?.name || item.description || item.type)}</strong>
-            {linked?.reference && (
-              <small className="cell-sub">Reference ID: {value(linked.reference)}</small>
-            )}
-            <small className="cell-sub">ID: {value(linked?.id ?? item.id)}</small>
+            {linked?.reference && <small className="cell-sub">{value(linked.reference)}</small>}
+            <small className="cell-sub">{value(linked?.id ?? item.id)}</small>
           </>
         );
       },

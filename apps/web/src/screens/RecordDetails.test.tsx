@@ -24,7 +24,8 @@ describe('Invoice items', () => {
     );
 
     expect(markup).toContain('<table');
-    expect(markup).toContain('Reference ID:');
+    expect(markup).not.toContain('Reference ID:');
+    expect(markup).not.toContain('class="cell-sub">ID:');
     expect(markup).toContain(quote.reference);
     expect(markup).toContain(quote.id);
     expect(markup).toContain(quote.name);

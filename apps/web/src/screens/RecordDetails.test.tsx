@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createSeedData } from '../data/seed';
+import type { InsuranceRecord } from '../data/model';
 import { RecordDetails } from './RecordDetails';
 
 describe('Invoice items', () => {
@@ -31,4 +32,34 @@ describe('Invoice items', () => {
     expect(items).toContain(quote.id);
     expect(items).toContain(quote.name);
   });
+});
+
+it('shows the old and new policy values on an endorsement', () => {
+  const { records } = createSeedData();
+  const endorsement = {
+    id: 'endorsement',
+    kind: 'endorsements',
+    name: 'Name correction',
+    reference: 'EN-1',
+    status: 'Effective',
+    change: { name: { old: 'Marine cover', new: 'Cargo cover' } },
+  } as unknown as InsuranceRecord;
+  const markup = renderToStaticMarkup(
+    <RecordDetails
+      record={endorsement}
+      records={records}
+      onEdit={() => {}}
+      onDelete={() => {}}
+      onBack={() => {}}
+      onViewRecord={() => {}}
+      onAddDocuments={() => {}}
+      onRemoveDocument={() => {}}
+      onOpenDocument={() => {}}
+      onCloseDocument={() => {}}
+    />,
+  );
+  expect(markup).toContain('Previous value');
+  expect(markup).toContain('New value');
+  expect(markup).toContain('Marine cover');
+  expect(markup).toContain('Cargo cover');
 });

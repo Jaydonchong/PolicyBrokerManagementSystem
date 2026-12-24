@@ -5,6 +5,34 @@ import { loadPrototypeData, savePrototypeData } from './storage';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('option values in browser storage', () => {
+  it('preserves legacy endorsement text as a description without inventing policy changes', () => {
+    const data = createSeedData();
+    const legacy = JSON.stringify({
+      ...data,
+      records: [
+        {
+          id: '01JGFJJZ0JB8G3441VE71E71XM',
+          kind: 'endorsements',
+          name: 'Correction',
+          reference: 'EN-1',
+          status: 'Effective',
+          change: 'Correct vessel name',
+        },
+      ],
+    });
+    let stored = legacy;
+    vi.stubGlobal('localStorage', {
+      getItem: () => stored,
+      setItem: (_key: string, value: string) => {
+        stored = value;
+      },
+    });
+    const record = loadPrototypeData().records[0];
+    expect(record.change).toEqual({});
+    expect(record.description).toBe('Correct vessel name');
+    expect(loadPrototypeData().records[0]).toEqual(record);
+  });
+
   it('migrates legacy resource IDs and preserves linked records across reloads', () => {
     const data = createSeedData();
     data.records = [

@@ -42,6 +42,7 @@ describe('Policy endorsements', () => {
         record={policy}
         records={[policy, ...endorsements]}
         onEdit={() => {}}
+        onCreateEndorsement={() => {}}
         onDelete={() => {}}
         onBack={() => {}}
         onViewRecord={() => {}}
@@ -53,6 +54,7 @@ describe('Policy endorsements', () => {
     );
 
     expect(markup).toContain('Endorsements');
+    expect(markup).toContain('Create endorsement');
     expect(markup).toContain('<table');
     expect(markup).not.toContain('Unrelated change');
     expect(markup).toContain('Newer change');

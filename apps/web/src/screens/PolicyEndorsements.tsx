@@ -1,6 +1,20 @@
 import { StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
-import { formatDate, recordStatus, statusTone, type InsuranceRecord } from '../data/model';
+import { fieldsByKind } from '../data/fields';
+import {
+  endorsablePolicyFields,
+  formatDate,
+  recordStatus,
+  statusTone,
+  type InsuranceRecord,
+} from '../data/model';
+
+function changeLabels(record: InsuranceRecord): string {
+  return endorsablePolicyFields
+    .filter((key) => record.change?.[key])
+    .map((key) => fieldsByKind.policies.find((field) => field.key === key)!.label)
+    .join(', ');
+}
 
 export function PolicyEndorsements({
   policyId,
@@ -35,7 +49,11 @@ export function PolicyEndorsements({
       ),
     },
     { key: 'type', label: 'Type', render: (record) => record.endorsementType || '—' },
-    { key: 'change', label: 'Change', render: (record) => record.change || '—' },
+    {
+      key: 'change',
+      label: 'Change',
+      render: (record) => changeLabels(record) || '—',
+    },
     {
       key: 'effectiveDate',
       label: 'Effective date',
@@ -69,11 +87,7 @@ export function PolicyEndorsements({
         visibleKeys={visibleKeys}
         onVisibleKeysChange={setVisibleKeys}
         emptyMessage="No endorsements linked to this policy."
-        searchFields={[
-          (record) => record.name,
-          (record) => record.reference,
-          (record) => record.change,
-        ]}
+        searchFields={[(record) => record.name, (record) => record.reference, changeLabels]}
       />
     </section>
   );

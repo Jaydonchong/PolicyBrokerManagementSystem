@@ -20,7 +20,7 @@ export function loadPrototypeData(): PrototypeData {
         }
       }
       const normalized = { ...data, optionValues: defaults };
-      const migrated = migrateResourceIds(normalized);
+      const migrated = migrateResourceIds(migrateLegacyChanges(normalized));
       if (migrated === normalized || savePrototypeData(migrated)) return migrated;
       return normalized;
     }
@@ -28,6 +28,21 @@ export function loadPrototypeData(): PrototypeData {
     // Storage may be unavailable or contain an invalid value.
   }
   return createSeedData();
+}
+
+function migrateLegacyChanges(data: PrototypeData): PrototypeData {
+  let changed = false;
+  const records = data.records.map((record) => {
+    const legacyChange: unknown = record.change;
+    if (record.kind !== 'endorsements' || typeof legacyChange !== 'string') return record;
+    changed = true;
+    return {
+      ...record,
+      change: {},
+      description: [record.description, legacyChange].filter(Boolean).join('\n'),
+    };
+  });
+  return changed ? { ...data, records } : data;
 }
 
 function migrateResourceIds(data: PrototypeData): PrototypeData {

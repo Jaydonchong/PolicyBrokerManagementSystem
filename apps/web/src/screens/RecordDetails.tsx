@@ -4,6 +4,7 @@ import { fieldsByKind } from '../data/fields';
 import { LinkedInvoices } from './LinkedInvoices';
 import { LinkedResource } from './LinkedResource';
 import { PolicyEndorsements } from './PolicyEndorsements';
+import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { Records } from './Records';
 import {
   entityLabels,
@@ -19,6 +20,7 @@ export function RecordDetails({
   record,
   records,
   onEdit,
+  onCreateEndorsement,
   onDelete,
   onBack,
   onViewRecord,
@@ -31,6 +33,7 @@ export function RecordDetails({
   record: InsuranceRecord;
   records: InsuranceRecord[];
   onEdit: () => void;
+  onCreateEndorsement?: () => void;
   onDelete: () => void;
   onBack: () => void;
   onViewRecord: (record: InsuranceRecord) => void;
@@ -57,6 +60,11 @@ export function RecordDetails({
           <button className="q-button" type="button" onClick={onDelete}>
             Delete
           </button>
+          {record.kind === 'policies' && onCreateEndorsement && (
+            <button className="q-button" type="button" onClick={onCreateEndorsement}>
+              Create endorsement
+            </button>
+          )}
           <button className="q-button q-primary" type="button" onClick={onEdit}>
             Edit record
           </button>
@@ -107,6 +115,12 @@ export function RecordDetails({
       )}
       {record.kind === 'policies' && (
         <PolicyEndorsements policyId={record.id} records={records} onViewRecord={onViewRecord} />
+      )}
+      {record.kind === 'endorsements' && (
+        <section className="section-heading">
+          <h2>Policy changes</h2>
+          <PolicyChangeDiff changes={record.change} />
+        </section>
       )}
       {['policies', 'quotes', 'endorsements'].includes(record.kind) && (
         <LinkedInvoices record={record} records={records} onViewRecord={onViewRecord} />

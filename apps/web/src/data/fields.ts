@@ -190,7 +190,6 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       optionKey: 'endorsementType',
       required: true,
     },
-    { key: 'change', label: 'Change', required: true },
     created,
     effective,
     creator,

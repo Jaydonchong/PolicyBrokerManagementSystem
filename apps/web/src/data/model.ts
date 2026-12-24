@@ -40,6 +40,18 @@ export const invoiceItemKinds: Partial<Record<InvoiceItem['type'], EntityKind>> 
   ENDORSEMENT: 'endorsements',
 };
 
+export const endorsablePolicyFields = [
+  'issuingDate',
+  'effectiveDate',
+  'cancellationDate',
+  'name',
+  'policyNumber',
+] as const;
+export type EndorsablePolicyField = (typeof endorsablePolicyFields)[number];
+export type PolicyChanges = Partial<
+  Record<EndorsablePolicyField, { old: string | null; new: string | null }>
+>;
+
 export interface InsuranceRecord {
   id: string;
   kind: EntityKind;
@@ -71,7 +83,7 @@ export interface InsuranceRecord {
   securedDate?: string;
   cancellationDate?: string;
   endorsementType?: string;
-  change?: string;
+  change?: PolicyChanges;
   renewable?: string;
   followUp?: string;
   amount?: number;

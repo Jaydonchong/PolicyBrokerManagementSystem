@@ -21,12 +21,13 @@ import {
   type Page,
 } from './navigation';
 import { Dashboard } from './screens/Dashboard';
+import { EndorsementForm, NewEndorsement } from './screens/EndorsementForm';
 import { RecordDetails } from './screens/RecordDetails';
 import { RecordForm } from './screens/RecordForm';
 import { Records } from './screens/Records';
 import { SharedControls } from './screens/SharedControls';
 
-type Mode = { type: 'list' } | { type: 'new' } | { type: 'view' | 'edit'; id: string };
+type Mode = { type: 'list' } | { type: 'new' } | { type: 'view' | 'edit' | 'endorse'; id: string };
 
 function readDocument(file: File): Promise<StoredDocument> {
   return new Promise((resolve, reject) => {
@@ -129,7 +130,10 @@ export function App() {
   }
 
   function saveRecord(record: InsuranceRecord) {
-    if (updateRecord(record)) setMode({ type: 'view', id: record.id });
+    if (updateRecord(record)) {
+      if (page !== record.kind) navigateTo(pathForPage(record.kind));
+      setMode({ type: 'view', id: record.id });
+    }
   }
 
   function deleteRecord(record: InsuranceRecord) {
@@ -316,7 +320,18 @@ export function App() {
                     ) : undefined
                   }
                 >
-                  {mode.type === 'new' && (
+                  {mode.type === 'new' && entityPage === 'endorsements' && (
+                    <NewEndorsement
+                      records={data.records}
+                      optionValues={data.optionValues}
+                      onSave={saveRecord}
+                      onCancel={() => {
+                        setNotice('');
+                        setMode({ type: 'list' });
+                      }}
+                    />
+                  )}
+                  {mode.type === 'new' && entityPage !== 'endorsements' && (
                     <RecordForm
                       key="new"
                       kind={entityPage}
@@ -348,6 +363,20 @@ export function App() {
                 />
               </section>
             )}
+            {entityPage === 'policies' && mode.type === 'endorse' && current && (
+              <section className="screen">
+                <EndorsementForm
+                  policy={current}
+                  records={data.records}
+                  optionValues={data.optionValues}
+                  onSave={saveRecord}
+                  onCancel={() => {
+                    setNotice('');
+                    setMode({ type: 'view', id: current.id });
+                  }}
+                />
+              </section>
+            )}
             {entityPage && mode.type === 'view' && current && (
               <RecordDetails
                 record={current}
@@ -360,6 +389,10 @@ export function App() {
                 onEdit={() => {
                   setNotice('');
                   setMode({ type: 'edit', id: current.id });
+                }}
+                onCreateEndorsement={() => {
+                  setNotice('');
+                  setMode({ type: 'endorse', id: current.id });
                 }}
                 onDelete={() => deleteRecord(current)}
                 onAddDocuments={(files) => void addDocuments(current.id, files)}

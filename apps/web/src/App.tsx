@@ -222,23 +222,7 @@ export function App() {
                 </NavLink>
               ))}
           </div>
-          <div className="nav-group" role="group" aria-label="Configuration">
-            {(
-              [
-                ['documents', 'Documents'],
-                ['controls', 'Shared controls'],
-              ] as const
-            ).map(([key, label]) => (
-              <NavLink
-                end
-                caseSensitive
-                key={key}
-                to={pathForPage(key)}
-                onClick={handlePageLinkClick}
-              >
-                {label}
-              </NavLink>
-            ))}
+          <div className="nav-group nav-actions" role="group" aria-label="Configuration">
             <Link
               to={pathForPage('companies')}
               aria-current={isSettingsSection(page) ? 'page' : undefined}
@@ -246,10 +230,10 @@ export function App() {
             >
               Settings
             </Link>
+            <button className="reset-button" type="button" onClick={reset}>
+              Reset sample data
+            </button>
           </div>
-          <button className="reset-button" type="button" onClick={reset}>
-            Reset sample data
-          </button>
         </nav>
       </header>
       <main className="main-content">

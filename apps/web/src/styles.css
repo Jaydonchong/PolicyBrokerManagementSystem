@@ -109,6 +109,7 @@ a {
   text-transform: uppercase;
 }
 .nav-group button,
+.settings-nav button,
 .reset-button {
   border: 0;
   background: transparent;
@@ -120,14 +121,17 @@ a {
   white-space: nowrap;
 }
 .nav-group button:focus-visible,
+.settings-nav button:focus-visible,
 .reset-button:focus-visible {
   outline-offset: -3px;
 }
 .nav-group button:hover,
+.settings-nav button:hover,
 .reset-button:hover {
   background: var(--q-soft);
 }
-.nav-group .nav-active {
+.nav-group .nav-active,
+.settings-nav .nav-active {
   background: var(--q-soft);
   color: var(--q-ink);
   font-weight: 700;
@@ -150,6 +154,28 @@ a {
   border-bottom: 1px solid var(--q-line);
   color: var(--q-muted);
   font-weight: 600;
+}
+.settings-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+}
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 24px 16px 0 0;
+  border-right: 1px solid var(--q-line);
+}
+.settings-nav .eyebrow {
+  padding: 0 6px 4px;
+}
+.settings-content {
+  min-width: 0;
+}
+.settings-content .screen {
+  grid-template-columns: minmax(0, 1fr);
 }
 .screen {
   display: grid;
@@ -311,6 +337,21 @@ a {
   }
 }
 @media (max-width: 800px) {
+  .settings-layout {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .settings-nav {
+    padding-right: 8px;
+  }
+  .settings-nav button {
+    white-space: normal;
+  }
+  .settings-content .filter-panel,
+  .settings-content .form-grid,
+  .settings-content .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .chart-grid {
     grid-template-columns: 1fr;
   }

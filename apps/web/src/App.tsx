@@ -11,21 +11,20 @@ import {
 } from './data/model';
 import { createSeedData } from './data/seed';
 import { loadPrototypeData, savePrototypeData } from './data/storage';
+import {
+  hashForPage,
+  isSettingsSection,
+  pageFromHash,
+  settingsSections,
+  type Page,
+} from './navigation';
 import { Dashboard } from './screens/Dashboard';
 import { RecordDetails } from './screens/RecordDetails';
 import { RecordForm } from './screens/RecordForm';
 import { Records } from './screens/Records';
 import { SharedControls } from './screens/SharedControls';
 
-type Page = EntityKind | 'overview' | 'documents' | 'options' | 'controls';
 type Mode = { type: 'list' } | { type: 'new' } | { type: 'view' | 'edit'; id: string };
-
-function pageFromHash(): Page {
-  const hash = window.location.hash.slice(1);
-  return [...entityKinds, 'overview', 'documents', 'options', 'controls'].includes(hash)
-    ? (hash as Page)
-    : 'overview';
-}
 
 function readDocument(file: File): Promise<StoredDocument> {
   return new Promise((resolve, reject) => {
@@ -64,7 +63,7 @@ function isReferenced(record: InsuranceRecord, records: InsuranceRecord[]): bool
 export function App() {
   const [data, setData] = useState(loadPrototypeData);
   const dataRef = useRef(data);
-  const [page, setPage] = useState<Page>(pageFromHash);
+  const [page, setPage] = useState<Page>(() => pageFromHash(window.location.hash));
   const [mode, setMode] = useState<Mode>({ type: 'list' });
   const [notice, setNotice] = useState('');
   const [documentOwner, setDocumentOwner] = useState<string | null>(null);
@@ -72,7 +71,7 @@ export function App() {
 
   useEffect(() => {
     function onHashChange() {
-      setPage(pageFromHash());
+      setPage(pageFromHash(window.location.hash));
       setMode({ type: 'list' });
       setOpenedDocument(null);
       setNotice('');
@@ -107,7 +106,8 @@ export function App() {
     setMode({ type: 'list' });
     setOpenedDocument(null);
     setNotice('');
-    if (window.location.hash !== '#' + next) window.location.hash = next;
+    const hash = hashForPage(next);
+    if (window.location.hash !== hash) window.location.hash = hash;
   }
 
   function saveRecord(record: InsuranceRecord) {
@@ -196,23 +196,24 @@ export function App() {
             </button>
           </div>
           <div className="nav-group" role="group" aria-label="Records">
-            {entityKinds.map((kind) => (
-              <button
-                key={kind}
-                className={page === kind ? 'nav-active' : ''}
-                aria-current={page === kind ? 'page' : undefined}
-                type="button"
-                onClick={() => navigate(kind)}
-              >
-                {entityLabels[kind].plural}
-              </button>
-            ))}
+            {entityKinds
+              .filter((kind) => !isSettingsSection(kind))
+              .map((kind) => (
+                <button
+                  key={kind}
+                  className={page === kind ? 'nav-active' : ''}
+                  aria-current={page === kind ? 'page' : undefined}
+                  type="button"
+                  onClick={() => navigate(kind)}
+                >
+                  {entityLabels[kind].plural}
+                </button>
+              ))}
           </div>
           <div className="nav-group" role="group" aria-label="Configuration">
             {(
               [
                 ['documents', 'Documents'],
-                ['options', 'Option values'],
                 ['controls', 'Shared controls'],
               ] as const
             ).map(([key, label]) => (
@@ -226,6 +227,14 @@ export function App() {
                 {label}
               </button>
             ))}
+            <button
+              className={isSettingsSection(page) ? 'nav-active' : ''}
+              aria-current={isSettingsSection(page) ? 'page' : undefined}
+              type="button"
+              onClick={() => navigate('companies')}
+            >
+              Settings
+            </button>
           </div>
           <button className="reset-button" type="button" onClick={reset}>
             Reset sample data
@@ -234,7 +243,7 @@ export function App() {
       </header>
       <main className="main-content">
         <div className="topbar">
-          <span>Insurance operations</span>
+          <span>{isSettingsSection(page) ? 'Settings' : 'Insurance operations'}</span>
         </div>
         {notice && (
           <div className="notice" role="status">
@@ -244,151 +253,177 @@ export function App() {
             </button>
           </div>
         )}
-        {page === 'overview' && <Dashboard data={data} onPolicies={() => navigate('policies')} />}
-        {entityPage && mode.type === 'list' && (
-          <Records
-            key={entityPage}
-            kind={entityPage}
-            records={data.records}
-            onNew={() => {
-              setNotice('');
-              setMode({ type: 'new' });
-            }}
-            onView={(record) => {
-              setNotice('');
-              setOpenedDocument(null);
-              setMode({ type: 'view', id: record.id });
-            }}
-          />
-        )}
-        {entityPage && (mode.type === 'new' || (mode.type === 'edit' && current)) && (
-          <section className="screen">
-            <RecordForm
-              key={current?.id ?? 'new'}
-              kind={entityPage}
-              record={current}
-              records={data.records}
-              followUpOptions={data.followUpOptions}
-              onSave={saveRecord}
-              onCancel={() =>
-                setMode(current ? { type: 'view', id: current.id } : { type: 'list' })
-              }
-            />
-          </section>
-        )}
-        {entityPage && mode.type === 'view' && current && (
-          <RecordDetails
-            record={current}
-            records={data.records}
-            onBack={() => {
-              setMode({ type: 'list' });
-              setOpenedDocument(null);
-            }}
-            onEdit={() => {
-              setNotice('');
-              setMode({ type: 'edit', id: current.id });
-            }}
-            onDelete={() => deleteRecord(current)}
-            onAddDocuments={(files) => void addDocuments(current.id, files)}
-            onRemoveDocument={(id) => removeDocument(current.id, id)}
-            onOpenDocument={setOpenedDocument}
-            openedDocument={current.documents?.find((document) => document.id === openedDocument)}
-            onCloseDocument={() => setOpenedDocument(null)}
-          />
-        )}
-        {page === 'options' && (
-          <section className="screen">
-            <div className="screen-heading">
-              <div>
-                <span className="eyebrow">Configuration</span>
-                <h1>Option values</h1>
-                <p>Manage the follow-up options available on quotes.</p>
-              </div>
-            </div>
-            <div className="q-surface control-example">
-              <h2>Quote follow-up</h2>
-              <p>Removing an option preserves values on existing records.</p>
-              <EnumEditor
-                options={data.followUpOptions.map((value) => ({ value, label: value }))}
-                onAdd={(label) =>
-                  commit((previous) => ({
-                    ...previous,
-                    followUpOptions: [...new Set([...previous.followUpOptions, label])],
-                  }))
-                }
-                onRemove={(value) =>
-                  commit((previous) => ({
-                    ...previous,
-                    followUpOptions: previous.followUpOptions.filter((option) => option !== value),
-                  }))
-                }
+        <div className={isSettingsSection(page) ? 'settings-layout' : undefined}>
+          {isSettingsSection(page) && (
+            <nav className="settings-nav" aria-label="Settings sections">
+              <span className="eyebrow">Sections</span>
+              {settingsSections.map((section) => (
+                <button
+                  key={section}
+                  type="button"
+                  className={page === section ? 'nav-active' : ''}
+                  aria-current={page === section ? 'page' : undefined}
+                  onClick={() => navigate(section)}
+                >
+                  {section === 'options' ? 'Option values' : entityLabels[section].plural}
+                </button>
+              ))}
+            </nav>
+          )}
+          <div className={isSettingsSection(page) ? 'settings-content' : undefined}>
+            {page === 'overview' && (
+              <Dashboard data={data} onPolicies={() => navigate('policies')} />
+            )}
+            {entityPage && mode.type === 'list' && (
+              <Records
+                key={entityPage}
+                kind={entityPage}
+                records={data.records}
+                onNew={() => {
+                  setNotice('');
+                  setMode({ type: 'new' });
+                }}
+                onView={(record) => {
+                  setNotice('');
+                  setOpenedDocument(null);
+                  setMode({ type: 'view', id: record.id });
+                }}
               />
-            </div>
-          </section>
-        )}
-        {page === 'documents' && (
-          <section className="screen">
-            <div className="screen-heading">
-              <div>
-                <span className="eyebrow">Records</span>
-                <h1>Documents</h1>
-                <p>Manage documents attached to a record. Files are limited to 1 MB each.</p>
-              </div>
-            </div>
-            <div className="q-surface control-example">
-              <Select
-                label="Record"
-                value={documentOwner}
-                onChange={(value) => {
-                  setDocumentOwner(value);
+            )}
+            {entityPage && (mode.type === 'new' || (mode.type === 'edit' && current)) && (
+              <section className="screen">
+                <RecordForm
+                  key={current?.id ?? 'new'}
+                  kind={entityPage}
+                  record={current}
+                  records={data.records}
+                  followUpOptions={data.followUpOptions}
+                  onSave={saveRecord}
+                  onCancel={() =>
+                    setMode(current ? { type: 'view', id: current.id } : { type: 'list' })
+                  }
+                />
+              </section>
+            )}
+            {entityPage && mode.type === 'view' && current && (
+              <RecordDetails
+                record={current}
+                records={data.records}
+                onBack={() => {
+                  setMode({ type: 'list' });
                   setOpenedDocument(null);
                 }}
-                searchable
-                options={documentOwners.map((record) => ({
-                  value: record.id,
-                  label:
-                    entityLabels[record.kind].singular +
-                    ' · ' +
-                    record.reference +
-                    ' · ' +
-                    record.name,
-                }))}
+                onEdit={() => {
+                  setNotice('');
+                  setMode({ type: 'edit', id: current.id });
+                }}
+                onDelete={() => deleteRecord(current)}
+                onAddDocuments={(files) => void addDocuments(current.id, files)}
+                onRemoveDocument={(id) => removeDocument(current.id, id)}
+                onOpenDocument={setOpenedDocument}
+                openedDocument={current.documents?.find(
+                  (document) => document.id === openedDocument,
+                )}
+                onCloseDocument={() => setOpenedDocument(null)}
               />
-              {owner && (
-                <>
-                  <DocumentList
-                    documents={owner.documents ?? []}
-                    onAdd={(files) => void addDocuments(owner.id, files)}
-                    onRemove={(id) => removeDocument(owner.id, id)}
-                    onOpen={setOpenedDocument}
+            )}
+            {page === 'options' && (
+              <section className="screen">
+                <div className="screen-heading">
+                  <div>
+                    <span className="eyebrow">Configuration</span>
+                    <h1>Option values</h1>
+                    <p>Manage the follow-up options available on quotes.</p>
+                  </div>
+                </div>
+                <div className="q-surface control-example">
+                  <h2>Quote follow-up</h2>
+                  <p>Removing an option preserves values on existing records.</p>
+                  <EnumEditor
+                    options={data.followUpOptions.map((value) => ({ value, label: value }))}
+                    onAdd={(label) =>
+                      commit((previous) => ({
+                        ...previous,
+                        followUpOptions: [...new Set([...previous.followUpOptions, label])],
+                      }))
+                    }
+                    onRemove={(value) =>
+                      commit((previous) => ({
+                        ...previous,
+                        followUpOptions: previous.followUpOptions.filter(
+                          (option) => option !== value,
+                        ),
+                      }))
+                    }
                   />
-                  {owner.documents
-                    ?.filter((document) => document.id === openedDocument)
-                    .map((document) => (
-                      <div className="document-preview" key={document.id}>
-                        <strong>{document.name}</strong>
-                        {document.dataUrl ? (
-                          <a href={document.dataUrl} download={document.name}>
-                            Download file
-                          </a>
-                        ) : (
-                          <span>Sample metadata only. No file is attached.</span>
-                        )}
-                        <button
-                          className="q-button"
-                          type="button"
-                          onClick={() => setOpenedDocument(null)}
-                        >
-                          Close preview
-                        </button>
-                      </div>
-                    ))}
-                </>
-              )}
-            </div>
-          </section>
-        )}
-        {page === 'controls' && <SharedControls records={data.records} />}
+                </div>
+              </section>
+            )}
+            {page === 'documents' && (
+              <section className="screen">
+                <div className="screen-heading">
+                  <div>
+                    <span className="eyebrow">Records</span>
+                    <h1>Documents</h1>
+                    <p>Manage documents attached to a record. Files are limited to 1 MB each.</p>
+                  </div>
+                </div>
+                <div className="q-surface control-example">
+                  <Select
+                    label="Record"
+                    value={documentOwner}
+                    onChange={(value) => {
+                      setDocumentOwner(value);
+                      setOpenedDocument(null);
+                    }}
+                    searchable
+                    options={documentOwners.map((record) => ({
+                      value: record.id,
+                      label:
+                        entityLabels[record.kind].singular +
+                        ' · ' +
+                        record.reference +
+                        ' · ' +
+                        record.name,
+                    }))}
+                  />
+                  {owner && (
+                    <>
+                      <DocumentList
+                        documents={owner.documents ?? []}
+                        onAdd={(files) => void addDocuments(owner.id, files)}
+                        onRemove={(id) => removeDocument(owner.id, id)}
+                        onOpen={setOpenedDocument}
+                      />
+                      {owner.documents
+                        ?.filter((document) => document.id === openedDocument)
+                        .map((document) => (
+                          <div className="document-preview" key={document.id}>
+                            <strong>{document.name}</strong>
+                            {document.dataUrl ? (
+                              <a href={document.dataUrl} download={document.name}>
+                                Download file
+                              </a>
+                            ) : (
+                              <span>Sample metadata only. No file is attached.</span>
+                            )}
+                            <button
+                              className="q-button"
+                              type="button"
+                              onClick={() => setOpenedDocument(null)}
+                            >
+                              Close preview
+                            </button>
+                          </div>
+                        ))}
+                    </>
+                  )}
+                </div>
+              </section>
+            )}
+            {page === 'controls' && <SharedControls records={data.records} />}
+          </div>
+        </div>
       </main>
     </div>
   );

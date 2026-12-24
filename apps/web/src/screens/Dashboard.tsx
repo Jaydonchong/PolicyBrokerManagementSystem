@@ -1,4 +1,4 @@
-import { AnalyticsChart, KpiCard } from '@qbe/ui';
+import { AnalyticsChart, Banner, KpiCard } from '@qbe/ui';
 import { daysBetween, DEMO_DATE, recordStatus, type PrototypeData } from '../data/model';
 
 export function Dashboard({ data, onPolicies }: { data: PrototypeData; onPolicies: () => void }) {
@@ -41,15 +41,21 @@ export function Dashboard({ data, onPolicies }: { data: PrototypeData; onPolicie
         </button>
       </div>
       {within(7) > 0 && (
-        <div className="attention-banner">
-          <strong>Policies expiring soon</strong>
-          <span>
-            {within(7)} {within(7) === 1 ? 'policy expires' : 'policies expire'} in the next 7 days.
-          </span>
-          <button className="q-link-button" type="button" onClick={onPolicies}>
-            Review policies
-          </button>
-        </div>
+        <Banner
+          variant="warning"
+          title="Policies expiring soon"
+          subtext={
+            <>
+              <strong>{within(7)}</strong> {within(7) === 1 ? 'policy expires' : 'policies expire'}{' '}
+              in the next <em>7 days</em>.
+            </>
+          }
+          action={
+            <button className="q-link-button" type="button" onClick={onPolicies}>
+              Review policies
+            </button>
+          }
+        />
       )}
       <div className="kpi-grid">
         <KpiCard

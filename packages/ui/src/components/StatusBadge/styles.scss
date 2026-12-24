@@ -20,18 +20,18 @@
   color: var(--q-muted);
 }
 .q-status-info {
-  background: #e8f0fa;
-  color: #244e78;
+  background: var(--q-info-background);
+  color: var(--q-info-text);
 }
 .q-status-success {
   background: #e7f4eb;
   color: #205b35;
 }
 .q-status-warning {
-  background: #fff3d9;
-  color: #755007;
+  background: var(--q-warning-background);
+  color: var(--q-warning-text);
 }
 .q-status-danger {
-  background: #fbe9e7;
-  color: #8a2b20;
+  background: var(--q-danger-background);
+  color: var(--q-danger-text);
 }

@@ -15,6 +15,7 @@ Components receive values and report changes through callbacks where applicable.
 | [`SubmissionForm`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/SubmissionForm/SubmissionForm.tsx)    | Render a form around caller-provided fields and submission actions. | `title`, `values`, `errors`, `onSubmit`, `onCancel`, `children`                   |
 | [`EnumEditor`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/EnumEditor/EnumEditor.tsx)                | Add and remove configurable option values.                          | `options`, `onAdd`, `onRemove`                                                    |
 | [`StatusBadge`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/StatusBadge/StatusBadge.tsx)             | Display a status with a semantic tone.                              | `label`, `tone`                                                                   |
+| [`Banner`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Banner/Banner.tsx)                            | Display an informational, warning or error message.                 | `variant`, `title`, `subtext`, `action`                                           |
 | [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)          | Display document metadata and add, open or remove documents.        | `documents`, `onAdd`, `onOpen`, `onRemove`                                        |
 | [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                         | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                        |
 | [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)    | Display a line or bar chart with a data table.                      | `title`, `kind`, `points`                                                         |
@@ -37,16 +38,18 @@ Components receive values and report changes through callbacks where applicable.
 - `SubmissionForm` receives field content as children and displays the caller's validation state.
   The caller owns field values and persistence.
 - `StatusBadge` accepts `neutral`, `info`, `success`, `warning` or `danger` tones.
+- `Banner` accepts React content for `subtext` and an optional `action`.
+  Use `<strong>` and `<em>` in `subtext` for bold and italic text.
 - `DocumentList` delegates file handling to the caller.
 - `AnalyticsChart` accepts `line` or `bar` and exposes chart values in a table.
 
 ## Public types
 
-| Group    | Exported types                                                                                                                                                                          |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Controls | `TextFilterProps`, `SelectOption`, `SelectProps`, `MultiSelectProps`                                                                                                                    |
-| Dates    | `ISODate`, `DatePickerProps`, `DateRange`, `DateRangePickerProps`                                                                                                                       |
-| Display  | `TableColumn`, `TableListProps`, `SubmissionFormProps`, `EnumEditorProps`, `StatusBadgeProps`, `DocumentItem`, `DocumentListProps`, `KpiCardProps`, `ChartPoint`, `AnalyticsChartProps` |
+| Group    | Exported types                                                                                                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Controls | `TextFilterProps`, `SelectOption`, `SelectProps`, `MultiSelectProps`                                                                                                                                   |
+| Dates    | `ISODate`, `DatePickerProps`, `DateRange`, `DateRangePickerProps`                                                                                                                                      |
+| Display  | `TableColumn`, `TableListProps`, `SubmissionFormProps`, `EnumEditorProps`, `StatusBadgeProps`, `BannerProps`, `DocumentItem`, `DocumentListProps`, `KpiCardProps`, `ChartPoint`, `AnalyticsChartProps` |
 
 Before adding a component, check the registry for a component that can be reused or extended.
 Update the registry when a shared component or its public props change.

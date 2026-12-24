@@ -219,7 +219,6 @@ a {
   margin-top: 8px;
   gap: 10px;
 }
-.attention-banner,
 .notice {
   display: flex;
   flex-wrap: wrap;
@@ -230,7 +229,6 @@ a {
   border-radius: var(--q-radius);
   background: var(--q-soft);
 }
-.attention-banner .q-link-button,
 .notice button {
   margin-left: auto;
 }

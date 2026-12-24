@@ -1,0 +1,40 @@
+.q-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border: 1px solid currentColor;
+  border-radius: var(--q-radius);
+  overflow-wrap: anywhere;
+}
+
+.q-banner-info {
+  background: var(--q-info-background);
+  color: var(--q-info-text);
+}
+
+.q-banner-warning {
+  background: var(--q-warning-background);
+  color: var(--q-warning-text);
+}
+
+.q-banner-error {
+  background: var(--q-danger-background);
+  color: var(--q-danger-text);
+}
+
+.q-banner-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.q-banner-content {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.q-banner-action {
+  margin-inline-start: auto;
+}

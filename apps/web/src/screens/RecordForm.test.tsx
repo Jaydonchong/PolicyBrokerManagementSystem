@@ -1,6 +1,8 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import type { InsuranceRecord } from '../data/model';
+import { defaultOptionValues } from '../data/optionValues';
 import { createSeedData } from '../data/seed';
 import { RecordForm } from './RecordForm';
 
@@ -53,4 +55,89 @@ it('renders an embedded record form without a second heading or surface', () => 
   expect(markup).not.toContain('New policy');
   expect(markup).not.toContain('q-surface');
   expect(markup).toContain('type="submit"');
+});
+
+const policy: InsuranceRecord = {
+  id: 'policy-42',
+  kind: 'policies',
+  name: 'Marine Cargo',
+  reference: 'POL-042',
+  status: 'Active',
+};
+
+describe('record relationship selectors', () => {
+  it('shows the selected root policy name, ID and reference ID in a searchable input', () => {
+    const record: InsuranceRecord = {
+      ...policy,
+      id: 'policy-43',
+      rootPolicyId: policy.id,
+    };
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="policies"
+        record={record}
+        records={[policy, record]}
+        optionValues={defaultOptionValues()}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+
+    expect(markup).toContain('value="Marine Cargo · ID: policy-42 · Reference ID: POL-042"');
+  });
+
+  it('shows the selected endorsement policy without an empty reference ID', () => {
+    const record: InsuranceRecord = {
+      id: 'endorsement-1',
+      kind: 'endorsements',
+      name: 'Cargo endorsement',
+      reference: 'END-001',
+      status: 'Effective',
+      policyId: policy.id,
+    };
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="endorsements"
+        record={record}
+        records={[{ ...policy, reference: '' }]}
+        optionValues={defaultOptionValues()}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+
+    expect(markup).toContain('value="Marine Cargo · ID: policy-42"');
+  });
+
+  it('shows the selected invoice linked record name, ID and reference ID', () => {
+    const record: InsuranceRecord = {
+      id: 'invoice-1',
+      kind: 'invoices',
+      name: 'Cargo invoice',
+      reference: 'INV-001',
+      status: 'Draft',
+      items: [
+        {
+          id: 'item-1',
+          type: 'POLICY',
+          referenceId: policy.id,
+          description: '',
+          quantity: 1,
+          unitPrice: 0,
+        },
+      ],
+    };
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        record={record}
+        records={[policy]}
+        optionValues={defaultOptionValues()}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+
+    expect(markup).toContain('value="Marine Cargo · ID: policy-42 · Reference ID: POL-042"');
+  });
 });

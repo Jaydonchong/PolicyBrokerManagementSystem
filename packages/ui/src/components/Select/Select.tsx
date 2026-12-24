@@ -5,6 +5,7 @@ export interface SelectOption {
   value: string;
   label: string;
   description?: string;
+  details?: { id: string; referenceId?: string };
 }
 
 export interface SelectProps {
@@ -23,6 +24,15 @@ function OptionLabel({
   option: SelectOption;
   display: SelectProps['display'];
 }) {
+  if (option.details)
+    return (
+      <span className="q-user-label">
+        <strong>{option.label}</strong>
+        <small>ID: {option.details.id}</small>
+        {option.details.referenceId && <small>Reference ID: {option.details.referenceId}</small>}
+        {option.description && <small>{option.description}</small>}
+      </span>
+    );
   if (display === 'chip') return <span className="q-chip">{option.label}</span>;
   if (display === 'user')
     return (
@@ -32,6 +42,17 @@ function OptionLabel({
       </span>
     );
   return <span>{option.label}</span>;
+}
+
+function optionText(option: SelectOption): string {
+  if (!option.details) return option.label;
+  return [
+    option.label,
+    'ID: ' + option.details.id,
+    option.details.referenceId && 'Reference ID: ' + option.details.referenceId,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export function Select({
@@ -47,8 +68,11 @@ export function Select({
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
   const selected = options.find((option) => option.value === value);
+  const search = query.trim().toLowerCase();
   const filtered = options.filter((option) =>
-    option.label.toLowerCase().includes(query.toLowerCase()),
+    [option.label, option.details?.id, option.details?.referenceId, option.description].some(
+      (field) => field?.toLowerCase().includes(search),
+    ),
   );
   function choose(option: SelectOption) {
     onChange(option.value);
@@ -95,8 +119,8 @@ export function Select({
           aria-controls={`${id}-options`}
           aria-autocomplete="list"
           aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
-          value={open ? query : (selected?.label ?? '')}
-          placeholder={selected?.label ?? 'Search options'}
+          value={open ? query : selected ? optionText(selected) : ''}
+          placeholder={selected ? optionText(selected) : 'Search options'}
           onFocus={() => {
             setOpen(true);
             setQuery('');

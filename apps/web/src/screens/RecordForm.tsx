@@ -49,13 +49,7 @@ function optionsFor(
   existingValue?: string,
 ): SelectOption[] {
   if (field.relationship) {
-    return records
-      .filter((record) => record.kind === field.relationship)
-      .map((record) => ({
-        value: record.id,
-        label: record.name,
-        description: record.alias ? '@' + record.alias : undefined,
-      }));
+    return relationshipOptions(records, field.relationship);
   }
   const values = field.optionKey ? optionValues[field.optionKey] : (field.options ?? []);
   const available =
@@ -66,6 +60,17 @@ function optionsFor(
     value,
     label: value,
   }));
+}
+
+function relationshipOptions(records: InsuranceRecord[], kind: EntityKind): SelectOption[] {
+  return records
+    .filter((record) => record.kind === kind)
+    .map((record) => ({
+      value: record.id,
+      label: record.name,
+      details: { id: record.id, referenceId: record.reference || undefined },
+      description: record.alias ? '@' + record.alias : undefined,
+    }));
 }
 
 export function RecordForm({
@@ -162,7 +167,7 @@ export function RecordForm({
                   label={label}
                   options={optionsFor(field, records, optionValues, record?.[field.key])}
                   value={value || null}
-                  searchable={field.relationship === 'customers'}
+                  searchable={Boolean(field.relationship)}
                   display={field.display}
                   onChange={(selected) => updateField(field.key, selected ?? '')}
                 />
@@ -247,9 +252,8 @@ function InvoiceItems({
             <Select
               label="Linked record"
               value={item.referenceId || null}
-              options={records
-                .filter((record) => record.kind === itemKinds[item.type])
-                .map((record) => ({ value: record.id, label: record.reference }))}
+              options={relationshipOptions(records, itemKinds[item.type]!)}
+              searchable
               onChange={(value) => updateItem(item.id, { referenceId: value ?? '' })}
             />
           ) : (

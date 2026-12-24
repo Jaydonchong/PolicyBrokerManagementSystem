@@ -1,0 +1,156 @@
+import { useId, useState, type KeyboardEvent } from 'react';
+import './styles.scss';
+
+export interface SelectOption {
+  value: string;
+  label: string;
+  description?: string;
+}
+
+export interface SelectProps {
+  label: string;
+  options: SelectOption[];
+  value: string | null;
+  onChange: (value: string | null) => void;
+  searchable?: boolean;
+  display?: 'text' | 'chip' | 'user';
+}
+
+function OptionLabel({
+  option,
+  display,
+}: {
+  option: SelectOption;
+  display: SelectProps['display'];
+}) {
+  if (display === 'chip') return <span className="q-chip">{option.label}</span>;
+  if (display === 'user')
+    return (
+      <span className="q-user-label">
+        <strong>{option.label}</strong>
+        <small>{option.description}</small>
+      </span>
+    );
+  return <span>{option.label}</span>;
+}
+
+export function Select({
+  label,
+  options,
+  value,
+  onChange,
+  searchable = false,
+  display = 'text',
+}: SelectProps) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(-1);
+  const selected = options.find((option) => option.value === value);
+  const filtered = options.filter((option) =>
+    option.label.toLowerCase().includes(query.toLowerCase()),
+  );
+  function choose(option: SelectOption) {
+    onChange(option.value);
+    setOpen(false);
+    setQuery('');
+    setActive(-1);
+  }
+  function handleKey(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      setOpen(false);
+      setQuery('');
+      setActive(-1);
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      setActive((index) =>
+        Math.max(0, Math.min(filtered.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1))),
+      );
+    }
+    if (event.key === 'Enter' && open && filtered[active]) {
+      event.preventDefault();
+      choose(filtered[active]);
+    }
+  }
+  return (
+    <div
+      className="q-field q-picker"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+          setQuery('');
+          setActive(-1);
+        }
+      }}
+    >
+      <label htmlFor={id}>{label}</label>
+      {searchable ? (
+        <input
+          id={id}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={`${id}-options`}
+          aria-autocomplete="list"
+          aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
+          value={open ? query : (selected?.label ?? '')}
+          placeholder={selected?.label ?? 'Search options'}
+          onFocus={() => {
+            setOpen(true);
+            setQuery('');
+          }}
+          onClick={() => setOpen(true)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setOpen(true);
+            setActive(-1);
+          }}
+          onKeyDown={handleKey}
+        />
+      ) : (
+        <button
+          id={id}
+          type="button"
+          className="q-control q-select-trigger"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={`${id}-options`}
+          aria-labelledby={`${id}-label`}
+          onClick={() => setOpen(!open)}
+          onKeyDown={handleKey}
+        >
+          {selected ? (
+            <OptionLabel option={selected} display={display} />
+          ) : (
+            <span className="q-muted">Select an option</span>
+          )}
+          <span aria-hidden="true">⌄</span>
+        </button>
+      )}
+      {!searchable && (
+        <span id={`${id}-label`} className="q-sr-only">
+          {label}
+        </span>
+      )}
+      {open && (
+        <div id={`${id}-options`} className="q-menu" role="listbox" aria-label={label}>
+          {filtered.length === 0 && <div className="q-menu-empty">No matching options</div>}
+          {filtered.map((option, index) => (
+            <div
+              key={option.value}
+              id={`${id}-option-${index}`}
+              role="option"
+              aria-selected={option.value === value}
+              className={`q-option ${active === index ? 'q-active' : ''}`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => choose(option)}
+            >
+              <OptionLabel option={option} display={display} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

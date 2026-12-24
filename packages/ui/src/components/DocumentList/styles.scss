@@ -1,0 +1,58 @@
+.q-document-list {
+  color: var(--q-ink);
+}
+.q-document-list :focus-visible {
+  outline: 3px solid var(--q-focus);
+  outline-offset: 2px;
+}
+.q-document small {
+  color: var(--q-muted);
+  font-size: 11px;
+}
+.q-document {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--q-line);
+}
+.q-file-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  background: var(--q-soft);
+  border: 1px solid var(--q-line);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--q-muted);
+}
+.q-document-copy {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.q-document-actions {
+  display: flex;
+  gap: 4px;
+}
+.q-upload {
+  display: inline-block;
+  padding: 8px 0;
+  cursor: pointer;
+  color: var(--q-accent);
+  font-weight: 650;
+}
+.q-document-list:focus-within .q-upload {
+  text-decoration: underline;
+}
+@media (max-width: 520px) {
+  .q-document {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .q-document-actions {
+    grid-column: 2;
+  }
+}

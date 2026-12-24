@@ -1,0 +1,20 @@
+.q-enum {
+  color: var(--q-ink);
+}
+.q-enum :focus-visible {
+  outline: 3px solid var(--q-focus);
+  outline-offset: 2px;
+}
+.q-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0 12px;
+}
+.q-inline {
+  display: flex;
+  gap: 8px;
+}
+.q-inline input {
+  min-width: 0;
+}

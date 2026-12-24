@@ -23,6 +23,8 @@ Use **Reset sample data** to restore the original records in the current browser
 | `apps/web`    | Vite application, record screens, sample data, and browser storage |
 | `packages/ui` | Shared controlled React components and design tokens               |
 
+See the [UI package README](/Users/jaydonchong/repos/policySystem/packages/ui/README.md) for component organization and styling conventions.
+
 Sample records and chart values live in `apps/web/src/data/seed.ts`.
 The storage boundary lives in `apps/web/src/data/storage.ts` and can be replaced with an API client when a backend is introduced.
 The sample dashboard uses 17 December 2026 as its reference date so expiry counts remain reproducible.

@@ -1,0 +1,37 @@
+.q-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.q-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.q-status-neutral {
+  background: var(--q-soft);
+  color: var(--q-muted);
+}
+.q-status-info {
+  background: #e8f0fa;
+  color: #244e78;
+}
+.q-status-success {
+  background: #e7f4eb;
+  color: #205b35;
+}
+.q-status-warning {
+  background: #fff3d9;
+  color: #755007;
+}
+.q-status-danger {
+  background: #fbe9e7;
+  color: #8a2b20;
+}

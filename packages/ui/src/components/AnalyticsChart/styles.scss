@@ -1,0 +1,46 @@
+.q-chart {
+  padding: 15px;
+  min-width: 0;
+}
+.q-chart h3 {
+  margin: 0 0 10px;
+}
+.q-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.q-chart-svg text {
+  fill: var(--q-muted);
+  font:
+    10px system-ui,
+    sans-serif;
+}
+.q-gridline {
+  stroke: var(--q-line);
+  stroke-width: 1;
+}
+.q-chart-mark {
+  fill: var(--q-accent);
+}
+.q-chart-line {
+  fill: none;
+  stroke: var(--q-accent);
+  stroke-width: 2;
+}
+.q-chart-data {
+  margin-top: 8px;
+  border-top: 1px solid var(--q-line);
+  padding-top: 8px;
+}
+.q-chart-data summary {
+  color: var(--q-accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+.q-chart-data .q-table th,
+.q-chart-data .q-table td {
+  padding: 5px;
+  font-size: 11px;
+}

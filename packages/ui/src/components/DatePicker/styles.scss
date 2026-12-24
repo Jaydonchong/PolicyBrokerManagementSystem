@@ -1,0 +1,103 @@
+.q-date-field {
+  position: relative;
+}
+.q-date-control:focus-within {
+  outline: 3px solid var(--q-focus);
+  outline-offset: 2px;
+}
+.q-date-control input:not([type='checkbox']) {
+  flex: 1 1 60px;
+  width: 60px;
+  min-width: 50px;
+  min-height: 28px;
+  padding: 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+.q-date-control input:focus-visible {
+  outline: 0;
+}
+.q-calendar-trigger {
+  border: 0;
+  background: transparent;
+  color: var(--q-muted);
+  cursor: pointer;
+}
+.q-date-control {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+.q-date-control input:not([type='checkbox']) {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.q-calendar-trigger {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.q-calendar-trigger svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.q-calendar {
+  width: min(290px, calc(100vw - 32px));
+  min-width: 0;
+  padding: 12px;
+}
+.q-calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.q-calendar-header > div {
+  display: flex;
+  gap: 4px;
+}
+.q-calendar-header button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--q-line);
+  border-radius: 4px;
+  background: var(--q-paper);
+  color: var(--q-ink);
+  cursor: pointer;
+}
+.q-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+.q-weekday {
+  padding: 4px 0;
+  font-size: 11px;
+  color: var(--q-muted);
+}
+.q-day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--q-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.q-day:hover {
+  background: var(--q-soft);
+}
+.q-day[aria-pressed='true'] {
+  background: var(--q-accent);
+  color: #fff;
+}

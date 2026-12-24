@@ -1,0 +1,36 @@
+.q-column-picker {
+  position: relative;
+}
+.q-table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--q-line);
+}
+.q-column-menu {
+  left: auto;
+  right: 0;
+  min-width: 200px;
+}
+.q-column-menu strong {
+  display: block;
+  padding: 5px 7px;
+  font-size: 12px;
+}
+.q-column-menu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.q-column-menu input {
+  accent-color: var(--q-accent);
+}
+.q-table-scroll {
+  overflow-x: auto;
+}

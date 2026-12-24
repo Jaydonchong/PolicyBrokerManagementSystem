@@ -1,0 +1,16 @@
+.q-kpi {
+  padding: 15px;
+  min-width: 0;
+}
+.q-kpi span,
+.q-kpi small {
+  display: block;
+  color: var(--q-muted);
+  font-size: 12px;
+}
+.q-kpi strong {
+  display: block;
+  margin: 5px 0;
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+}

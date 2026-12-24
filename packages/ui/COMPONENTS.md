@@ -1,0 +1,49 @@
+# Shared component registry
+
+Import components and TypeScript types from `@qbe/ui`.
+Import `@qbe/ui/styles.scss` once in the application entry point.
+Components receive values and report changes through callbacks where applicable.
+
+| Component                                                                                                                 | Purpose                                                             | Key props                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [`TextFilter`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TextFilter/TextFilter.tsx)                | Search input for filtering records.                                 | `label`, `value`, `onChange`                                                      |
+| [`Select`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Select/Select.tsx)                            | Single selection for options or relationships.                      | `label`, `options`, `value`, `onChange`, `searchable`, `display`                  |
+| [`MultiSelect`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/MultiSelect/MultiSelect.tsx)             | Select multiple options as chips.                                   | `label`, `options`, `value`, `onChange`, `searchable`                             |
+| [`DatePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DatePicker/DatePicker.tsx)                | Type a date or select a date from a calendar.                       | `label`, `value`, `onChange`, `renderFooter`                                      |
+| [`DateRangePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DateRangePicker/DateRangePicker.tsx) | Compose two date pickers with optional quick ranges.                | `value`, `onChange`, `quick`, `today`                                             |
+| [`TableList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TableList/TableList.tsx)                   | Render records with a column visibility menu.                       | `rows`, `columns`, `rowKey`, `visibleKeys`, `onVisibleKeysChange`, `emptyMessage` |
+| [`SubmissionForm`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/SubmissionForm/SubmissionForm.tsx)    | Render a form around caller-provided fields and submission actions. | `title`, `values`, `errors`, `onSubmit`, `onCancel`, `children`                   |
+| [`EnumEditor`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/EnumEditor/EnumEditor.tsx)                | Add and remove configurable option values.                          | `options`, `onAdd`, `onRemove`                                                    |
+| [`StatusBadge`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/StatusBadge/StatusBadge.tsx)             | Display a status with a semantic tone.                              | `label`, `tone`                                                                   |
+| [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)          | Display document metadata and add, open or remove documents.        | `documents`, `onAdd`, `onOpen`, `onRemove`                                        |
+| [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                         | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                        |
+| [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)    | Display a line or bar chart with a data table.                      | `title`, `kind`, `points`                                                         |
+
+## Component behavior
+
+- `Select` supports text, chip and user displays.
+  Set `searchable` for type-to-search and use `description` for a user's alias.
+- `MultiSelect` toggles options on selection.
+  Unfocused inputs show three chips and a remaining count, while focused inputs show all selected chips.
+- `DatePicker` displays and accepts DD/MM/YYYY and emits YYYY-MM-DD or `null`.
+- `DateRangePicker` accepts `from` and `to` dates.
+  The `quick.forward`, `quick.backward` and `quick.current` booleans control the presets shown inside the calendar.
+  Supply `today` to make preset calculations deterministic.
+- `TableList` uses `TableColumn<T>` render functions.
+  Set `hideable: false` for columns that must remain visible.
+- `SubmissionForm` receives field content as children and displays the caller's validation state.
+  The caller owns field values and persistence.
+- `StatusBadge` accepts `neutral`, `info`, `success`, `warning` or `danger` tones.
+- `DocumentList` delegates file handling to the caller.
+- `AnalyticsChart` accepts `line` or `bar` and exposes chart values in a table.
+
+## Public types
+
+| Group    | Exported types                                                                                                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Controls | `TextFilterProps`, `SelectOption`, `SelectProps`, `MultiSelectProps`                                                                                                                    |
+| Dates    | `ISODate`, `DatePickerProps`, `DateRange`, `DateRangePickerProps`                                                                                                                       |
+| Display  | `TableColumn`, `TableListProps`, `SubmissionFormProps`, `EnumEditorProps`, `StatusBadgeProps`, `DocumentItem`, `DocumentListProps`, `KpiCardProps`, `ChartPoint`, `AnalyticsChartProps` |
+
+Before adding a component, check the registry for a component that can be reused or extended.
+Update the registry when a shared component or its public props change.

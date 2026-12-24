@@ -1,0 +1,19 @@
+.q-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.q-user-label {
+  display: grid;
+  gap: 1px;
+}
+.q-user-label strong {
+  font-size: 13px;
+}
+.q-user-label small {
+  color: var(--q-muted);
+  font-size: 11px;
+}

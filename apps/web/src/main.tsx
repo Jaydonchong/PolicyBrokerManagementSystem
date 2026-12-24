@@ -1,4 +1,4 @@
-import '@qbe/ui/styles.css';
+import '@qbe/ui/styles.scss';
 import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

@@ -16,6 +16,7 @@ interface RecordFormProps {
   record?: InsuranceRecord;
   records: InsuranceRecord[];
   optionValues: OptionValues;
+  embedded?: boolean;
   onSave: (record: InsuranceRecord) => void;
   onCancel: () => void;
 }
@@ -72,6 +73,7 @@ export function RecordForm({
   record,
   records,
   optionValues,
+  embedded = false,
   onSave,
   onCancel,
 }: RecordFormProps) {
@@ -136,6 +138,7 @@ export function RecordForm({
   return (
     <SubmissionForm
       title={(record ? 'Edit ' : 'New ') + entityLabels[kind].singular.toLowerCase()}
+      embedded={embedded}
       values={values}
       errors={errors}
       onChange={setValues}

@@ -58,6 +58,7 @@ export function Select({
   }
   function handleKey(event: KeyboardEvent) {
     if (event.key === 'Escape') {
+      if (open) event.preventDefault();
       setOpen(false);
       setQuery('');
       setActive(-1);

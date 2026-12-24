@@ -8,6 +8,7 @@ export interface SubmissionFormProps<T> {
   onChange: (values: T) => void;
   onSubmit: (values: T) => void;
   onCancel: () => void;
+  embedded?: boolean;
   children: ReactNode;
 }
 
@@ -17,18 +18,19 @@ export function SubmissionForm<T>({
   errors,
   onSubmit,
   onCancel,
+  embedded = false,
   children,
 }: SubmissionFormProps<T>) {
   const hasErrors = Object.values(errors).some(Boolean);
   return (
     <form
-      className="q-surface q-form"
+      className={embedded ? 'q-form q-form-embedded' : 'q-surface q-form'}
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit(values);
       }}
     >
-      <h2>{title}</h2>
+      {!embedded && <h2>{title}</h2>}
       {children}
       {hasErrors && (
         <div className="q-error" role="alert">

@@ -1,4 +1,4 @@
-import { DocumentList, EnumEditor, Select } from '@qbe/ui';
+import { Dialog, DocumentList, EnumEditor, Select } from '@qbe/ui';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -253,7 +253,7 @@ export function App() {
         </nav>
       </header>
       <main className="main-content">
-        {notice && (
+        {notice && mode.type !== 'new' && (
           <div className="notice" role="status">
             <span>{notice}</span>
             <button className="q-link-button" type="button" onClick={() => setNotice('')}>
@@ -297,23 +297,57 @@ export function App() {
                 </div>
               </section>
             )}
-            {entityPage && mode.type === 'list' && (
-              <Records
-                key={entityPage}
-                kind={entityPage}
-                records={data.records}
-                onNew={() => {
-                  setNotice('');
-                  setMode({ type: 'new' });
-                }}
-                onView={(record) => {
-                  setNotice('');
-                  setOpenedDocument(null);
-                  setMode({ type: 'view', id: record.id });
-                }}
-              />
+            {entityPage && (mode.type === 'list' || mode.type === 'new') && (
+              <>
+                <Records
+                  key={entityPage}
+                  kind={entityPage}
+                  records={data.records}
+                  onNew={() => {
+                    setNotice('');
+                    setMode({ type: 'new' });
+                  }}
+                  onView={(record) => {
+                    setNotice('');
+                    setOpenedDocument(null);
+                    setMode({ type: 'view', id: record.id });
+                  }}
+                />
+                <Dialog
+                  open={mode.type === 'new'}
+                  onOpenChange={(open) => {
+                    if (!open) {
+                      setNotice('');
+                      setMode({ type: 'list' });
+                    }
+                  }}
+                  title={'New ' + entityLabels[entityPage].singular.toLowerCase()}
+                  description={
+                    notice ? (
+                      <span className="q-error" role="alert">
+                        {notice}
+                      </span>
+                    ) : undefined
+                  }
+                >
+                  {mode.type === 'new' && (
+                    <RecordForm
+                      key="new"
+                      kind={entityPage}
+                      records={data.records}
+                      optionValues={data.optionValues}
+                      onSave={saveRecord}
+                      onCancel={() => {
+                        setNotice('');
+                        setMode({ type: 'list' });
+                      }}
+                      embedded
+                    />
+                  )}
+                </Dialog>
+              </>
             )}
-            {entityPage && (mode.type === 'new' || (mode.type === 'edit' && current)) && (
+            {entityPage && mode.type === 'edit' && current && (
               <section className="screen">
                 <RecordForm
                   key={current?.id ?? 'new'}

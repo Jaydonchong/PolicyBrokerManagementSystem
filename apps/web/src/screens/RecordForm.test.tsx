@@ -36,3 +36,21 @@ describe('record form options', () => {
     expect(markup).toContain('>Marine<');
   });
 });
+
+it('renders an embedded record form without a second heading or surface', () => {
+  const data = createSeedData();
+  const markup = renderToStaticMarkup(
+    createElement(RecordForm, {
+      kind: 'policies',
+      records: data.records,
+      optionValues: data.optionValues,
+      onSave: () => {},
+      onCancel: () => {},
+      embedded: true,
+    }),
+  );
+
+  expect(markup).not.toContain('New policy');
+  expect(markup).not.toContain('q-surface');
+  expect(markup).toContain('type="submit"');
+});

@@ -38,6 +38,7 @@ Components receive values and report changes through callbacks where applicable.
 - `TextFilter` supports `hideLabel` to visually hide the accessible label.
 - `SubmissionForm` receives field content as children and displays the caller's validation state.
   The caller owns field values and persistence.
+  Set `embedded` to omit the surface and heading when a surrounding dialog supplies them.
 - `StatusBadge` accepts `neutral`, `info`, `success`, `warning` or `danger` tones.
 - `Banner` accepts React content for `subtext` and an optional `action`.
   Use `<strong>` and `<em>` in `subtext` for bold and italic text.

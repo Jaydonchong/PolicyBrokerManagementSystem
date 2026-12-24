@@ -55,6 +55,12 @@ export function DatePicker({ label, value, onChange, renderFooter }: DatePickerP
   return (
     <div
       className="q-field q-date-field"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open) {
+          event.preventDefault();
+          closeCalendar();
+        }
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           commit();
@@ -86,7 +92,6 @@ export function DatePicker({ label, value, onChange, renderFooter }: DatePickerP
               commit();
               setOpen(false);
             }
-            if (event.key === 'Escape') setOpen(false);
           }}
         />
         <button
@@ -111,14 +116,7 @@ export function DatePicker({ label, value, onChange, renderFooter }: DatePickerP
         </small>
       )}
       {open && (
-        <div
-          className="q-calendar"
-          role="group"
-          aria-label={`Calendar for ${label}`}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') closeCalendar();
-          }}
-        >
+        <div className="q-calendar" role="group" aria-label={`Calendar for ${label}`}>
           <div className="q-calendar-header">
             <strong>{month.toLocaleDateString('en', { month: 'long', year: 'numeric' })}</strong>
             <div>

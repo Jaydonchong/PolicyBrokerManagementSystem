@@ -239,6 +239,13 @@ a {
   gap: 16px;
   margin-top: 16px;
 }
+.q-form-embedded .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+.q-form-embedded .q-calendar {
+  max-width: 100%;
+}
 .form-field {
   min-width: 0;
   display: grid;

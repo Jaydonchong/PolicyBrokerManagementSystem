@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import './styles.scss';
 
 export interface TableColumn<T> {
@@ -15,6 +15,7 @@ export interface TableListProps<T> {
   visibleKeys: string[];
   onVisibleKeysChange: (keys: string[]) => void;
   emptyMessage: string;
+  filters?: { count: number; content: ReactNode };
 }
 
 export function TableList<T>({
@@ -24,8 +25,12 @@ export function TableList<T>({
   visibleKeys,
   onVisibleKeysChange,
   emptyMessage,
+  filters,
 }: TableListProps<T>) {
+  const filterPanelId = useId();
+  const filterButton = useRef<HTMLButtonElement>(null);
   const [showColumns, setShowColumns] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const visible = columns.filter(
     (column) => column.hideable === false || visibleKeys.includes(column.key),
   );
@@ -41,44 +46,88 @@ export function TableList<T>({
       <div
         className="q-table-toolbar"
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setShowColumns(false);
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setShowColumns(false);
+            setShowFilters(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && showFilters) {
+            setShowFilters(false);
+            filterButton.current?.focus();
+          }
         }}
       >
         <span className="q-muted">
           {rows.length} {rows.length === 1 ? 'record' : 'records'}
         </span>
-        <div className="q-column-picker">
-          <button
-            className="q-button"
-            type="button"
-            aria-expanded={showColumns}
-            onClick={() => setShowColumns(!showColumns)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setShowColumns(false);
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>{' '}
-            Fields
-          </button>
-          {showColumns && (
-            <div className="q-menu q-column-menu">
-              <strong>Visible fields</strong>
-              {columns.map((column) => (
-                <label key={column.key}>
-                  <input
-                    type="checkbox"
-                    checked={column.hideable === false || visibleKeys.includes(column.key)}
-                    disabled={column.hideable === false}
-                    onChange={() => toggleColumn(column.key)}
-                  />
-                  {column.label}
-                </label>
-              ))}
+        <div className="q-table-actions">
+          {filters && (
+            <button
+              ref={filterButton}
+              className={`q-button q-filter-trigger ${filters.count > 0 ? 'q-filter-active' : ''}`}
+              type="button"
+              aria-label={filters.count ? `Filters, ${filters.count} applied` : 'Filters'}
+              title="Filters"
+              aria-expanded={showFilters}
+              aria-controls={filterPanelId}
+              onClick={() => {
+                setShowFilters(!showFilters);
+                setShowColumns(false);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />
+              </svg>
+              {filters.count > 0 && <span className="q-filter-count">{filters.count}</span>}
+            </button>
+          )}
+          {filters && showFilters && (
+            <div
+              id={filterPanelId}
+              className="q-table-filter-panel"
+              role="group"
+              aria-label="Filters"
+            >
+              {filters.content}
             </div>
           )}
+          <div className="q-column-picker">
+            <button
+              className="q-button"
+              type="button"
+              aria-expanded={showColumns}
+              onClick={() => {
+                setShowColumns(!showColumns);
+                setShowFilters(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setShowColumns(false);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>{' '}
+              Fields
+            </button>
+            {showColumns && (
+              <div className="q-menu q-column-menu">
+                <strong>Visible fields</strong>
+                {columns.map((column) => (
+                  <label key={column.key}>
+                    <input
+                      type="checkbox"
+                      checked={column.hideable === false || visibleKeys.includes(column.key)}
+                      disabled={column.hideable === false}
+                      onChange={() => toggleColumn(column.key)}
+                    />
+                    {column.label}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <div className="q-table-scroll">

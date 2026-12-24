@@ -32,7 +32,6 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
   const [statuses, setStatuses] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
   const [visibleKeys, setVisibleKeys] = useState<string[] | null>(null);
-  const [showFilters, setShowFilters] = useState(true);
   const source = records.filter((record) => record.kind === kind);
   const options = Array.from(new Set(source.map(recordStatus)))
     .sort()
@@ -167,6 +166,12 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
     },
   ];
   const activeKeys = visibleKeys ?? columns.map((column) => column.key);
+  const filterCount = [
+    Boolean(query),
+    Boolean(company),
+    statuses.length > 0,
+    Boolean(range.from || range.to),
+  ].filter(Boolean).length;
   function clear() {
     setQuery('');
     setCompany(null);
@@ -182,50 +187,11 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
           <p>Search and manage {entityLabels[kind].plural.toLowerCase()}.</p>
         </div>
         <div className="heading-actions">
-          <button
-            className="q-button"
-            type="button"
-            aria-expanded={showFilters}
-            onClick={() => setShowFilters(!showFilters)}
-          >
-            {showFilters ? 'Hide filters' : 'Show filters'}
-          </button>
           <button className="q-button q-primary" type="button" onClick={onNew}>
             + New {entityLabels[kind].singular.toLowerCase()}
           </button>
         </div>
       </div>
-      {showFilters && (
-        <div className="filter-panel q-surface">
-          <TextFilter label="Records" value={query} onChange={setQuery} />
-          {['policies', 'quotes', 'invoices', 'suppliers'].includes(kind) && (
-            <Select
-              label="Company"
-              options={companies}
-              value={company}
-              onChange={setCompany}
-              display="chip"
-            />
-          )}
-          <MultiSelect label="Status" options={options} value={statuses} onChange={setStatuses} />
-          <div className="range-filter">
-            <span className="filter-label">
-              {kind === 'policies' || kind === 'quotes'
-                ? 'Expiry date range'
-                : 'Created date range'}
-            </span>
-            <DateRangePicker
-              value={range}
-              onChange={setRange}
-              today={DEMO_DATE}
-              quick={{ forward: true, backward: true, current: true }}
-            />
-          </div>
-          <button className="q-button" type="button" onClick={clear}>
-            Clear filters
-          </button>
-        </div>
-      )}
       <TableList
         rows={rows}
         columns={columns}
@@ -233,6 +199,45 @@ export function Records({ kind, records, onNew, onView }: RecordsProps) {
         visibleKeys={activeKeys}
         onVisibleKeysChange={setVisibleKeys}
         emptyMessage={'No ' + entityLabels[kind].plural.toLowerCase() + ' match these filters.'}
+        filters={{
+          count: filterCount,
+          content: (
+            <>
+              <TextFilter label="Records" value={query} onChange={setQuery} />
+              {['policies', 'quotes', 'invoices', 'suppliers'].includes(kind) && (
+                <Select
+                  label="Company"
+                  options={companies}
+                  value={company}
+                  onChange={setCompany}
+                  display="chip"
+                />
+              )}
+              <MultiSelect
+                label="Status"
+                options={options}
+                value={statuses}
+                onChange={setStatuses}
+              />
+              <div className="range-filter">
+                <span className="filter-label">
+                  {kind === 'policies' || kind === 'quotes'
+                    ? 'Expiry date range'
+                    : 'Created date range'}
+                </span>
+                <DateRangePicker
+                  value={range}
+                  onChange={setRange}
+                  today={DEMO_DATE}
+                  quick={{ forward: true, backward: true, current: true }}
+                />
+              </div>
+              <button className="q-button" type="button" onClick={clear}>
+                Clear filters
+              </button>
+            </>
+          ),
+        }}
       />
     </section>
   );

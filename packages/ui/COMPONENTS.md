@@ -11,7 +11,7 @@ Components receive values and report changes through callbacks where applicable.
 | [`MultiSelect`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/MultiSelect/MultiSelect.tsx)             | Select multiple options as chips.                                   | `label`, `options`, `value`, `onChange`, `searchable`                             |
 | [`DatePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DatePicker/DatePicker.tsx)                | Type a date or select a date from a calendar.                       | `label`, `value`, `onChange`, `renderFooter`                                      |
 | [`DateRangePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DateRangePicker/DateRangePicker.tsx) | Compose two date pickers with optional quick ranges.                | `value`, `onChange`, `quick`, `today`                                             |
-| [`TableList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TableList/TableList.tsx)                   | Render records with a column visibility menu.                       | `rows`, `columns`, `rowKey`, `visibleKeys`, `onVisibleKeysChange`, `emptyMessage` |
+| [`TableList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TableList/TableList.tsx)                   | Render records with field visibility and filters.                   | `rows`, `columns`, `rowKey`, `visibleKeys`, `onVisibleKeysChange`, `emptyMessage` |
 | [`SubmissionForm`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/SubmissionForm/SubmissionForm.tsx)    | Render a form around caller-provided fields and submission actions. | `title`, `values`, `errors`, `onSubmit`, `onCancel`, `children`                   |
 | [`EnumEditor`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/EnumEditor/EnumEditor.tsx)                | Add and remove configurable option values.                          | `options`, `onAdd`, `onRemove`                                                    |
 | [`StatusBadge`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/StatusBadge/StatusBadge.tsx)             | Display a status with a semantic tone.                              | `label`, `tone`                                                                   |
@@ -31,6 +31,7 @@ Components receive values and report changes through callbacks where applicable.
   Supply `today` to make preset calculations deterministic.
 - `TableList` uses `TableColumn<T>` render functions.
   Set `hideable: false` for columns that must remain visible.
+  Supply `filters` with an applied count and content to display the filter control in the toolbar.
 - `SubmissionForm` receives field content as children and displays the caller's validation state.
   The caller owns field values and persistence.
 - `StatusBadge` accepts `neutral`, `info`, `success`, `warning` or `danger` tones.

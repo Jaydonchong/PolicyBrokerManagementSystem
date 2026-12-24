@@ -15,18 +15,13 @@ describe('Settings option values', () => {
     expect(markup).toContain('>Motor<');
     expect(markup).not.toContain('<h2>Quote follow-up</h2>');
   });
-  it('shows each configurable record option group separately', () => {
+  it('keeps static options out of Settings', () => {
     const markup = renderToStaticMarkup(
       createElement(MemoryRouter, { initialEntries: ['/settings/options'] }, createElement(App)),
     );
-    for (const label of [
-      'User access',
-      'User status',
-      'Renewable',
-      'Invoice status',
-      'Endorsement type',
-    ]) {
-      expect(markup).toContain(`<h2>${label}</h2>`);
+    for (const label of ['User access', 'User status', 'Renewable', 'Invoice status']) {
+      expect(markup).not.toContain(`<h2>${label}</h2>`);
     }
+    expect(markup).toContain('<h2>Endorsement type</h2>');
   });
 });

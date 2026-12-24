@@ -11,6 +11,7 @@ export interface FieldDefinition {
   input?: 'date' | 'select' | 'relationship' | 'textarea';
   required?: boolean;
   optionKey?: OptionKey;
+  options?: string[];
   relationship?: EntityKind;
   display?: 'text' | 'chip' | 'user';
   readOnly?: boolean;
@@ -89,14 +90,14 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       key: 'role',
       label: 'Access',
       input: 'select',
-      optionKey: 'userAccess',
+      options: ['Admin', 'Editor', 'Read only'],
       required: true,
     },
     {
       key: 'status',
       label: 'Status',
       input: 'select',
-      optionKey: 'userStatus',
+      options: ['Active', 'Inactive'],
       required: true,
     },
   ],
@@ -126,7 +127,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       key: 'renewable',
       label: 'Renewable',
       input: 'select',
-      optionKey: 'renewable',
+      options: ['Renewable', 'Non-renewable'],
       required: true,
     },
     { key: 'rootPolicyId', label: 'Root policy', input: 'relationship', relationship: 'policies' },
@@ -168,7 +169,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
       key: 'status',
       label: 'Status',
       input: 'select',
-      optionKey: 'invoiceStatus',
+      options: ['Draft', 'Open', 'Part paid', 'Paid', 'Cancelled'],
       required: true,
     },
     description,

@@ -1,12 +1,5 @@
 export const optionGroups = {
   insuranceClass: { label: 'Insurance class', values: ['Car', 'Marine', 'Motor'] },
-  userAccess: { label: 'User access', values: ['Admin', 'Editor', 'Read only'] },
-  userStatus: { label: 'User status', values: ['Active', 'Inactive'] },
-  renewable: { label: 'Renewable', values: ['Renewable', 'Non-renewable'] },
-  invoiceStatus: {
-    label: 'Invoice status',
-    values: ['Draft', 'Open', 'Part paid', 'Paid', 'Cancelled'],
-  },
   endorsementType: { label: 'Endorsement type', values: ['Premium', 'Non-premium'] },
 };
 

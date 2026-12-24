@@ -27,4 +27,17 @@ describe('option values in browser storage', () => {
     expect(savePrototypeData(data)).toBe(true);
     expect(loadPrototypeData().optionValues.insuranceClass).toEqual(['Marine']);
   });
+
+  it('ignores previously saved settings for static options', () => {
+    const data = createSeedData();
+    const stored = JSON.stringify({
+      ...data,
+      optionValues: { ...data.optionValues, userStatus: ['Custom status'] },
+    });
+    vi.stubGlobal('localStorage', { getItem: () => stored });
+    expect(loadPrototypeData().optionValues).toEqual({
+      insuranceClass: ['Car', 'Marine', 'Motor'],
+      endorsementType: ['Premium', 'Non-premium'],
+    });
+  });
 });

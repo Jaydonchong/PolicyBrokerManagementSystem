@@ -62,9 +62,11 @@ function optionsFor(
     ? optionValues[field.optionKey]
     : field.key === 'followUp'
       ? followUpOptions
-      : [];
+      : (field.options ?? []);
   const available =
-    existingValue && !values.includes(existingValue) ? [...values, existingValue] : values;
+    !field.options && existingValue && !values.includes(existingValue)
+      ? [...values, existingValue]
+      : values;
   return available.map((value) => ({
     value,
     label: value,

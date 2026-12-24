@@ -112,7 +112,7 @@ body:has(.q-dialog[open]) {
 @media (width > 560px) {
   .q-dialog {
     inset: 0;
-    width: min(560px, calc(100% - 48px));
+    width: min(960px, calc(100% - 48px));
     max-height: calc(100% - 48px);
     margin: auto;
     border-radius: var(--q-radius);

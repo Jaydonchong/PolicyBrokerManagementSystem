@@ -370,6 +370,11 @@ export function App() {
                   setMode({ type: 'list' });
                   setOpenedDocument(null);
                 }}
+                onViewRecord={(record) => {
+                  resetPageView();
+                  navigateTo(pathForPage(record.kind));
+                  setMode({ type: 'view', id: record.id });
+                }}
                 onEdit={() => {
                   setNotice('');
                   setMode({ type: 'edit', id: current.id });

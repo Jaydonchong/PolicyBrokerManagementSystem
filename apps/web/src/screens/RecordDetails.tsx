@@ -1,4 +1,5 @@
-import { DocumentList, StatusBadge } from '@qbe/ui';
+import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
+import { useState } from 'react';
 import { fieldsByKind } from '../data/fields';
 import {
   entityLabels,
@@ -6,6 +7,7 @@ import {
   recordStatus,
   statusTone,
   type InsuranceRecord,
+  type InvoiceItem,
   type StoredDocument,
 } from '../data/model';
 
@@ -15,6 +17,7 @@ export function RecordDetails({
   onEdit,
   onDelete,
   onBack,
+  onViewRecord,
   onAddDocuments,
   onRemoveDocument,
   onOpenDocument,
@@ -26,6 +29,7 @@ export function RecordDetails({
   onEdit: () => void;
   onDelete: () => void;
   onBack: () => void;
+  onViewRecord: (record: InsuranceRecord) => void;
   onAddDocuments: (files: File[]) => void;
   onRemoveDocument: (id: string) => void;
   onOpenDocument: (id: string) => void;
@@ -80,18 +84,7 @@ export function RecordDetails({
       {record.items && (
         <section className="section-heading">
           <h2>Invoice items</h2>
-          {record.items.length ? (
-            <ul>
-              {record.items.map((item) => (
-                <li key={item.id}>
-                  {item.description || item.type} · {item.quantity} × MYR{' '}
-                  {item.unitPrice.toFixed(2)}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>No invoice items.</p>
-          )}
+          <InvoiceItemTable items={record.items} records={records} onViewRecord={onViewRecord} />
         </section>
       )}
       {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (
@@ -125,5 +118,71 @@ export function RecordDetails({
         </section>
       )}
     </section>
+  );
+}
+
+function InvoiceItemTable({
+  items,
+  records,
+  onViewRecord,
+}: {
+  items: InvoiceItem[];
+  records: InsuranceRecord[];
+  onViewRecord: (record: InsuranceRecord) => void;
+}) {
+  const [visibleKeys, setVisibleKeys] = useState([
+    'name',
+    'type',
+    'quantity',
+    'unitPrice',
+    'total',
+  ]);
+  const columns: TableColumn<InvoiceItem>[] = [
+    {
+      key: 'name',
+      label: 'Name',
+      hideable: false,
+      render: (item) => {
+        const linked =
+          item.type === 'DISCOUNTS'
+            ? undefined
+            : records.find((record) => record.id === item.referenceId);
+        const value = (label: string) =>
+          linked ? (
+            <button className="q-link-button" type="button" onClick={() => onViewRecord(linked)}>
+              {label}
+            </button>
+          ) : (
+            label
+          );
+        return (
+          <>
+            <strong>{value(linked?.name || item.description || item.type)}</strong>
+            {linked?.reference && (
+              <small className="cell-sub">Reference ID: {value(linked.reference)}</small>
+            )}
+            <small className="cell-sub">ID: {value(linked?.id ?? item.id)}</small>
+          </>
+        );
+      },
+    },
+    { key: 'type', label: 'Type', render: (item) => item.type },
+    { key: 'quantity', label: 'Quantity', render: (item) => item.quantity },
+    { key: 'unitPrice', label: 'Unit price (MYR)', render: (item) => item.unitPrice.toFixed(2) },
+    {
+      key: 'total',
+      label: 'Total (MYR)',
+      render: (item) => (item.quantity * item.unitPrice).toFixed(2),
+    },
+  ];
+  return (
+    <TableList
+      rows={items}
+      columns={columns}
+      rowKey={(item) => item.id}
+      visibleKeys={visibleKeys}
+      onVisibleKeysChange={setVisibleKeys}
+      emptyMessage="No invoice items."
+    />
   );
 }

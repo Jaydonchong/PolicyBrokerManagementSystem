@@ -71,6 +71,7 @@ export function PolicyEndorsements({
     {
       key: 'actions',
       label: 'Actions',
+      align: 'center',
       hideable: false,
       render: (record) => <RecordActions record={record} onView={onViewRecord} />,
     },

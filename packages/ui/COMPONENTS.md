@@ -34,6 +34,7 @@ Components receive values and report changes through callbacks where applicable.
   The `quick.forward`, `quick.backward` and `quick.current` booleans control the presets shown inside the calendar.
   Supply `today` to make preset calculations deterministic.
 - `TableList` uses `TableColumn<T>` render functions.
+  Set `align` on a column to align the column header and cells together.
   Set `hideable: false` for columns that must remain visible.
   Supply `filters` with an applied count and content to display the filter control in the toolbar.
   Supply `searchFields` with row accessors to search the returned values.

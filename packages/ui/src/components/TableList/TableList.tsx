@@ -7,6 +7,7 @@ export interface TableColumn<T> {
   label: string;
   render: (row: T) => ReactNode;
   hideable?: boolean;
+  align?: 'left' | 'center' | 'right';
 }
 
 export interface TableListProps<T> {
@@ -162,7 +163,7 @@ export function TableList<T>({
           <thead>
             <tr>
               {visible.map((column) => (
-                <th scope="col" key={column.key}>
+                <th scope="col" key={column.key} style={{ textAlign: column.align }}>
                   {column.label}
                 </th>
               ))}
@@ -172,7 +173,9 @@ export function TableList<T>({
             {matchingRows.map((row) => (
               <tr key={rowKey(row)}>
                 {visible.map((column) => (
-                  <td key={column.key}>{column.render(row)}</td>
+                  <td key={column.key} style={{ textAlign: column.align }}>
+                    {column.render(row)}
+                  </td>
                 ))}
               </tr>
             ))}

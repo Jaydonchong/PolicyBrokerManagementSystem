@@ -218,10 +218,16 @@ function InvoiceItemTable({
     },
     { key: 'type', label: 'Type', render: (item) => item.type },
     { key: 'quantity', label: 'Quantity', render: (item) => item.quantity },
-    { key: 'unitPrice', label: 'Unit price (MYR)', render: (item) => item.unitPrice.toFixed(2) },
+    {
+      key: 'unitPrice',
+      label: 'Unit price (MYR)',
+      align: 'right',
+      render: (item) => item.unitPrice.toFixed(2),
+    },
     {
       key: 'total',
       label: 'Total (MYR)',
+      align: 'right',
       render: (item) => (item.quantity * item.unitPrice).toFixed(2),
     },
   ];

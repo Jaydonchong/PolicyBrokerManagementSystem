@@ -162,6 +162,7 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
           {
             key: 'amount',
             label: 'Total (MYR)',
+            align: 'right' as const,
             render: (record: InsuranceRecord) => (record.amount ?? 0).toFixed(2),
           },
         ]
@@ -190,6 +191,7 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
     {
       key: 'actions',
       label: 'Actions',
+      align: 'center',
       hideable: false,
       render: (record) => <RecordActions record={record} onView={onView} />,
     },

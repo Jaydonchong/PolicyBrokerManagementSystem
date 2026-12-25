@@ -50,7 +50,12 @@ export function LinkedInvoices({
       label: 'Issuing date',
       render: (invoice) => formatDate(invoice.issuingDate),
     },
-    { key: 'amount', label: 'Total (MYR)', render: (invoice) => (invoice.amount ?? 0).toFixed(2) },
+    {
+      key: 'amount',
+      label: 'Total (MYR)',
+      align: 'right',
+      render: (invoice) => (invoice.amount ?? 0).toFixed(2),
+    },
     {
       key: 'status',
       label: 'Status',
@@ -64,6 +69,7 @@ export function LinkedInvoices({
     {
       key: 'actions',
       label: 'Actions',
+      align: 'center',
       hideable: false,
       render: (invoice) => <RecordActions record={invoice} onView={onViewRecord} />,
     },

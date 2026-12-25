@@ -4,6 +4,30 @@ import { createSeedData } from '../data/seed';
 import type { InsuranceRecord } from '../data/model';
 import { RecordDetails } from './RecordDetails';
 
+it('shows Renew only for renewable policies', () => {
+  const { records } = createSeedData();
+  const policy = records.find((record) => record.kind === 'policies')!;
+  const details = (renewable: string) =>
+    renderToStaticMarkup(
+      <RecordDetails
+        record={{ ...policy, renewable }}
+        records={records}
+        onEdit={() => {}}
+        onRenew={() => {}}
+        onDelete={() => {}}
+        onBack={() => {}}
+        onViewRecord={() => {}}
+        onAddDocuments={() => {}}
+        onRemoveDocument={() => {}}
+        onOpenDocument={() => {}}
+        onCloseDocument={() => {}}
+      />,
+    );
+
+  expect(details('Renewable')).toContain('>Renew</button>');
+  expect(details('Non-renewable')).not.toContain('>Renew</button>');
+});
+
 describe('Invoice items', () => {
   it('shows the linked record name, reference ID and ID in a table', () => {
     const { records } = createSeedData();

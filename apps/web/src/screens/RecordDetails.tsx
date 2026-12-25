@@ -21,6 +21,7 @@ export function RecordDetails({
   record,
   records,
   onEdit,
+  onRenew,
   onCreateEndorsement,
   onCreateInvoice,
   onDelete,
@@ -35,6 +36,7 @@ export function RecordDetails({
   record: InsuranceRecord;
   records: InsuranceRecord[];
   onEdit: () => void;
+  onRenew?: () => void;
   onCreateEndorsement?: () => void;
   onCreateInvoice?: (record: InsuranceRecord) => void;
   onDelete: () => void;
@@ -71,6 +73,11 @@ export function RecordDetails({
           {record.kind === 'policies' && onCreateEndorsement && (
             <button className="q-button" type="button" onClick={onCreateEndorsement}>
               Create endorsement
+            </button>
+          )}
+          {record.kind === 'policies' && record.renewable === 'Renewable' && onRenew && (
+            <button className="q-button" type="button" onClick={onRenew}>
+              Renew
             </button>
           )}
           <button className="q-button q-primary" type="button" onClick={onEdit}>

@@ -65,6 +65,112 @@ const policy: InsuranceRecord = {
   status: 'Active',
 };
 
+it('starts a renewal with the parent as root and the next reference', () => {
+  const parent = { ...policy, reference: 'MARINE', expiryDate: '2026-12-31' };
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      renewalOf={parent}
+      records={[parent]}
+      optionValues={defaultOptionValues()}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+
+  expect(markup).toContain('value="MARINE-01"');
+  expect(markup).toContain('value="Marine Cargo · policy-42 · MARINE"');
+});
+
+it('keeps the root and increments a two-digit renewal suffix', () => {
+  const parent = { ...policy, id: 'policy-43', reference: 'MARINE-09', rootPolicyId: policy.id };
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      renewalOf={parent}
+      records={[policy, parent]}
+      optionValues={defaultOptionValues()}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+
+  expect(markup).toContain('value="MARINE-10"');
+  expect(markup).toContain('value="Marine Cargo · policy-42 · POL-042"');
+});
+
+it('appends a renewal suffix when a child reference has no two-digit suffix', () => {
+  const parent = { ...policy, id: 'policy-43', reference: 'VESSEL-021', rootPolicyId: policy.id };
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      renewalOf={parent}
+      records={[policy, parent]}
+      optionValues={defaultOptionValues()}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+
+  expect(markup).toContain('value="VESSEL-021-01"');
+});
+
+it('sets the renewal effective date to the day after expiry', () => {
+  const parent = { ...policy, expiryDate: '2026-12-31' };
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      renewalOf={parent}
+      records={[parent]}
+      optionValues={defaultOptionValues()}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+
+  expect(markup).toContain('value="01/01/2027"');
+});
+
+it('inherits the insurance class, customer, company and supplier for a renewal', () => {
+  const data = createSeedData();
+  const parent = data.records.find((record) => record.reference === 'VESSEL-014')!;
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      renewalOf={parent}
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+
+  expect(markup).toContain('<span>Marine</span>');
+  expect(markup).toContain(
+    'value="Selat Marine Logistics Sdn. Bhd. · 01JGFJJZ02HX85VCVRG7NNGKYS · CUST-001"',
+  );
+  expect(markup).toContain('value="Harborline Brokers Sdn. Bhd. · CO-001"');
+  expect(markup).toContain('value="Meridian General Insurance · SUP-001"');
+});
+
+it('shows the inherited insurance class after its option is removed', () => {
+  const data = createSeedData();
+  const parent = data.records.find((record) => record.reference === 'VESSEL-014')!;
+  data.optionValues.insuranceClass = ['Car'];
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      renewalOf={parent}
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+
+  expect(markup).toContain('<span>Marine</span>');
+});
+
 describe('record relationship selectors', () => {
   it('shows company and supplier references and user aliases in selected relationships', () => {
     const data = createSeedData();

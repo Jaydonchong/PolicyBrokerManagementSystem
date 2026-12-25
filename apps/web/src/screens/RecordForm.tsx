@@ -17,6 +17,7 @@ import { validateQuoteDates } from '../data/validation';
 interface RecordFormProps {
   kind: EntityKind;
   record?: InsuranceRecord;
+  renewalOf?: InsuranceRecord;
   invoiceFor?: InsuranceRecord;
   records: InsuranceRecord[];
   optionValues: OptionValues;
@@ -37,6 +38,26 @@ function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecor
     createdBy: records.find((record) => record.kind === 'users')?.id,
     ...(kind === 'policies' ? { renewable: 'Renewable' } : {}),
     ...(kind === 'invoices' ? { items: [], issuingDate: DEMO_DATE } : {}),
+  };
+}
+
+function renewalFields(parent: InsuranceRecord): Partial<InsuranceRecord> {
+  const suffix = parent.rootPolicyId ? /-(\d{2})$/.exec(parent.reference) : null;
+  const expiry = parent.expiryDate ? Date.parse(parent.expiryDate + 'T00:00:00Z') : NaN;
+  return {
+    reference: suffix
+      ? parent.reference.slice(0, -suffix[0].length) +
+        '-' +
+        String(Number(suffix[1]) + 1).padStart(2, '0')
+      : parent.reference + '-01',
+    rootPolicyId: parent.rootPolicyId || parent.id,
+    effectiveDate: Number.isFinite(expiry)
+      ? new Date(expiry + 86400000).toISOString().slice(0, 10)
+      : '',
+    insuranceClass: parent.insuranceClass,
+    customerId: parent.customerId,
+    companyId: parent.companyId,
+    supplierId: parent.supplierId,
   };
 }
 
@@ -104,6 +125,7 @@ function relationshipOptions(records: InsuranceRecord[], kind: EntityKind): Sele
 export function RecordForm({
   kind,
   record,
+  renewalOf,
   invoiceFor,
   records,
   optionValues,
@@ -116,6 +138,7 @@ export function RecordForm({
       ? structuredClone(record)
       : {
           ...newRecord(kind, records),
+          ...(kind === 'policies' && renewalOf ? renewalFields(renewalOf) : {}),
           ...(kind === 'invoices' && invoiceFor ? invoiceFields(invoiceFor, records) : {}),
         },
   );
@@ -205,7 +228,12 @@ export function RecordForm({
               ) : field.input === 'select' || field.input === 'relationship' ? (
                 <Select
                   label={label}
-                  options={optionsFor(field, records, optionValues, record?.[field.key])}
+                  options={optionsFor(
+                    field,
+                    records,
+                    optionValues,
+                    record?.[field.key] ?? renewalOf?.[field.key],
+                  )}
                   value={value || null}
                   searchable={Boolean(field.relationship)}
                   display={field.display}

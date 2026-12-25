@@ -30,7 +30,9 @@ import { Records } from './screens/Records';
 import { SharedControls } from './screens/SharedControls';
 
 type Mode =
-  { type: 'list' } | { type: 'new' } | { type: 'edit' | 'endorse' | 'invoice'; id: string };
+  | { type: 'list' }
+  | { type: 'new' }
+  | { type: 'edit' | 'endorse' | 'renew' | 'invoice'; id: string };
 
 function readDocument(file: File): Promise<StoredDocument> {
   return new Promise((resolve, reject) => {
@@ -419,7 +421,7 @@ export function App() {
                 </Link>
               </section>
             )}
-            {recordRoute && mode.type === 'list' && current && (
+            {recordRoute && (mode.type === 'list' || mode.type === 'renew') && current && (
               <RecordDetails
                 record={current}
                 records={data.records}
@@ -436,6 +438,10 @@ export function App() {
                   setNotice('');
                   setMode({ type: 'endorse', id: current.id });
                 }}
+                onRenew={() => {
+                  setNotice('');
+                  setMode({ type: 'renew', id: current.id });
+                }}
                 onDelete={() => deleteRecord(current)}
                 onAddDocuments={(files) => void addDocuments(current.id, files)}
                 onRemoveDocument={(id) => removeDocument(current.id, id)}
@@ -445,6 +451,38 @@ export function App() {
                 )}
                 onCloseDocument={() => setOpenedDocument(null)}
               />
+            )}
+            {mode.type === 'renew' && current?.kind === 'policies' && current.id === mode.id && (
+              <Dialog
+                open
+                title="New policy"
+                onOpenChange={(open) => {
+                  if (!open) {
+                    setNotice('');
+                    setMode({ type: 'list' });
+                  }
+                }}
+                description={
+                  notice ? (
+                    <span className="q-error" role="alert">
+                      {notice}
+                    </span>
+                  ) : undefined
+                }
+              >
+                <RecordForm
+                  kind="policies"
+                  renewalOf={current}
+                  records={data.records}
+                  optionValues={data.optionValues}
+                  onSave={saveRecord}
+                  onCancel={() => {
+                    setNotice('');
+                    setMode({ type: 'list' });
+                  }}
+                  embedded
+                />
+              </Dialog>
             )}
             {page === 'options' && (
               <section className="screen">

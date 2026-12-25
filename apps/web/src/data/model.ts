@@ -105,6 +105,24 @@ export interface PrototypeData {
 
 export const DEMO_DATE = '2026-12-17';
 
+export function policyRenewalStatus(
+  policy: InsuranceRecord,
+  records: InsuranceRecord[],
+): 'Renewable' | 'Renewed' | 'Due' | '-' {
+  if (policy.renewable !== 'Renewable') return '-';
+  const rootId = policy.rootPolicyId || policy.id;
+  const hasRenewal = records.some((record) => {
+    const isOtherPolicy = record.kind === 'policies' && record.id !== policy.id;
+    const hasSameRoot = (record.rootPolicyId || record.id) === rootId;
+    const startsAfterExpiry =
+      !!policy.expiryDate && !!record.effectiveDate && record.effectiveDate > policy.expiryDate;
+    return isOtherPolicy && hasSameRoot && startsAfterExpiry;
+  });
+  if (hasRenewal) return 'Renewed';
+  if (policy.expiryDate && policy.expiryDate < DEMO_DATE) return 'Due';
+  return 'Renewable';
+}
+
 export function invoiceTypeFor(record: InsuranceRecord): InvoiceItem['type'] | undefined {
   if (record.kind === 'quotes') return 'QUOTE';
   if (record.kind === 'policies') return 'POLICY';
@@ -167,9 +185,10 @@ export function formatDate(value?: string): string {
 }
 
 export function statusTone(status: string): 'neutral' | 'info' | 'success' | 'warning' | 'danger' {
-  if (['Issued', 'Secured', 'Paid', 'Active', 'Effective'].includes(status)) return 'success';
-  if (['Expiring soon', 'Part paid', 'Open'].includes(status)) return 'warning';
+  if (['Issued', 'Secured', 'Paid', 'Active', 'Effective', 'Renewed'].includes(status))
+    return 'success';
+  if (['Expiring soon', 'Part paid', 'Open', 'Due'].includes(status)) return 'warning';
   if (['Cancelled', 'Expired', 'Inactive'].includes(status)) return 'danger';
-  if (['Created', 'Awaiting issue', 'Draft'].includes(status)) return 'info';
+  if (['Created', 'Awaiting issue', 'Draft', 'Renewable'].includes(status)) return 'info';
   return 'neutral';
 }

@@ -16,6 +16,7 @@ import {
   DEMO_DATE,
   entityLabels,
   formatDate,
+  policyRenewalStatus,
   recordStatus,
   statusTone,
   type EntityKind,
@@ -153,6 +154,18 @@ export function Records({
       : []),
     ...(kind === 'policies'
       ? [
+          {
+            key: 'renewable',
+            label: 'Renewable',
+            render: (record: InsuranceRecord) => {
+              const status = policyRenewalStatus(record, records);
+              return status === '-' ? (
+                status
+              ) : (
+                <StatusBadge label={status} tone={statusTone(status)} />
+              );
+            },
+          },
           {
             key: 'issuingDate',
             label: 'Issuing date',

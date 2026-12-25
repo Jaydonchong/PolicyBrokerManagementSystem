@@ -6,6 +6,7 @@ import {
   DEMO_DATE,
   entityLabels,
   invoiceItemKinds,
+  invoiceTypeFor,
   type EntityKind,
   type InsuranceRecord,
   type InvoiceItem,
@@ -16,6 +17,7 @@ import { validateQuoteDates } from '../data/validation';
 interface RecordFormProps {
   kind: EntityKind;
   record?: InsuranceRecord;
+  invoiceFor?: InsuranceRecord;
   records: InsuranceRecord[];
   optionValues: OptionValues;
   embedded?: boolean;
@@ -35,6 +37,32 @@ function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecor
     createdBy: records.find((record) => record.kind === 'users')?.id,
     ...(kind === 'policies' ? { renewable: 'Renewable' } : {}),
     ...(kind === 'invoices' ? { items: [], issuingDate: DEMO_DATE } : {}),
+  };
+}
+
+function invoiceFields(
+  source: InsuranceRecord,
+  records: InsuranceRecord[],
+): Partial<InsuranceRecord> {
+  const type = invoiceTypeFor(source);
+  if (!type) return {};
+  const policy =
+    source.kind === 'endorsements'
+      ? records.find((record) => record.kind === 'policies' && record.id === source.policyId)
+      : source;
+  return {
+    customerId: policy?.customerId,
+    companyId: policy?.companyId,
+    items: [
+      {
+        id: crypto.randomUUID(),
+        type,
+        referenceId: source.id,
+        description: source.name,
+        quantity: 1,
+        unitPrice: 0,
+      },
+    ],
   };
 }
 
@@ -76,6 +104,7 @@ function relationshipOptions(records: InsuranceRecord[], kind: EntityKind): Sele
 export function RecordForm({
   kind,
   record,
+  invoiceFor,
   records,
   optionValues,
   embedded = false,
@@ -83,7 +112,12 @@ export function RecordForm({
   onCancel,
 }: RecordFormProps) {
   const [values, setValues] = useState<InsuranceRecord>(() =>
-    record ? structuredClone(record) : newRecord(kind, records),
+    record
+      ? structuredClone(record)
+      : {
+          ...newRecord(kind, records),
+          ...(kind === 'invoices' && invoiceFor ? invoiceFields(invoiceFor, records) : {}),
+        },
   );
   const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
   const fields = fieldsByKind[kind];

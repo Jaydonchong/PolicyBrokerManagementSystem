@@ -105,6 +105,25 @@ export interface PrototypeData {
 
 export const DEMO_DATE = '2026-12-17';
 
+export function invoiceTypeFor(record: InsuranceRecord): InvoiceItem['type'] | undefined {
+  if (record.kind === 'quotes') return 'QUOTE';
+  if (record.kind === 'policies') return 'POLICY';
+  if (record.kind === 'endorsements') return 'ENDORSEMENT';
+  return undefined;
+}
+
+export function canCreateInvoice(record: InsuranceRecord, records: InsuranceRecord[]): boolean {
+  if (!invoiceTypeFor(record)) return false;
+  return !records.some(
+    (invoice) =>
+      invoice.kind === 'invoices' &&
+      recordStatus(invoice) === 'Paid' &&
+      invoice.items?.some(
+        (item) => item.referenceId === record.id && invoiceItemKinds[item.type] === record.kind,
+      ),
+  );
+}
+
 export function recordStatus(record: InsuranceRecord, records: InsuranceRecord[] = []): string {
   if (record.kind === 'customers') return '';
   if (record.kind === 'policies') {

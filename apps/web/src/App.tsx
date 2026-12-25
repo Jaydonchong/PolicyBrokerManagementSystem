@@ -29,7 +29,8 @@ import { RecordForm } from './screens/RecordForm';
 import { Records } from './screens/Records';
 import { SharedControls } from './screens/SharedControls';
 
-type Mode = { type: 'list' } | { type: 'new' } | { type: 'edit' | 'endorse'; id: string };
+type Mode =
+  { type: 'list' } | { type: 'new' } | { type: 'edit' | 'endorse' | 'invoice'; id: string };
 
 function readDocument(file: File): Promise<StoredDocument> {
   return new Promise((resolve, reject) => {
@@ -131,6 +132,11 @@ export function App() {
     navigateTo(pathForRecord(record));
   }
 
+  function createInvoice(record: InsuranceRecord) {
+    setNotice('');
+    setMode({ type: 'invoice', id: record.id });
+  }
+
   function saveRecord(record: InsuranceRecord) {
     if (updateRecord(record)) {
       setMode({ type: 'list' });
@@ -200,6 +206,8 @@ export function App() {
       )
     : undefined;
   const owner = data.records.find((record) => record.id === documentOwner);
+  const invoiceSource =
+    mode.type === 'invoice' ? data.records.find((record) => record.id === mode.id) : undefined;
   const documentOwners = data.records.filter((record) =>
     ['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind),
   );
@@ -308,6 +316,7 @@ export function App() {
                     setMode({ type: 'new' });
                   }}
                   onView={viewRecord}
+                  onCreateInvoice={createInvoice}
                 />
                 <Dialog
                   open={mode.type === 'new'}
@@ -353,6 +362,22 @@ export function App() {
                   )}
                 </Dialog>
               </>
+            )}
+            {mode.type === 'invoice' && invoiceSource && (
+              <section className="screen">
+                <RecordForm
+                  key={invoiceSource.id}
+                  kind="invoices"
+                  invoiceFor={invoiceSource}
+                  records={data.records}
+                  optionValues={data.optionValues}
+                  onSave={saveRecord}
+                  onCancel={() => {
+                    setNotice('');
+                    setMode({ type: 'list' });
+                  }}
+                />
+              </section>
             )}
             {entityPage && mode.type === 'edit' && current && (
               <section className="screen">
@@ -402,6 +427,7 @@ export function App() {
                   navigate(current.kind);
                 }}
                 onViewRecord={viewRecord}
+                onCreateInvoice={createInvoice}
                 onEdit={() => {
                   setNotice('');
                   setMode({ type: 'edit', id: current.id });

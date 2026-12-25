@@ -1,15 +1,20 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { InsuranceRecord } from '../data/model';
+import { canCreateInvoice, type InsuranceRecord } from '../data/model';
 import { RecordLink } from './RecordLink';
 import './RecordActions.css';
 
 export function RecordActions({
   record,
+  records = [],
   onView,
+  onCreateInvoice,
 }: {
   record: InsuranceRecord;
+  records?: InsuranceRecord[];
   onView: (record: InsuranceRecord) => void;
+  onCreateInvoice?: (record: InsuranceRecord) => void;
 }) {
+  const showCreateInvoice = Boolean(onCreateInvoice) && canCreateInvoice(record, records);
   const menuId = useId();
   const menu = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -26,7 +31,7 @@ export function RecordActions({
     setMessage('');
     const rect = button.getBoundingClientRect();
     const width = 180;
-    const height = 94;
+    const height = showCreateInvoice ? 132 : 94;
     setPosition({
       left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)),
       top:
@@ -74,6 +79,17 @@ export function RecordActions({
         <RecordLink record={record} onView={onView}>
           Open
         </RecordLink>
+        {showCreateInvoice && (
+          <button
+            type="button"
+            onClick={() => {
+              menu.current?.hidePopover();
+              onCreateInvoice?.(record);
+            }}
+          >
+            Create invoice
+          </button>
+        )}
         <button type="button" onClick={() => void copyReference()}>
           Copy reference ID
         </button>

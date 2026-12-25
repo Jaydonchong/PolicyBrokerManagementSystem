@@ -28,9 +28,17 @@ interface RecordsProps {
   customerId?: string;
   onNew?: () => void;
   onView: (record: InsuranceRecord) => void;
+  onCreateInvoice?: (record: InsuranceRecord) => void;
 }
 
-export function Records({ kind, records, customerId, onNew, onView }: RecordsProps) {
+export function Records({
+  kind,
+  records,
+  customerId,
+  onNew,
+  onView,
+  onCreateInvoice,
+}: RecordsProps) {
   const [company, setCompany] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
@@ -193,7 +201,14 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
       label: 'Actions',
       align: 'center',
       hideable: false,
-      render: (record) => <RecordActions record={record} onView={onView} />,
+      render: (record) => (
+        <RecordActions
+          record={record}
+          records={records}
+          onView={onView}
+          onCreateInvoice={onCreateInvoice}
+        />
+      ),
     },
   ];
   const activeKeys = visibleKeys ?? columns.map((column) => column.key);

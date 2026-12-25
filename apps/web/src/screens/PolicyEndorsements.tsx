@@ -22,10 +22,12 @@ export function PolicyEndorsements({
   policyId,
   records,
   onViewRecord,
+  onCreateInvoice,
 }: {
   policyId: string;
   records: InsuranceRecord[];
   onViewRecord: (record: InsuranceRecord) => void;
+  onCreateInvoice?: (record: InsuranceRecord) => void;
 }) {
   const [visibleKeys, setVisibleKeys] = useState([
     'name',
@@ -73,7 +75,14 @@ export function PolicyEndorsements({
       label: 'Actions',
       align: 'center',
       hideable: false,
-      render: (record) => <RecordActions record={record} onView={onViewRecord} />,
+      render: (record) => (
+        <RecordActions
+          record={record}
+          records={records}
+          onView={onViewRecord}
+          onCreateInvoice={onCreateInvoice}
+        />
+      ),
     },
   ];
   return (

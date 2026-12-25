@@ -8,6 +8,7 @@ import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { Records } from './Records';
 import {
   entityLabels,
+  canCreateInvoice,
   formatDate,
   recordStatus,
   statusTone,
@@ -21,6 +22,7 @@ export function RecordDetails({
   records,
   onEdit,
   onCreateEndorsement,
+  onCreateInvoice,
   onDelete,
   onBack,
   onViewRecord,
@@ -34,6 +36,7 @@ export function RecordDetails({
   records: InsuranceRecord[];
   onEdit: () => void;
   onCreateEndorsement?: () => void;
+  onCreateInvoice?: (record: InsuranceRecord) => void;
   onDelete: () => void;
   onBack: () => void;
   onViewRecord: (record: InsuranceRecord) => void;
@@ -60,6 +63,11 @@ export function RecordDetails({
           <button className="q-button" type="button" onClick={onDelete}>
             Delete
           </button>
+          {onCreateInvoice && canCreateInvoice(record, records) && (
+            <button className="q-button" type="button" onClick={() => onCreateInvoice(record)}>
+              Create invoice
+            </button>
+          )}
           {record.kind === 'policies' && onCreateEndorsement && (
             <button className="q-button" type="button" onClick={onCreateEndorsement}>
               Create endorsement
@@ -116,7 +124,12 @@ export function RecordDetails({
         </section>
       )}
       {record.kind === 'policies' && (
-        <PolicyEndorsements policyId={record.id} records={records} onViewRecord={onViewRecord} />
+        <PolicyEndorsements
+          policyId={record.id}
+          records={records}
+          onViewRecord={onViewRecord}
+          onCreateInvoice={onCreateInvoice}
+        />
       )}
       {record.kind === 'endorsements' && (
         <section className="section-heading">
@@ -135,6 +148,7 @@ export function RecordDetails({
             records={records}
             customerId={record.id}
             onView={onViewRecord}
+            onCreateInvoice={onCreateInvoice}
           />
         ))}
       {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (

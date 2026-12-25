@@ -1,5 +1,5 @@
 import { isValid, ulid } from 'ulid';
-import { invoiceItemKinds, type PrototypeData } from './model';
+import { DEMO_DATE, invoiceItemKinds, type PrototypeData } from './model';
 import { createSeedData } from './seed';
 import { defaultOptionValues, optionKeys, type OptionValues } from './optionValues';
 
@@ -20,14 +20,35 @@ export function loadPrototypeData(): PrototypeData {
         }
       }
       const normalized = { ...data, optionValues: defaults };
-      const migrated = migrateResourceIds(migrateLegacyChanges(normalized));
-      if (migrated === normalized || savePrototypeData(migrated)) return migrated;
-      return normalized;
+      const migrated = migrateResourceIds(migrateRecordStatuses(migrateLegacyChanges(normalized)));
+      if (migrated !== normalized) savePrototypeData(migrated);
+      return migrated;
     }
   } catch {
     // Storage may be unavailable or contain an invalid value.
   }
   return createSeedData();
+}
+
+function migrateRecordStatuses(data: PrototypeData): PrototypeData {
+  let changed = false;
+  const records = data.records.map((record) => {
+    const hasDerivedStatus = ['customers', 'policies', 'quotes', 'invoices'].includes(record.kind);
+    if (!hasDerivedStatus || record.status === undefined) return record;
+    changed = true;
+    const updated = { ...record };
+    const legacyDate = record.issuingDate || record.createdDate || DEMO_DATE;
+    if (record.kind !== 'customers' && record.status === 'Cancelled')
+      updated.cancellationDate ||= legacyDate;
+    if (record.kind === 'invoices') {
+      updated.issuingDate ||= record.createdDate || DEMO_DATE;
+      if (record.status === 'Paid') updated.paidDate ||= legacyDate;
+    }
+    if (record.kind === 'quotes' && record.status === 'Secured') updated.securedDate ||= legacyDate;
+    delete updated.status;
+    return updated;
+  });
+  return changed ? { ...data, records } : data;
 }
 
 function migrateLegacyChanges(data: PrototypeData): PrototypeData {

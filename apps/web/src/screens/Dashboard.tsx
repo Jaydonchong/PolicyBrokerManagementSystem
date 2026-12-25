@@ -19,7 +19,8 @@ export function Dashboard({ data, onPolicies }: { data: PrototypeData; onPolicie
     expiring.filter((record) => daysBetween(DEMO_DATE, record.expiryDate!) <= days).length;
   const pending = policies.filter(
     (record) =>
-      recordStatus(record) === 'Awaiting issue' &&
+      recordStatus(record) === 'Created' &&
+      !record.issuingDate &&
       record.createdDate &&
       daysBetween(record.createdDate, DEMO_DATE) > 15,
   );

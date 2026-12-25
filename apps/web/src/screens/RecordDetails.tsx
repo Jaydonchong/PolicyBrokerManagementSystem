@@ -43,7 +43,7 @@ export function RecordDetails({
   openedDocument?: StoredDocument;
   onCloseDocument: () => void;
 }) {
-  const status = recordStatus(record);
+  const status = recordStatus(record, records);
   return (
     <section className="screen">
       <button className="q-link-button back-link" type="button" onClick={onBack}>
@@ -94,12 +94,14 @@ export function RecordDetails({
               </div>
             );
           })}
-        <div>
-          <dt>Status</dt>
-          <dd>
-            <StatusBadge label={status} tone={statusTone(status)} />
-          </dd>
-        </div>
+        {record.kind !== 'customers' && (
+          <div>
+            <dt>Status</dt>
+            <dd>
+              <StatusBadge label={status} tone={statusTone(status)} />
+            </dd>
+          </div>
+        )}
         {record.kind === 'invoices' && (
           <div>
             <dt>Total (MYR)</dt>

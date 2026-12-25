@@ -5,6 +5,49 @@ import { loadPrototypeData, savePrototypeData } from './storage';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('option values in browser storage', () => {
+  it('converts legacy statuses into dates and removes derived status fields', () => {
+    const data = createSeedData();
+    data.records = [
+      {
+        id: '01JGFJJZ02HX85VCVRG7NNGKYS',
+        kind: 'customers',
+        name: 'Customer',
+        reference: 'C',
+        status: 'Active',
+      },
+      {
+        id: '01JGFJJZ08RJCVEQEES4536BWE',
+        kind: 'policies',
+        name: 'Policy',
+        reference: 'P',
+        status: 'Cancelled',
+        issuingDate: '2026-12-01',
+      },
+      {
+        id: '01JGFJJZ0GXS8DVMRHT9PQHR7P',
+        kind: 'invoices',
+        name: 'Invoice',
+        reference: 'I',
+        status: 'Paid',
+        issuingDate: '2026-12-02',
+      },
+    ];
+    let stored = JSON.stringify(data);
+    vi.stubGlobal('localStorage', {
+      getItem: () => stored,
+      setItem: (_key: string, value: string) => {
+        stored = value;
+      },
+    });
+    const [customer, policy, invoice] = loadPrototypeData().records;
+    expect(customer).not.toHaveProperty('status');
+    expect(policy).not.toHaveProperty('status');
+    expect(policy.cancellationDate).toBe('2026-12-01');
+    expect(invoice).not.toHaveProperty('status');
+    expect(invoice.paidDate).toBe('2026-12-02');
+    expect(loadPrototypeData().records).toEqual([customer, policy, invoice]);
+  });
+
   it('preserves legacy endorsement text as a description without inventing policy changes', () => {
     const data = createSeedData();
     const legacy = JSON.stringify({

@@ -8,12 +8,7 @@ export function SharedControls({ records }: { records: InsuranceRecord[] }) {
   const [customer, setCustomer] = useState<string | null>(null);
   const [company, setCompany] = useState<string | null>(null);
   const [user, setUser] = useState<string | null>(null);
-  const [statuses, setStatuses] = useState([
-    'Issued',
-    'Expiring soon',
-    'Awaiting issue',
-    'Cancelled',
-  ]);
+  const [statuses, setStatuses] = useState(['Effective', 'Created', 'Expired', 'Cancelled']);
   function options(kind: InsuranceRecord['kind']) {
     return records
       .filter((record) => record.kind === kind)
@@ -76,7 +71,7 @@ export function SharedControls({ records }: { records: InsuranceRecord[] }) {
             label="Status"
             value={statuses}
             onChange={setStatuses}
-            options={['Issued', 'Expiring soon', 'Awaiting issue', 'Cancelled'].map((value) => ({
+            options={['Created', 'Effective', 'Expired', 'Cancelled'].map((value) => ({
               value,
               label: value,
             }))}

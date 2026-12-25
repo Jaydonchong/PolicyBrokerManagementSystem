@@ -53,7 +53,10 @@ export function LinkedInvoices({
       key: 'status',
       label: 'Status',
       render: (invoice) => (
-        <StatusBadge label={recordStatus(invoice)} tone={statusTone(recordStatus(invoice))} />
+        <StatusBadge
+          label={recordStatus(invoice, records)}
+          tone={statusTone(recordStatus(invoice, records))}
+        />
       ),
     },
     {

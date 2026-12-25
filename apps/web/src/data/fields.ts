@@ -161,16 +161,10 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     customer,
     company,
     created,
-    { key: 'issuingDate', label: 'Issuing date', input: 'date' },
+    { key: 'issuingDate', label: 'Issuing date', input: 'date', required: true },
+    { key: 'paidDate', label: 'Paid date', input: 'date' },
     { key: 'cancellationDate', label: 'Cancellation date', input: 'date' },
     expiry,
-    {
-      key: 'status',
-      label: 'Status',
-      input: 'select',
-      options: ['Draft', 'Open', 'Part paid', 'Paid', 'Cancelled'],
-      required: true,
-    },
     description,
   ],
   endorsements: [

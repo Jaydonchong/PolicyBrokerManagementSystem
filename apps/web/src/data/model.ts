@@ -58,7 +58,7 @@ export interface InsuranceRecord {
   name: string;
   reference: string;
   policyNumber?: string;
-  status: string;
+  status?: string;
   description?: string;
   address?: string;
   postcode?: string;
@@ -81,6 +81,7 @@ export interface InsuranceRecord {
   expiryDate?: string;
   issuingDate?: string;
   securedDate?: string;
+  paidDate?: string;
   cancellationDate?: string;
   endorsementType?: string;
   change?: PolicyChanges;
@@ -104,24 +105,36 @@ export interface PrototypeData {
 
 export const DEMO_DATE = '2026-12-17';
 
-export function recordStatus(record: InsuranceRecord): string {
-  if (record.status === 'Cancelled' || record.cancellationDate) return 'Cancelled';
+export function recordStatus(record: InsuranceRecord, records: InsuranceRecord[] = []): string {
+  if (record.kind === 'customers') return '';
   if (record.kind === 'policies') {
-    if (!record.issuingDate) return 'Awaiting issue';
+    if (record.cancellationDate && record.cancellationDate <= DEMO_DATE) return 'Cancelled';
     if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
-    if (record.expiryDate && daysBetween(DEMO_DATE, record.expiryDate) <= 30)
-      return 'Expiring soon';
+    const isIssued = !!record.issuingDate && record.issuingDate <= DEMO_DATE;
+    const hasStarted = !!record.effectiveDate && record.effectiveDate <= DEMO_DATE;
+    return isIssued && hasStarted ? 'Effective' : 'Created';
+  }
+  if (record.kind === 'invoices') {
+    if (record.cancellationDate && record.cancellationDate <= DEMO_DATE) return 'Cancelled';
+    if (record.paidDate && record.paidDate <= DEMO_DATE) return 'Paid';
+    if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
     return 'Issued';
   }
-  if (
-    record.kind === 'quotes' &&
-    !record.securedDate &&
-    record.expiryDate &&
-    record.expiryDate < DEMO_DATE
-  )
-    return 'Expired';
-  if (record.kind === 'quotes' && record.securedDate) return 'Secured';
-  return record.status;
+  if (record.kind === 'quotes') {
+    if (record.cancellationDate && record.cancellationDate <= DEMO_DATE) return 'Cancelled';
+    const isPaid = records.some(
+      (invoice) =>
+        invoice.kind === 'invoices' &&
+        invoice.items?.some((item) => item.type === 'QUOTE' && item.referenceId === record.id) &&
+        recordStatus(invoice) === 'Paid',
+    );
+    if (isPaid) return 'Paid';
+    if (record.securedDate && record.securedDate <= DEMO_DATE) return 'Secured';
+    if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
+    return 'Created';
+  }
+  if (record.status === 'Cancelled' || record.cancellationDate) return 'Cancelled';
+  return record.status ?? '';
 }
 
 export function daysBetween(from: string, to: string): number {
@@ -138,6 +151,6 @@ export function statusTone(status: string): 'neutral' | 'info' | 'success' | 'wa
   if (['Issued', 'Secured', 'Paid', 'Active', 'Effective'].includes(status)) return 'success';
   if (['Expiring soon', 'Part paid', 'Open'].includes(status)) return 'warning';
   if (['Cancelled', 'Expired', 'Inactive'].includes(status)) return 'danger';
-  if (['Awaiting issue', 'Draft'].includes(status)) return 'info';
+  if (['Created', 'Awaiting issue', 'Draft'].includes(status)) return 'info';
   return 'neutral';
 }

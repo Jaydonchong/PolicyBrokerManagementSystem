@@ -44,7 +44,7 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
     if (record.kind === 'endorsements') return customerPolicyIds.has(record.policyId ?? '');
     return record.customerId === customerId;
   });
-  const options = Array.from(new Set(source.map(recordStatus)))
+  const options = Array.from(new Set(source.map((record) => recordStatus(record, records))))
     .sort()
     .map((value) => ({ value, label: value }));
   const companies = records
@@ -57,7 +57,7 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
       (!range.to || (!!date && date <= range.to));
     return (
       (!company || record.companyId === company || record.id === company) &&
-      (!statuses.length || statuses.includes(recordStatus(record))) &&
+      (!statuses.length || statuses.includes(recordStatus(record, records))) &&
       matchesDate
     );
   });
@@ -173,13 +173,18 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
           },
         ]
       : []),
-    {
-      key: 'status',
-      label: 'Status',
-      render: (record) => (
-        <StatusBadge label={recordStatus(record)} tone={statusTone(recordStatus(record))} />
-      ),
-    },
+    ...(kind === 'customers'
+      ? []
+      : [
+          {
+            key: 'status',
+            label: 'Status',
+            render: (record: InsuranceRecord) => {
+              const status = recordStatus(record, records);
+              return <StatusBadge label={status} tone={statusTone(status)} />;
+            },
+          },
+        ]),
     {
       key: 'actions',
       label: 'Actions',
@@ -246,12 +251,14 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
                   display="chip"
                 />
               )}
-              <MultiSelect
-                label="Status"
-                options={options}
-                value={statuses}
-                onChange={setStatuses}
-              />
+              {kind !== 'customers' && (
+                <MultiSelect
+                  label="Status"
+                  options={options}
+                  value={statuses}
+                  onChange={setStatuses}
+                />
+              )}
               <div className="range-filter">
                 <span className="filter-label">
                   {kind === 'policies' || kind === 'quotes'

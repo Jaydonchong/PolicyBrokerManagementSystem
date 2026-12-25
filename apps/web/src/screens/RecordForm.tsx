@@ -29,18 +29,12 @@ function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecor
     kind,
     name: '',
     reference: '',
-    status:
-      kind === 'quotes'
-        ? 'Open'
-        : kind === 'invoices'
-          ? 'Draft'
-          : kind === 'endorsements'
-            ? 'Effective'
-            : 'Active',
+    ...(['users', 'companies', 'suppliers'].includes(kind) ? { status: 'Active' } : {}),
+    ...(kind === 'endorsements' ? { status: 'Effective' } : {}),
     createdDate: DEMO_DATE,
     createdBy: records.find((record) => record.kind === 'users')?.id,
     ...(kind === 'policies' ? { renewable: 'Renewable' } : {}),
-    ...(kind === 'invoices' ? { items: [] } : {}),
+    ...(kind === 'invoices' ? { items: [], issuingDate: DEMO_DATE } : {}),
   };
 }
 
@@ -134,6 +128,12 @@ export function RecordForm({
     if (kind === 'quotes') {
       const error = validateQuoteDates(next);
       if (error) nextErrors.securedDate = error;
+    }
+    if (kind === 'invoices') {
+      if (next.issuingDate && next.issuingDate > DEMO_DATE)
+        nextErrors.issuingDate = 'Issuing date cannot be in the future.';
+      if (next.paidDate && next.issuingDate && next.paidDate < next.issuingDate)
+        nextErrors.paidDate = 'Paid date must be on or after the issuing date.';
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;

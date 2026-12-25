@@ -4,6 +4,21 @@ import { createSeedData } from '../data/seed';
 import { Records } from './Records';
 
 describe('Records list', () => {
+  it('links policy names to their details pages', () => {
+    const markup = renderToStaticMarkup(
+      <Records
+        kind="policies"
+        records={[
+          { id: 'policy-123', kind: 'policies', name: 'Marine policy', reference: 'REF-1' },
+        ]}
+        onView={() => {}}
+      />,
+    );
+
+    expect(markup).toContain(
+      '<a class="record-link" href="/policies/policy-123"><strong>Policy pending</strong><small class="cell-sub">REF-1</small></a>',
+    );
+  });
   it('shows customer address and contact details', () => {
     const markup = renderToStaticMarkup(
       <Records

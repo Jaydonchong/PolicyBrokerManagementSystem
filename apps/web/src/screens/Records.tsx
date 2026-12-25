@@ -10,6 +10,8 @@ import {
 import { useState } from 'react';
 import { fieldsByKind } from '../data/fields';
 import { LinkedResource } from './LinkedResource';
+import { RecordActions } from './RecordActions';
+import { RecordLink } from './RecordLink';
 import {
   DEMO_DATE,
   entityLabels,
@@ -67,12 +69,12 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
       label: 'Name / reference',
       hideable: false,
       render: (record) => (
-        <>
+        <RecordLink record={record} onView={onView}>
           <strong>
             {kind === 'policies' ? record.policyNumber || 'Policy pending' : record.name}
           </strong>
           <small className="cell-sub">{record.reference}</small>
-        </>
+        </RecordLink>
       ),
     },
     ...(kind === 'customers'
@@ -189,11 +191,7 @@ export function Records({ kind, records, customerId, onNew, onView }: RecordsPro
       key: 'actions',
       label: 'Actions',
       hideable: false,
-      render: (record) => (
-        <button type="button" className="q-button" onClick={() => onView(record)}>
-          Open
-        </button>
-      ),
+      render: (record) => <RecordActions record={record} onView={onView} />,
     },
   ];
   const activeKeys = visibleKeys ?? columns.map((column) => column.key);

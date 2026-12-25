@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { pathForPage, pageFromPath } from './navigation';
+import { pathForPage, pageFromPath, recordFromPath, pathForRecord } from './navigation';
 
 describe('Page routing', () => {
+  it('opens a resource details page by its stable ID', () => {
+    expect(pathForRecord({ kind: 'policies', id: 'policy-123' })).toBe('/policies/policy-123');
+    expect(recordFromPath('/policies/policy-123')).toEqual({ kind: 'policies', id: 'policy-123' });
+    expect(pageFromPath('/policies/policy-123')).toBe('policies');
+  });
   it('opens the dashboard when the URL has no path', () => {
     expect(pageFromPath('/')).toBe('dashboard');
   });
@@ -11,7 +16,7 @@ describe('Page routing', () => {
   });
 
   it('reports unknown paths as not found', () => {
-    expect(pageFromPath('/policies/unknown')).toBeNull();
+    expect(pageFromPath('/policies/unknown/extra')).toBeNull();
   });
 });
 

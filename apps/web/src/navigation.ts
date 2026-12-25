@@ -14,12 +14,32 @@ export function pathForPage(page: Page): string {
   return isSettingsSection(page) ? '/settings/' + page : '/' + page;
 }
 
+export function pathForRecord(record: { kind: EntityKind; id: string }): string {
+  return pathForPage(record.kind) + '/' + encodeURIComponent(record.id);
+}
+
 const pages: Page[] = ['dashboard', ...entityKinds, 'documents', 'options', 'controls'];
 const routes: { path: string; page: Page; caseSensitive: boolean }[] = [
   { path: '/', page: 'dashboard', caseSensitive: true },
   { path: '/settings', page: 'companies', caseSensitive: true },
   ...pages.map((page) => ({ path: pathForPage(page), page, caseSensitive: true })),
+  ...entityKinds.map((page) => ({
+    path: pathForPage(page) + '/:id',
+    page,
+    caseSensitive: true,
+  })),
 ];
+
+const recordRoutes = entityKinds.map((kind) => ({
+  path: pathForPage(kind) + '/:id',
+  kind,
+  caseSensitive: true,
+}));
+
+export function recordFromPath(pathname: string): { kind: EntityKind; id: string } | null {
+  const match = matchRoutes(recordRoutes, pathname)?.at(-1);
+  return match?.params.id ? { kind: match.route.kind, id: match.params.id } : null;
+}
 
 export function pageFromPath(pathname: string): Page | null {
   return matchRoutes(routes, pathname)?.at(-1)?.route.page ?? null;

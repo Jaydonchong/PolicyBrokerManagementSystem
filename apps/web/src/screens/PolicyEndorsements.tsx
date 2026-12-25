@@ -1,5 +1,7 @@
 import { StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
+import { RecordActions } from './RecordActions';
+import { RecordLink } from './RecordLink';
 import { fieldsByKind } from '../data/fields';
 import {
   endorsablePolicyFields,
@@ -42,10 +44,10 @@ export function PolicyEndorsements({
       label: 'Name / reference',
       hideable: false,
       render: (record) => (
-        <>
+        <RecordLink record={record} onView={onViewRecord}>
           <strong>{record.name}</strong>
           <small className="cell-sub">{record.reference}</small>
-        </>
+        </RecordLink>
       ),
     },
     { key: 'type', label: 'Type', render: (record) => record.endorsementType || '—' },
@@ -70,11 +72,7 @@ export function PolicyEndorsements({
       key: 'actions',
       label: 'Actions',
       hideable: false,
-      render: (record) => (
-        <button className="q-button" type="button" onClick={() => onViewRecord(record)}>
-          Open
-        </button>
-      ),
+      render: (record) => <RecordActions record={record} onView={onViewRecord} />,
     },
   ];
   return (

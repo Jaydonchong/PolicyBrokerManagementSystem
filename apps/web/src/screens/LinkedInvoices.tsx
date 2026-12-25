@@ -1,5 +1,7 @@
 import { StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
+import { RecordActions } from './RecordActions';
+import { RecordLink } from './RecordLink';
 import {
   formatDate,
   invoiceItemKinds,
@@ -37,10 +39,10 @@ export function LinkedInvoices({
       label: 'Name / reference',
       hideable: false,
       render: (invoice) => (
-        <>
+        <RecordLink record={invoice} onView={onViewRecord}>
           <strong>{invoice.name}</strong>
           <small className="cell-sub">{invoice.reference}</small>
-        </>
+        </RecordLink>
       ),
     },
     {
@@ -63,11 +65,7 @@ export function LinkedInvoices({
       key: 'actions',
       label: 'Actions',
       hideable: false,
-      render: (invoice) => (
-        <button className="q-button" type="button" onClick={() => onViewRecord(invoice)}>
-          Open
-        </button>
-      ),
+      render: (invoice) => <RecordActions record={invoice} onView={onViewRecord} />,
     },
   ];
   return (

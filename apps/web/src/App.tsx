@@ -17,6 +17,8 @@ import {
   isSettingsSection,
   pageFromPath,
   pathForPage,
+  pathForRecord,
+  recordFromPath,
   settingsSections,
   type Page,
 } from './navigation';
@@ -27,7 +29,7 @@ import { RecordForm } from './screens/RecordForm';
 import { Records } from './screens/Records';
 import { SharedControls } from './screens/SharedControls';
 
-type Mode = { type: 'list' } | { type: 'new' } | { type: 'view' | 'edit' | 'endorse'; id: string };
+type Mode = { type: 'list' } | { type: 'new' } | { type: 'edit' | 'endorse'; id: string };
 
 function readDocument(file: File): Promise<StoredDocument> {
   return new Promise((resolve, reject) => {
@@ -69,6 +71,7 @@ export function App() {
   const location = useLocation();
   const navigateTo = useNavigate();
   const page = pageFromPath(location.pathname);
+  const recordRoute = recordFromPath(location.pathname);
   const [mode, setMode] = useState<Mode>({ type: 'list' });
   const [notice, setNotice] = useState('');
   const [documentOwner, setDocumentOwner] = useState<string | null>(null);
@@ -125,14 +128,13 @@ export function App() {
 
   function viewRecord(record: InsuranceRecord) {
     resetPageView();
-    if (page !== record.kind) navigateTo(pathForPage(record.kind));
-    setMode({ type: 'view', id: record.id });
+    navigateTo(pathForRecord(record));
   }
 
   function saveRecord(record: InsuranceRecord) {
     if (updateRecord(record)) {
-      if (page !== record.kind) navigateTo(pathForPage(record.kind));
-      setMode({ type: 'view', id: record.id });
+      setMode({ type: 'list' });
+      navigateTo(pathForRecord(record));
     }
   }
 
@@ -150,6 +152,7 @@ export function App() {
     ) {
       setMode({ type: 'list' });
       setOpenedDocument(null);
+      navigateTo(pathForPage(record.kind));
     }
   }
 
@@ -184,13 +187,18 @@ export function App() {
     if (!window.confirm('Replace all saved data with the sample data?')) return;
     if (commit(() => createSeedData())) {
       setMode({ type: 'list' });
+      if (recordRoute) navigateTo(pathForPage(recordRoute.kind));
       setDocumentOwner(null);
       setOpenedDocument(null);
       setNotice('Sample data restored.');
     }
   }
 
-  const current = 'id' in mode ? data.records.find((record) => record.id === mode.id) : undefined;
+  const current = recordRoute
+    ? data.records.find(
+        (record) => record.id === recordRoute.id && record.kind === recordRoute.kind,
+      )
+    : undefined;
   const owner = data.records.find((record) => record.id === documentOwner);
   const documentOwners = data.records.filter((record) =>
     ['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind),
@@ -222,7 +230,6 @@ export function App() {
               .filter((kind) => !isSettingsSection(kind))
               .map((kind) => (
                 <NavLink
-                  end
                   caseSensitive
                   key={kind}
                   to={pathForPage(kind)}
@@ -261,7 +268,6 @@ export function App() {
               <span className="eyebrow">Sections</span>
               {settingsSections.map((section) => (
                 <NavLink
-                  end
                   caseSensitive
                   key={section}
                   to={pathForPage(section)}
@@ -291,7 +297,7 @@ export function App() {
                 </div>
               </section>
             )}
-            {entityPage && (mode.type === 'list' || mode.type === 'new') && (
+            {entityPage && !recordRoute && (mode.type === 'list' || mode.type === 'new') && (
               <>
                 <Records
                   key={entityPage}
@@ -357,9 +363,7 @@ export function App() {
                   records={data.records}
                   optionValues={data.optionValues}
                   onSave={saveRecord}
-                  onCancel={() =>
-                    setMode(current ? { type: 'view', id: current.id } : { type: 'list' })
-                  }
+                  onCancel={() => setMode({ type: 'list' })}
                 />
               </section>
             )}
@@ -372,18 +376,30 @@ export function App() {
                   onSave={saveRecord}
                   onCancel={() => {
                     setNotice('');
-                    setMode({ type: 'view', id: current.id });
+                    setMode({ type: 'list' });
                   }}
                 />
               </section>
             )}
-            {entityPage && mode.type === 'view' && current && (
+            {recordRoute && !current && (
+              <section className="screen">
+                <h1>Record not found</h1>
+                <p>The requested record does not exist in this browser.</p>
+                <Link
+                  className="q-button"
+                  to={pathForPage(recordRoute.kind)}
+                  onClick={handlePageLinkClick}
+                >
+                  {entityLabels[recordRoute.kind].plural}
+                </Link>
+              </section>
+            )}
+            {recordRoute && mode.type === 'list' && current && (
               <RecordDetails
                 record={current}
                 records={data.records}
                 onBack={() => {
-                  setMode({ type: 'list' });
-                  setOpenedDocument(null);
+                  navigate(current.kind);
                 }}
                 onViewRecord={viewRecord}
                 onEdit={() => {

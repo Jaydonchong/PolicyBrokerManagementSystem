@@ -113,51 +113,53 @@ export function EndorsementForm({
           )}
         </div>
       </div>
-      <h3>Policy fields</h3>
-      <div className="form-grid">
-        {fieldsByKind.policies.map((field) => {
-          const editable = endorsablePolicyFields.some((key) => key === field.key);
-          const value = values[field.key] ?? '';
-          const label = field.label + (field.required ? ' *' : '');
-          const update = (next: string) =>
-            setValues((previous) => ({ ...previous, [field.key]: next }));
-          const display = field.relationship
-            ? (records.find((record) => record.id === value)?.name ?? value)
-            : field.input === 'date'
-              ? formatDate(value || undefined)
-              : value;
-          return (
-            <div className="form-field" key={field.key}>
-              {!editable ? (
-                <label className="q-field">
-                  <span>{field.label}</span>
-                  <input value={display} disabled />
-                </label>
-              ) : field.input === 'date' ? (
-                <DatePicker
-                  label={label}
-                  value={value || null}
-                  onChange={(date) => update(date ?? '')}
-                />
-              ) : (
-                <label className="q-field">
-                  <span>{label}</span>
-                  <input value={value} onChange={(event) => update(event.target.value)} />
-                </label>
-              )}
-              {errors[field.key] && (
-                <span className="field-error" role="alert">
-                  {errors[field.key]}
-                </span>
-              )}
-            </div>
-          );
-        })}
-        <label className="q-field">
-          <span>Status</span>
-          <input value={recordStatus(values)} disabled />
-        </label>
-      </div>
+      <section className="endorsement-policy-fields">
+        <h3>Policy fields</h3>
+        <div className="form-grid">
+          {fieldsByKind.policies.map((field) => {
+            const editable = endorsablePolicyFields.some((key) => key === field.key);
+            const value = values[field.key] ?? '';
+            const label = field.label + (field.required ? ' *' : '');
+            const update = (next: string) =>
+              setValues((previous) => ({ ...previous, [field.key]: next }));
+            const display = field.relationship
+              ? (records.find((record) => record.id === value)?.name ?? value)
+              : field.input === 'date'
+                ? formatDate(value || undefined)
+                : value;
+            return (
+              <div className="form-field" key={field.key}>
+                {!editable ? (
+                  <label className="q-field">
+                    <span>{field.label}</span>
+                    <input value={display} disabled />
+                  </label>
+                ) : field.input === 'date' ? (
+                  <DatePicker
+                    label={label}
+                    value={value || null}
+                    onChange={(date) => update(date ?? '')}
+                  />
+                ) : (
+                  <label className="q-field">
+                    <span>{label}</span>
+                    <input value={value} onChange={(event) => update(event.target.value)} />
+                  </label>
+                )}
+                {errors[field.key] && (
+                  <span className="field-error" role="alert">
+                    {errors[field.key]}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+          <label className="q-field">
+            <span>Status</span>
+            <input value={recordStatus(values)} disabled />
+          </label>
+        </div>
+      </section>
       <section className="section-heading">
         <h3>Policy changes</h3>
         <PolicyChangeDiff changes={changes} />

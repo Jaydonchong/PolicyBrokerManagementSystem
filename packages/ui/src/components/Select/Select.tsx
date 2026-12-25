@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import './styles.scss';
 
 export interface SelectOption {
@@ -63,6 +63,8 @@ export function Select({
   display = 'text',
 }: SelectProps) {
   const id = useId();
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
@@ -73,6 +75,40 @@ export function Select({
       (field) => field?.toLowerCase().includes(search),
     ),
   );
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const control = pickerRef.current?.querySelector('.q-search-select, .q-select-trigger');
+    if (!open || !menu || !control) return;
+
+    const hasPopover = typeof menu.showPopover === 'function';
+    if (hasPopover) menu.showPopover();
+
+    function positionMenu() {
+      if (!menu || !control) return;
+      const bounds = control.getBoundingClientRect();
+      const gap = 5;
+      const inset = 8;
+      const below = Math.max(0, window.innerHeight - bounds.bottom - gap - inset);
+      const above = Math.max(0, bounds.top - gap - inset);
+      menu.style.width = `${bounds.width}px`;
+      const contentHeight = Math.min(menu.scrollHeight, 280);
+      const placeAbove = below < contentHeight && above > below;
+      const available = Math.min(280, placeAbove ? above : below);
+      const height = Math.min(contentHeight, available);
+      menu.style.maxHeight = `${available}px`;
+      menu.style.left = `${Math.max(inset, Math.min(bounds.left, window.innerWidth - bounds.width - inset))}px`;
+      menu.style.top = `${placeAbove ? bounds.top - gap - height : bounds.bottom + gap}px`;
+    }
+
+    positionMenu();
+    window.addEventListener('resize', positionMenu);
+    window.addEventListener('scroll', positionMenu, true);
+    return () => {
+      window.removeEventListener('resize', positionMenu);
+      window.removeEventListener('scroll', positionMenu, true);
+      if (hasPopover && menu.isConnected) menu.hidePopover();
+    };
+  }, [open, filtered.length]);
   function choose(option: SelectOption) {
     onChange(option.value);
     setOpen(false);
@@ -100,6 +136,7 @@ export function Select({
   }
   return (
     <div
+      ref={pickerRef}
       className="q-field q-picker"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -174,7 +211,14 @@ export function Select({
         </span>
       )}
       {open && (
-        <div id={`${id}-options`} className="q-menu" role="listbox" aria-label={label}>
+        <div
+          ref={menuRef}
+          id={`${id}-options`}
+          className="q-menu q-select-menu"
+          popover="manual"
+          role="listbox"
+          aria-label={label}
+        >
           {filtered.length === 0 && <div className="q-menu-empty">No matching options</div>}
           {filtered.map((option, index) => (
             <div

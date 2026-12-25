@@ -256,6 +256,16 @@ a {
   gap: 5px;
   align-content: start;
 }
+.endorsement-policy-fields {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--q-line);
+}
+.endorsement-policy-fields .form-grid {
+  margin-top: 0;
+}
 .field-error {
   color: #8a2b20;
   font-size: 12px;

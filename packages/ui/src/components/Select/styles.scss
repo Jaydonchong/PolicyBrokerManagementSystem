@@ -6,6 +6,12 @@
   text-align: left;
   cursor: pointer;
 }
+.q-select-menu[popover] {
+  position: fixed;
+  inset: auto;
+  min-width: 0;
+  margin: 0;
+}
 .q-user-label {
   display: grid;
   gap: 1px;

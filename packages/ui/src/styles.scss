@@ -48,6 +48,13 @@
   color: var(--q-ink);
   font: inherit;
 }
+.q-field input:disabled {
+  background: var(--q-soft);
+  color: var(--q-muted);
+  opacity: 1;
+  cursor: not-allowed;
+  -webkit-text-fill-color: var(--q-muted);
+}
 .q-field :focus-visible,
 .q-surface :focus-visible {
   outline: 3px solid var(--q-focus);

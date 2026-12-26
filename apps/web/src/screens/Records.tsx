@@ -17,6 +17,7 @@ import {
   type RecordFilterState,
 } from '../data/recordFilters';
 import { LinkedResource } from './LinkedResource';
+import { PolicyRenewalIndicator } from './PolicyRenewalIndicator';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
 import './Records.css';
@@ -198,14 +199,9 @@ export function Records({
             key: 'renewable',
             label: 'Renewable',
             sortValue: (record: InsuranceRecord) => policyRenewalStatus(record, records),
-            render: (record: InsuranceRecord) => {
-              const status = policyRenewalStatus(record, records);
-              return status === '-' ? (
-                status
-              ) : (
-                <StatusBadge label={status} tone={statusTone(status)} />
-              );
-            },
+            render: (record: InsuranceRecord) => (
+              <PolicyRenewalIndicator status={policyRenewalStatus(record, records)} />
+            ),
           },
           {
             key: 'issuingDate',

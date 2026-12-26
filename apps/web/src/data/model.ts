@@ -115,19 +115,21 @@ export const DEMO_DATE = '2026-12-17';
 export function policyRenewalStatus(
   policy: InsuranceRecord,
   records: InsuranceRecord[],
-): 'Renewable' | 'Renewed' | 'Due' | '-' {
-  if (policy.renewable !== 'Renewable') return '-';
+): 'Renewable' | 'Non-Renewable' | 'Renewed' | '-' {
   const rootId = policy.rootPolicyId || policy.id;
   const hasRenewal = records.some((record) => {
     const isOtherPolicy = record.kind === 'policies' && record.id !== policy.id;
     const hasSameRoot = (record.rootPolicyId || record.id) === rootId;
-    const startsAfterExpiry =
-      !!policy.expiryDate && !!record.effectiveDate && record.effectiveDate > policy.expiryDate;
-    return isOtherPolicy && hasSameRoot && startsAfterExpiry;
+    const startsLater =
+      !!policy.effectiveDate &&
+      !!record.effectiveDate &&
+      record.effectiveDate > policy.effectiveDate;
+    return isOtherPolicy && hasSameRoot && startsLater;
   });
   if (hasRenewal) return 'Renewed';
-  if (policy.expiryDate && policy.expiryDate < DEMO_DATE) return 'Due';
-  return 'Renewable';
+  if (policy.renewable === 'Renewable') return 'Renewable';
+  if (policy.renewable === 'Non-renewable') return 'Non-Renewable';
+  return '-';
 }
 
 export function invoiceTypeFor(record: InsuranceRecord): InvoiceItem['type'] | undefined {

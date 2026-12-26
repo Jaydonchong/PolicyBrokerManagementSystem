@@ -20,30 +20,26 @@ function policyRows(records: InsuranceRecord[]): string[] {
   return markup.match(/<tr(?:\s[^>]*)?>.*?<\/tr>/g) ?? [];
 }
 
-it('shows a Renewable column for policies that have not expired', () => {
-  const rows = policyRows([{ ...policy, expiryDate: '2026-12-17' }]);
-  expect(rows[0]).toContain('>Renewable</button>');
-  expect(rows[1]).toContain('>Renewable</span>');
-});
-
-it('shows Due for an expired renewable policy without a renewal', () => {
+it('shows the Renewable icon and tooltip for renewable policies, including expired policies', () => {
   const rows = policyRows([{ ...policy, expiryDate: '2026-12-16' }]);
-  expect(rows[1]).toContain('>Due</span>');
+  expect(rows[1]).toContain('aria-label="Renewable" title="Renewable"');
+  expect(rows[1]).toContain('<img ');
 });
 
-it('shows Renewed when a policy in the same root starts after expiry', () => {
+it('shows the Non-Renewable icon and tooltip for non-renewable policies', () => {
+  const rows = policyRows([{ ...policy, renewable: 'Non-renewable' }]);
+  expect(rows[1]).toContain('aria-label="Non-Renewable" title="Non-Renewable"');
+  expect(rows[1]).toContain('M6 6l12 12M18 6 6 18');
+});
+
+it('shows Renewed when another policy in the same root has a later effective date', () => {
   const rows = policyRows([
-    { ...policy, expiryDate: '2026-12-16' },
-    {
-      ...policy,
-      id: 'child',
-      reference: 'POL-001-01',
-      rootPolicyId: policy.id,
-      effectiveDate: '2026-12-17',
-      expiryDate: '2027-12-16',
-    },
+    { ...policy, effectiveDate: '2026-12-01', expiryDate: '2026-12-31' },
+    { ...policy, id: 'child', rootPolicyId: policy.id, effectiveDate: '2026-12-15' },
   ]);
-  expect(rows[1]).toContain('>Renewed</span>');
+  expect(rows[1]).toContain('aria-label="Renewed" title="Renewed"');
+  expect(rows[1]).toContain('M5 12l5 5L19 7');
+  expect(rows[2]).toContain('aria-label="Renewable"');
 });
 
 it('shows Renewed for a child when a later sibling shares the root', () => {
@@ -51,7 +47,7 @@ it('shows Renewed for a child when a later sibling shares the root', () => {
     ...policy,
     id: 'child',
     rootPolicyId: policy.id,
-    expiryDate: '2026-12-16',
+    effectiveDate: '2026-12-10',
   };
   const sibling = {
     ...policy,
@@ -60,25 +56,21 @@ it('shows Renewed for a child when a later sibling shares the root', () => {
     effectiveDate: '2026-12-17',
   };
   const rows = policyRows([child, sibling, policy]);
-  expect(rows[1]).toContain('>Renewed</span>');
+  expect(rows[1]).toContain('aria-label="Renewed"');
 });
 
-it('ignores unrelated policies and policies starting on or before expiry', () => {
-  const expired = { ...policy, expiryDate: '2026-12-16' };
+it('ignores unrelated policies and policies with equal or earlier effective dates', () => {
   const rows = policyRows([
-    expired,
+    { ...policy, effectiveDate: '2026-12-16' },
     { ...policy, id: 'unrelated', effectiveDate: '2026-12-17' },
     { ...policy, id: 'same-day', rootPolicyId: policy.id, effectiveDate: '2026-12-16' },
     { ...policy, id: 'earlier', rootPolicyId: policy.id, effectiveDate: '2026-12-15' },
   ]);
-  expect(rows[1]).toContain('>Due</span>');
+  expect(rows[1]).toContain('aria-label="Renewable"');
 });
 
-it('shows a dash for non-renewable policies even when a later policy shares the root', () => {
-  const rows = policyRows([
-    { ...policy, renewable: 'Non-renewable' },
-    { ...policy, id: 'child', rootPolicyId: policy.id, effectiveDate: '2026-12-19' },
-  ]);
+it('shows a dash when the renewable value is missing', () => {
+  const rows = policyRows([{ ...policy, renewable: undefined }]);
   expect(rows[1]).toContain('<td>-</td>');
 });
 

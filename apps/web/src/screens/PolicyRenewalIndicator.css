@@ -1,0 +1,8 @@
+.policy-renewal-arrows {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: url('./policy-icons/update-arrows.svg') center / contain no-repeat;
+}

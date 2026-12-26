@@ -6,12 +6,14 @@ import { defaultOptionValues, type OptionValues } from '../data/optionValues';
 import { LinkedInvoices } from './LinkedInvoices';
 import { LinkedResource } from './LinkedResource';
 import { PolicyEndorsements } from './PolicyEndorsements';
+import { PolicyRenewalArrows } from './PolicyRenewalIndicator';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { Records } from './Records';
 import {
   entityLabels,
   canCreateInvoice,
   formatDate,
+  policyRenewalStatus,
   recordStatus,
   statusTone,
   type InsuranceRecord,
@@ -72,11 +74,14 @@ export function RecordDetails({
               Create endorsement
             </button>
           )}
-          {record.kind === 'policies' && record.renewable === 'Renewable' && onRenew && (
-            <button className="q-button" type="button" onClick={onRenew}>
-              Renew
-            </button>
-          )}
+          {record.kind === 'policies' &&
+            policyRenewalStatus(record, records) === 'Renewable' &&
+            onRenew && (
+              <button className="q-button" type="button" onClick={onRenew}>
+                <PolicyRenewalArrows />
+                Renew
+              </button>
+            )}
           <button className="q-button q-primary" type="button" onClick={onEdit}>
             Edit record
           </button>

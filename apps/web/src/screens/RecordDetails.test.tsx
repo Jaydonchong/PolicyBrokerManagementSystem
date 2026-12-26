@@ -23,7 +23,41 @@ it('shows Renew only for renewable policies', () => {
     );
 
   expect(details('Renewable')).toContain('>Renew</button>');
+  expect(details('Renewable')).toMatch(
+    /<button[^>]*><span class="policy-renewal-arrows" aria-hidden="true"><\/span>Renew<\/button>/,
+  );
   expect(details('Non-renewable')).not.toContain('>Renew</button>');
+});
+
+it('hides Renew when a later policy shares the policy root', () => {
+  const policy: InsuranceRecord = {
+    id: 'root',
+    kind: 'policies',
+    name: 'Cargo cover',
+    reference: 'POL-1',
+    renewable: 'Renewable',
+    effectiveDate: '2026-01-01',
+  };
+  const renewal: InsuranceRecord = {
+    ...policy,
+    id: 'renewal',
+    rootPolicyId: policy.id,
+    effectiveDate: '2027-01-01',
+  };
+  const markup = renderToStaticMarkup(
+    <RecordDetails
+      record={policy}
+      records={[policy, renewal]}
+      onEdit={() => {}}
+      onRenew={() => {}}
+      onDelete={() => {}}
+      onBack={() => {}}
+      onViewRecord={() => {}}
+      onRemoveDocument={() => {}}
+      onDownloadDocument={() => {}}
+    />,
+  );
+  expect(markup).not.toContain('>Renew</button>');
 });
 
 describe('Invoice items', () => {

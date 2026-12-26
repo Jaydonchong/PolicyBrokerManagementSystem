@@ -1,4 +1,5 @@
 import type { policyRenewalStatus } from '../data/model';
+import './PolicyRenewalIndicator.css';
 
 interface PolicyRenewalIndicatorProps {
   status: ReturnType<typeof policyRenewalStatus>;
@@ -15,7 +16,7 @@ export function PolicyRenewalIndicator({ status }: PolicyRenewalIndicatorProps) 
       tabIndex={0}
     >
       {status === 'Renewable' ? (
-        <span className="policy-renewal-arrows" aria-hidden="true" />
+        <PolicyRenewalArrows />
       ) : (
         <svg
           viewBox="0 0 24 24"
@@ -31,4 +32,8 @@ export function PolicyRenewalIndicator({ status }: PolicyRenewalIndicatorProps) 
       )}
     </span>
   );
+}
+
+export function PolicyRenewalArrows() {
+  return <span className="policy-renewal-arrows" aria-hidden="true" />;
 }

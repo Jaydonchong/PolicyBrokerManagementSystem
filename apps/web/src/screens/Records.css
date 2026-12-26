@@ -17,15 +17,9 @@
   color: #205b35;
 }
 
-.policy-renewal-arrows,
 .policy-renewal-indicator svg {
   width: 18px;
   height: 18px;
-}
-
-.policy-renewal-arrows {
-  background: currentColor;
-  mask: url('./policy-icons/update-arrows.svg') center / contain no-repeat;
 }
 
 .policy-renewal-indicator:focus-visible {

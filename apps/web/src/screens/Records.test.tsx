@@ -23,7 +23,8 @@ function policyRows(records: InsuranceRecord[]): string[] {
 it('shows the Renewable icon and tooltip for renewable policies, including expired policies', () => {
   const rows = policyRows([{ ...policy, expiryDate: '2026-12-16' }]);
   expect(rows[1]).toContain('aria-label="Renewable" title="Renewable"');
-  expect(rows[1]).toContain('<img ');
+  expect(rows[1]).toMatch(/<td style="text-align:center"><span class="policy-renewal-indicator"/);
+  expect(rows[1]).toContain('class="policy-renewal-arrows"');
 });
 
 it('shows the Non-Renewable icon and tooltip for non-renewable policies', () => {
@@ -71,7 +72,7 @@ it('ignores unrelated policies and policies with equal or earlier effective date
 
 it('shows a dash when the renewable value is missing', () => {
   const rows = policyRows([{ ...policy, renewable: undefined }]);
-  expect(rows[1]).toContain('<td>-</td>');
+  expect(rows[1]).toContain('<td style="text-align:center">-</td>');
 });
 
 describe('Records list', () => {

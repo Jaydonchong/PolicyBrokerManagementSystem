@@ -1,7 +1,5 @@
 import type { policyRenewalStatus } from '../data/model';
 
-const updateArrows = new URL('./policy-icons/update-arrows.svg', import.meta.url).href;
-
 interface PolicyRenewalIndicatorProps {
   status: ReturnType<typeof policyRenewalStatus>;
 }
@@ -17,7 +15,7 @@ export function PolicyRenewalIndicator({ status }: PolicyRenewalIndicatorProps) 
       tabIndex={0}
     >
       {status === 'Renewable' ? (
-        <img src={updateArrows} alt="" />
+        <span className="policy-renewal-arrows" aria-hidden="true" />
       ) : (
         <svg
           viewBox="0 0 24 24"

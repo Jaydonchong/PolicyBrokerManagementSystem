@@ -6,12 +6,26 @@
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
+  color: var(--q-muted);
 }
 
-.policy-renewal-indicator img,
+.policy-renewal-indicator[aria-label='Non-Renewable'] {
+  color: var(--q-danger-text);
+}
+
+.policy-renewal-indicator[aria-label='Renewed'] {
+  color: #205b35;
+}
+
+.policy-renewal-arrows,
 .policy-renewal-indicator svg {
   width: 18px;
   height: 18px;
+}
+
+.policy-renewal-arrows {
+  background: currentColor;
+  mask: url('./policy-icons/update-arrows.svg') center / contain no-repeat;
 }
 
 .policy-renewal-indicator:focus-visible {

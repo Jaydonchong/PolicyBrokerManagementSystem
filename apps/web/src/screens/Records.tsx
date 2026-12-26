@@ -198,6 +198,7 @@ export function Records({
           {
             key: 'renewable',
             label: 'Renewable',
+            align: 'center' as const,
             sortValue: (record: InsuranceRecord) => policyRenewalStatus(record, records),
             render: (record: InsuranceRecord) => (
               <PolicyRenewalIndicator status={policyRenewalStatus(record, records)} />

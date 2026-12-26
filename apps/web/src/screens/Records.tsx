@@ -9,6 +9,13 @@ import {
 } from '@qbe/ui';
 import { useState } from 'react';
 import { fieldsByKind } from '../data/fields';
+import { defaultOptionValues, type OptionValues } from '../data/optionValues';
+import {
+  matchesRecordFilters,
+  recordFilterOptions,
+  recordFiltersByKind,
+  type RecordFilterState,
+} from '../data/recordFilters';
 import { LinkedResource } from './LinkedResource';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
@@ -26,6 +33,7 @@ import {
 interface RecordsProps {
   kind: EntityKind;
   records: InsuranceRecord[];
+  optionValues?: OptionValues;
   customerId?: string;
   onNew?: () => void;
   onView: (record: InsuranceRecord) => void;
@@ -35,6 +43,7 @@ interface RecordsProps {
 export function Records({
   kind,
   records,
+  optionValues = defaultOptionValues(),
   customerId,
   onNew,
   onView,
@@ -43,7 +52,9 @@ export function Records({
   const [company, setCompany] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<string[]>([]);
   const [range, setRange] = useState<DateRange>({ from: null, to: null });
+  const [filters, setFilters] = useState<RecordFilterState>({ selections: {}, ranges: {} });
   const [visibleKeys, setVisibleKeys] = useState<string[] | null>(null);
+  const definitions = recordFiltersByKind[kind];
   const customerPolicyIds = new Set(
     records
       .filter((record) => record.kind === 'policies' && record.customerId === customerId)
@@ -55,14 +66,13 @@ export function Records({
     if (record.kind === 'endorsements') return customerPolicyIds.has(record.policyId ?? '');
     return record.customerId === customerId;
   });
-  const options = Array.from(new Set(source.map((record) => recordStatus(record, records))))
-    .sort()
-    .map((value) => ({ value, label: value }));
+  const options = recordFilterOptions('status', records, optionValues, kind);
   const companies = records
     .filter((record) => record.kind === 'companies')
     .map((record) => ({ value: record.id, label: record.name }));
   const rows = source.filter((record) => {
-    const date = kind === 'policies' || kind === 'quotes' ? record.expiryDate : record.createdDate;
+    if (definitions) return matchesRecordFilters(record, records, filters);
+    const date = record.createdDate;
     const matchesDate =
       (!range.from || (!!date && date >= range.from)) &&
       (!range.to || (!!date && date <= range.to));
@@ -225,15 +235,16 @@ export function Records({
     },
   ];
   const activeKeys = visibleKeys ?? columns.map((column) => column.key);
-  const filterCount = [
-    Boolean(company),
-    statuses.length > 0,
-    Boolean(range.from || range.to),
-  ].filter(Boolean).length;
+  const filterCount = definitions
+    ? Object.values(filters.selections).filter((values) => values.length > 0).length +
+      Object.values(filters.ranges).filter((value) => value.from || value.to).length
+    : [Boolean(company), statuses.length > 0, Boolean(range.from || range.to)].filter(Boolean)
+        .length;
   function clear() {
     setCompany(null);
     setStatuses([]);
     setRange({ from: null, to: null });
+    setFilters({ selections: {}, ranges: {} });
   }
   return (
     <section className={customerId === undefined ? 'screen' : 'section-heading'}>
@@ -270,36 +281,76 @@ export function Records({
           count: filterCount,
           content: (
             <>
-              {['policies', 'quotes', 'invoices', 'suppliers'].includes(kind) && (
-                <Select
-                  label="Company"
-                  options={companies}
-                  value={company}
-                  onChange={setCompany}
-                  display="chip"
-                />
+              {definitions?.map((definition) => {
+                if (customerId !== undefined && definition.key === 'customerId') return null;
+                if (definition.type === 'multi') {
+                  return (
+                    <MultiSelect
+                      key={definition.key}
+                      label={definition.label}
+                      options={recordFilterOptions(definition.key, records, optionValues, kind)}
+                      value={filters.selections[definition.key] ?? []}
+                      onChange={(values) =>
+                        setFilters((previous) => ({
+                          ...previous,
+                          selections: { ...previous.selections, [definition.key]: values },
+                        }))
+                      }
+                    />
+                  );
+                }
+                return (
+                  <div
+                    className="range-filter"
+                    role="group"
+                    aria-label={definition.label}
+                    key={definition.key}
+                  >
+                    <span className="filter-label">{definition.label}</span>
+                    <DateRangePicker
+                      value={filters.ranges[definition.key] ?? { from: null, to: null }}
+                      onChange={(value) =>
+                        setFilters((previous) => ({
+                          ...previous,
+                          ranges: { ...previous.ranges, [definition.key]: value },
+                        }))
+                      }
+                      today={DEMO_DATE}
+                      quick={{ forward: true, backward: true, current: true }}
+                    />
+                  </div>
+                );
+              })}
+              {!definitions && (
+                <>
+                  {kind === 'suppliers' && (
+                    <Select
+                      label="Company"
+                      options={companies}
+                      value={company}
+                      onChange={setCompany}
+                      display="chip"
+                    />
+                  )}
+                  {kind !== 'customers' && (
+                    <MultiSelect
+                      label="Status"
+                      options={options}
+                      value={statuses}
+                      onChange={setStatuses}
+                    />
+                  )}
+                  <div className="range-filter">
+                    <span className="filter-label">Created date range</span>
+                    <DateRangePicker
+                      value={range}
+                      onChange={setRange}
+                      today={DEMO_DATE}
+                      quick={{ forward: true, backward: true, current: true }}
+                    />
+                  </div>
+                </>
               )}
-              {kind !== 'customers' && (
-                <MultiSelect
-                  label="Status"
-                  options={options}
-                  value={statuses}
-                  onChange={setStatuses}
-                />
-              )}
-              <div className="range-filter">
-                <span className="filter-label">
-                  {kind === 'policies' || kind === 'quotes'
-                    ? 'Expiry date range'
-                    : 'Created date range'}
-                </span>
-                <DateRangePicker
-                  value={range}
-                  onChange={setRange}
-                  today={DEMO_DATE}
-                  quick={{ forward: true, backward: true, current: true }}
-                />
-              </div>
               <button className="q-button" type="button" onClick={clear}>
                 Clear filters
               </button>

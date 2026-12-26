@@ -1,6 +1,7 @@
 import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
 import { fieldsByKind } from '../data/fields';
+import { defaultOptionValues, type OptionValues } from '../data/optionValues';
 import { LinkedInvoices } from './LinkedInvoices';
 import { LinkedResource } from './LinkedResource';
 import { PolicyEndorsements } from './PolicyEndorsements';
@@ -19,6 +20,7 @@ import {
 export function RecordDetails({
   record,
   records,
+  optionValues = defaultOptionValues(),
   onEdit,
   onRenew,
   onCreateEndorsement,
@@ -31,6 +33,7 @@ export function RecordDetails({
 }: {
   record: InsuranceRecord;
   records: InsuranceRecord[];
+  optionValues?: OptionValues;
   onEdit: () => void;
   onRenew?: () => void;
   onCreateEndorsement?: () => void;
@@ -146,6 +149,7 @@ export function RecordDetails({
             key={kind}
             kind={kind}
             records={records}
+            optionValues={optionValues}
             customerId={record.id}
             onView={onViewRecord}
             onCreateInvoice={onCreateInvoice}

@@ -348,6 +348,7 @@ export function App() {
                   key={entityPage}
                   kind={entityPage}
                   records={data.records}
+                  optionValues={data.optionValues}
                   onNew={() => {
                     setNotice('');
                     setMode({ type: 'new' });
@@ -460,6 +461,7 @@ export function App() {
               <RecordDetails
                 record={current}
                 records={data.records}
+                optionValues={data.optionValues}
                 onBack={() => {
                   navigate(current.kind);
                 }}

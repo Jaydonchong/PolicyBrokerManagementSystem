@@ -31,7 +31,10 @@ Components receive values and report changes through callbacks where applicable.
   Supply `details` with an ID and optional reference ID to display and search record details.
   Set `details.showId` to `false` to hide the ID while keeping ID search available.
 - `MultiSelect` toggles options on selection.
-  Unfocused inputs show three chips and a remaining count, while focused inputs show all selected chips.
+  Inputs show up to three chips and a remaining count.
+  Type in the input to search option labels when `searchable` is enabled.
+  Select all selects every supplied option, including options outside the current search.
+  Clear all removes every selection.
 - `DatePicker` displays and accepts DD/MM/YYYY and emits YYYY-MM-DD or `null`.
 - `DateRangePicker` accepts `from` and `to` dates.
   The `quick.forward`, `quick.backward` and `quick.current` booleans control the presets shown inside the calendar.

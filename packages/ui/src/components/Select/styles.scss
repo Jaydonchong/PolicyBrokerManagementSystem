@@ -43,3 +43,36 @@
   text-overflow: ellipsis;
   pointer-events: none;
 }
+
+.q-reference-select {
+  display: grid;
+}
+
+.q-reference-select input,
+.q-reference-value {
+  grid-area: 1 / 1;
+}
+
+.q-reference-select input {
+  min-height: 36px;
+}
+
+.q-reference-value {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 3px 24px 3px 6px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.q-reference-value strong {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.q-reference-value small {
+  color: var(--q-muted);
+  font-size: 11px;
+  line-height: 1.25;
+}

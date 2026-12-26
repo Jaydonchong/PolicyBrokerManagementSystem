@@ -24,6 +24,8 @@ Components receive values and report changes through callbacks where applicable.
 ## Component behavior
 
 - `Select` supports text, chip and user displays.
+  Use `display="reference"` with a searchable selector to show the reference ID above the record name.
+  Set `autoFocus` to focus a newly mounted searchable selector.
   Set `searchable` for type-to-search and use `description` for a user's alias.
   Supply `details` with an ID and optional reference ID to display and search record details.
   Set `details.showId` to `false` to hide the ID while keeping ID search available.

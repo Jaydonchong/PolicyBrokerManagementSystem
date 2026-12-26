@@ -300,35 +300,252 @@ a {
 }
 .invoice-items {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   margin-top: 20px;
 }
-.invoice-item {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--q-line);
-  border-radius: var(--q-radius);
+.invoice-table-wrap {
+  container-type: inline-size;
+  margin-left: 28px;
 }
-.invoice-item label {
-  display: grid;
-  gap: 5px;
-  color: var(--q-muted);
-  font-size: 12px;
-}
-.invoice-item input,
-.invoice-item select {
+.invoice-table {
   width: 100%;
-  min-height: 38px;
-  border: 1px solid var(--q-line);
-  background: var(--q-paper);
-  border-radius: var(--q-radius);
-  padding: 7px 9px;
-  color: var(--q-ink);
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  --invoice-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%235f6b78' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-.invoice-items > .q-button {
-  justify-self: start;
+.invoice-no-column {
+  width: 42px;
+}
+.invoice-type-column {
+  width: 142px;
+}
+.invoice-quantity-column {
+  width: 90px;
+}
+.invoice-price-column {
+  width: 116px;
+}
+.invoice-table th,
+.invoice-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--q-line);
+  vertical-align: middle;
+}
+.invoice-table th {
+  padding: 6px;
+  background: var(--q-soft);
+  color: var(--q-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.invoice-table th:first-child {
+  border-radius: 5px 0 0 0;
+}
+.invoice-table th:last-child {
+  border-radius: 0 5px 0 0;
+}
+.invoice-number {
+  position: relative;
+  color: var(--q-muted);
+  font-variant-numeric: tabular-nums;
+}
+.invoice-ghost td {
+  background: var(--q-page);
+  border-bottom: 1px dashed var(--q-muted);
+}
+.invoice-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-cell-label {
+  display: none;
+}
+.invoice-item-fields {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.invoice-table input,
+.invoice-table select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 1px solid var(--q-line);
+  border-radius: 5px;
+  background-color: var(--q-paper);
+  color: var(--q-ink);
+  font-size: 13px;
+}
+.invoice-table .q-reference-select input {
+  min-height: 36px;
+  padding-right: 24px;
+}
+.invoice-type select,
+.invoice-table .q-reference-select input {
+  appearance: none;
+  background-image: var(--invoice-caret);
+  background-repeat: no-repeat;
+  background-position: right 3.5px center;
+  background-size: 14px;
+}
+.invoice-type select {
+  padding-right: 24px;
+}
+.invoice-item .q-picker > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.invoice-table .invoice-quantity {
+  width: calc(3ch + 18px);
+  appearance: textfield;
+}
+.invoice-quantity::-webkit-inner-spin-button,
+.invoice-quantity::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.invoice-quantity,
+.invoice-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-remove {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 2px);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 26px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--q-danger-text);
+  opacity: 0;
+}
+.invoice-remove svg,
+.invoice-add svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.invoice-item:hover .invoice-remove,
+.invoice-item:focus-within .invoice-remove {
+  opacity: 1;
+}
+.invoice-remove:hover {
+  background: var(--q-danger-background);
+}
+.invoice-table .invoice-add-cell {
+  padding: 0;
+}
+.invoice-add {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--q-accent);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+}
+.invoice-add:hover {
+  background: var(--q-soft);
+}
+.invoice-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 16px;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+.invoice-total span {
+  color: var(--q-muted);
+  font-weight: 650;
+}
+.invoice-total strong {
+  font-size: 18px;
+}
+@media (hover: none), (pointer: coarse) {
+  .invoice-remove {
+    width: 44px;
+    height: 44px;
+    right: 100%;
+    opacity: 1;
+  }
+}
+@container (max-width: 600px) {
+  .invoice-table,
+  .invoice-table tbody,
+  .invoice-table tfoot,
+  .invoice-table tr {
+    display: block;
+  }
+  .invoice-table colgroup,
+  .invoice-table thead {
+    display: none;
+  }
+  .invoice-table .invoice-item {
+    padding: 5px 0;
+    border-bottom: 1px solid var(--q-line);
+  }
+  .invoice-table .invoice-ghost {
+    background: var(--q-page);
+    border-bottom: 1px dashed var(--q-muted);
+  }
+  .invoice-table .invoice-item td {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    border: 0;
+    font-size: 12px;
+  }
+  .invoice-table .invoice-ghost td {
+    background: transparent;
+  }
+  .invoice-cell-label {
+    display: block;
+    color: var(--q-muted);
+    font-size: 11px;
+    font-weight: 650;
+    text-align: left;
+  }
+  .invoice-table input,
+  .invoice-table select {
+    min-height: 28px;
+    font-size: 12px;
+  }
+  .invoice-table .q-reference-select input {
+    min-height: 32px;
+  }
+  .invoice-table .invoice-quantity {
+    justify-self: end;
+  }
+  .invoice-remove {
+    opacity: 1;
+  }
 }
 @media (max-width: 1100px) {
   .kpi-grid {
@@ -372,8 +589,7 @@ a {
 @media (max-width: 560px) {
   .control-grid,
   .form-grid,
-  .detail-grid,
-  .invoice-item {
+  .detail-grid {
     grid-template-columns: 1fr;
   }
   .screen {

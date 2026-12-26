@@ -14,7 +14,8 @@ export interface SelectProps {
   value: string | null;
   onChange: (value: string | null) => void;
   searchable?: boolean;
-  display?: 'text' | 'chip' | 'user';
+  display?: 'text' | 'chip' | 'user' | 'reference';
+  autoFocus?: boolean;
 }
 
 function OptionLabel({
@@ -61,6 +62,7 @@ export function Select({
   onChange,
   searchable = false,
   display = 'text',
+  autoFocus = false,
 }: SelectProps) {
   const id = useId();
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -148,9 +150,14 @@ export function Select({
     >
       <label htmlFor={id}>{label}</label>
       {searchable ? (
-        <div className="q-search-select">
+        <div
+          className={
+            display === 'reference' ? 'q-search-select q-reference-select' : 'q-search-select'
+          }
+        >
           <input
             id={id}
+            autoFocus={autoFocus}
             role="combobox"
             className={selected?.details && !open ? 'q-search-select-rendered' : undefined}
             aria-expanded={open}
@@ -171,19 +178,26 @@ export function Select({
             }}
             onKeyDown={handleKey}
           />
-          {selected?.details && !open && (
-            <span className="q-search-select-value" aria-hidden="true">
-              {selected.label}
-              {selected.details.showId !== false && (
-                <>
-                  {' '}
-                  · <strong>{selected.details.id}</strong>
-                </>
-              )}
-              {selected.details.referenceId && ` · ${selected.details.referenceId}`}
-              {selected.description && ` · ${selected.description}`}
-            </span>
-          )}
+          {selected?.details &&
+            !open &&
+            (display === 'reference' ? (
+              <span className="q-reference-value" aria-hidden="true">
+                <strong>{selected.details.referenceId || selected.details.id}</strong>
+                <small>{selected.label}</small>
+              </span>
+            ) : (
+              <span className="q-search-select-value" aria-hidden="true">
+                {selected.label}
+                {selected.details.showId !== false && (
+                  <>
+                    {' '}
+                    · <strong>{selected.details.id}</strong>
+                  </>
+                )}
+                {selected.details.referenceId && ` · ${selected.details.referenceId}`}
+                {selected.description && ` · ${selected.description}`}
+              </span>
+            ))}
         </div>
       ) : (
         <button

@@ -191,15 +191,17 @@ export function RecordForm({
         nextErrors.issuingDate = 'Issuing date cannot be in the future.';
       if (next.paidDate && next.issuingDate && next.paidDate < next.issuingDate)
         nextErrors.paidDate = 'Paid date must be on or after the issuing date.';
+      if (next.items?.some((item) => !isCompleteInvoiceItem(item)))
+        nextErrors.items = 'Complete the linked record or discount value for each invoice item.';
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    const amount = next.items?.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+    const amount = invoiceTotal(next.items ?? []);
     onSave({
       ...next,
       name: next.name.trim(),
       reference: next.reference.trim(),
-      ...(kind === 'invoices' ? { amount: amount ?? 0 } : {}),
+      ...(kind === 'invoices' ? { amount } : {}),
     });
   }
 
@@ -268,7 +270,11 @@ export function RecordForm({
         <InvoiceItems
           items={values.items ?? []}
           records={records}
-          onChange={(items) => setValues((previous) => ({ ...previous, items }))}
+          error={errors.items}
+          onChange={(items) => {
+            setValues((previous) => ({ ...previous, items }));
+            setErrors((previous) => ({ ...previous, items: undefined }));
+          }}
         />
       )}
     </SubmissionForm>
@@ -276,118 +282,236 @@ export function RecordForm({
 }
 
 const itemTypes: InvoiceItem['type'][] = ['QUOTE', 'POLICY', 'RENEWAL', 'ENDORSEMENT', 'DISCOUNTS'];
+
+function formatInvoiceAmount(amount: number) {
+  return amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function isCompleteInvoiceItem(item: InvoiceItem) {
+  return Boolean(item.referenceId.trim());
+}
+
+function invoiceTotal(items: InvoiceItem[]) {
+  return items.reduce(
+    (sum, item) => sum + (isCompleteInvoiceItem(item) ? item.quantity * item.unitPrice : 0),
+    0,
+  );
+}
+
+function InvoiceItemRow({
+  item,
+  index,
+  records,
+  autoFocus,
+  onChange,
+  onRemove,
+}: {
+  item: InvoiceItem;
+  index: number;
+  records: InsuranceRecord[];
+  autoFocus: boolean;
+  onChange: (changes: Partial<InvoiceItem>) => void;
+  onRemove: () => void;
+}) {
+  const [priceDraft, setPriceDraft] = useState<string | null>(null);
+  const kind = invoiceItemKinds[item.type];
+  const rowNumber = index + 1;
+  return (
+    <tr className={isCompleteInvoiceItem(item) ? 'invoice-item' : 'invoice-item invoice-ghost'}>
+      <td className="invoice-number">
+        <button
+          className="invoice-remove"
+          type="button"
+          aria-label={'Remove item ' + rowNumber}
+          onClick={onRemove}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" />
+          </svg>
+        </button>
+        <span className="invoice-cell-label" aria-hidden="true">
+          No.
+        </span>
+        {rowNumber}
+      </td>
+      <td>
+        <span className="invoice-cell-label" aria-hidden="true">
+          Type
+        </span>
+        <label className="invoice-type">
+          <span className="q-sr-only">{'Type for item ' + rowNumber}</span>
+          <select
+            value={item.type}
+            onChange={(event) =>
+              onChange({ type: event.target.value as InvoiceItem['type'], referenceId: '' })
+            }
+          >
+            {itemTypes.map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+        </label>
+      </td>
+      <td>
+        <span className="invoice-cell-label" aria-hidden="true">
+          Item
+        </span>
+        <div className="invoice-item-fields">
+          {kind ? (
+            <Select
+              label={'Linked record for item ' + rowNumber}
+              value={item.referenceId || null}
+              options={relationshipOptions(records, kind)}
+              searchable
+              display="reference"
+              autoFocus={autoFocus}
+              onChange={(value) => onChange({ referenceId: value ?? '' })}
+            />
+          ) : (
+            <input
+              type="number"
+              aria-label={'Discount value for item ' + rowNumber}
+              placeholder="Discount value"
+              autoFocus={autoFocus}
+              value={item.referenceId}
+              onChange={(event) => onChange({ referenceId: event.target.value })}
+            />
+          )}
+          <input
+            type="text"
+            aria-label={'Remarks for item ' + rowNumber}
+            placeholder="Remarks"
+            value={item.description}
+            onChange={(event) => onChange({ description: event.target.value })}
+          />
+        </div>
+      </td>
+      <td className="invoice-numeric">
+        <span className="invoice-cell-label" aria-hidden="true">
+          Quantity
+        </span>
+        <input
+          className="invoice-quantity"
+          type="number"
+          min="1"
+          step="1"
+          aria-label={'Quantity for item ' + rowNumber}
+          value={item.quantity}
+          onChange={(event) => onChange({ quantity: Math.max(1, Number(event.target.value)) })}
+        />
+      </td>
+      <td className="invoice-numeric">
+        <span className="invoice-cell-label" aria-hidden="true">
+          Unit (MYR)
+        </span>
+        <input
+          className="invoice-price"
+          type="text"
+          inputMode="decimal"
+          aria-label={'Unit price for item ' + rowNumber}
+          value={priceDraft ?? formatInvoiceAmount(item.unitPrice)}
+          onFocus={() => setPriceDraft(String(item.unitPrice))}
+          onBlur={() => setPriceDraft(null)}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (!/^\d*(?:\.\d{0,2})?$/.test(value)) return;
+            setPriceDraft(value);
+            const amount = Number(value);
+            if (Number.isFinite(amount)) onChange({ unitPrice: amount });
+          }}
+        />
+      </td>
+    </tr>
+  );
+}
+
 function InvoiceItems({
   items,
   records,
+  error,
   onChange,
 }: {
   items: InvoiceItem[];
   records: InsuranceRecord[];
+  error?: string;
   onChange: (items: InvoiceItem[]) => void;
 }) {
+  const [newItemId, setNewItemId] = useState<string | null>(null);
+
   function updateItem(id: string, changes: Partial<InvoiceItem>) {
     onChange(items.map((item) => (item.id === id ? { ...item, ...changes } : item)));
   }
+
+  function addItem() {
+    const id = crypto.randomUUID();
+    setNewItemId(id);
+    onChange([
+      ...items,
+      { id, type: 'QUOTE', referenceId: '', description: '', quantity: 1, unitPrice: 0 },
+    ]);
+  }
+
   return (
     <section className="invoice-items">
       <h3>Invoice items</h3>
-      {items.map((item, index) => (
-        <div className="invoice-item" key={item.id}>
-          <label>
-            Type
-            <select
-              value={item.type}
-              onChange={(event) =>
-                updateItem(item.id, {
-                  type: event.target.value as InvoiceItem['type'],
-                  referenceId: '',
-                })
-              }
-            >
-              {itemTypes.map((type) => (
-                <option key={type}>{type}</option>
-              ))}
-            </select>
-          </label>
-          {invoiceItemKinds[item.type] ? (
-            <Select
-              label="Linked record"
-              value={item.referenceId || null}
-              options={relationshipOptions(records, invoiceItemKinds[item.type]!)}
-              searchable
-              onChange={(value) => updateItem(item.id, { referenceId: value ?? '' })}
-            />
-          ) : (
-            <label>
-              Discount value
-              <input
-                type="number"
-                value={item.referenceId}
-                onChange={(event) => updateItem(item.id, { referenceId: event.target.value })}
+      <div className="invoice-table-wrap">
+        <table className="invoice-table">
+          <colgroup>
+            <col className="invoice-no-column" />
+            <col className="invoice-type-column" />
+            <col />
+            <col className="invoice-quantity-column" />
+            <col className="invoice-price-column" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">No.</th>
+              <th scope="col">Type</th>
+              <th scope="col">Item</th>
+              <th scope="col" className="invoice-numeric">
+                Quantity
+              </th>
+              <th scope="col" className="invoice-numeric">
+                Unit (MYR)
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item, index) => (
+              <InvoiceItemRow
+                key={item.id}
+                item={item}
+                index={index}
+                records={records}
+                autoFocus={item.id === newItemId}
+                onChange={(changes) => updateItem(item.id, changes)}
+                onRemove={() => onChange(items.filter((entry) => entry.id !== item.id))}
               />
-            </label>
-          )}
-          <label>
-            Description
-            <input
-              value={item.description}
-              onChange={(event) => updateItem(item.id, { description: event.target.value })}
-            />
-          </label>
-          <label>
-            Quantity
-            <input
-              type="number"
-              min="1"
-              value={item.quantity}
-              onChange={(event) =>
-                updateItem(item.id, { quantity: Math.max(1, Number(event.target.value)) })
-              }
-            />
-          </label>
-          <label>
-            Unit price (MYR)
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={item.unitPrice}
-              onChange={(event) =>
-                updateItem(item.id, { unitPrice: Math.max(0, Number(event.target.value)) })
-              }
-            />
-          </label>
-          <button
-            className="q-button"
-            type="button"
-            onClick={() => onChange(items.filter((entry) => entry.id !== item.id))}
-          >
-            Remove item {index + 1}
-          </button>
-        </div>
-      ))}
-      <button
-        className="q-button"
-        type="button"
-        onClick={() =>
-          onChange([
-            ...items,
-            {
-              id: crypto.randomUUID(),
-              type: 'QUOTE',
-              referenceId: '',
-              description: '',
-              quantity: 1,
-              unitPrice: 0,
-            },
-          ])
-        }
-      >
-        Add item
-      </button>
-      <strong>
-        Total MYR {items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0).toFixed(2)}
-      </strong>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colSpan={5} className="invoice-add-cell">
+                <button className="invoice-add" type="button" onClick={addItem}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Add item
+                </button>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      {error && (
+        <span className="field-error" role="alert">
+          {error}
+        </span>
+      )}
+      <div className="invoice-total">
+        <span>Invoice total</span>
+        <strong>MYR {formatInvoiceAmount(invoiceTotal(items))}</strong>
+      </div>
     </section>
   );
 }

@@ -171,6 +171,131 @@ it('shows the inherited insurance class after its option is removed', () => {
   expect(markup).toContain('<span>Marine</span>');
 });
 
+describe('invoice items', () => {
+  it('shows the existing item description as remarks', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        record={{
+          id: 'invoice-1',
+          kind: 'invoices',
+          name: 'Cargo invoice',
+          reference: 'INV-001',
+          items: [
+            {
+              id: 'one',
+              type: 'POLICY',
+              referenceId: policy.id,
+              description: 'Annual renewal premium',
+              quantity: 1,
+              unitPrice: 1800,
+            },
+          ],
+        }}
+        records={[policy]}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+
+    expect(markup).toContain(
+      'aria-label="Remarks for item 1" placeholder="Remarks" value="Annual renewal premium"',
+    );
+  });
+
+  it('totals completed invoice items and excludes an unlinked ghost row', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        record={{
+          id: 'invoice-1',
+          kind: 'invoices',
+          name: 'Cargo invoice',
+          reference: 'INV-001',
+          items: [
+            {
+              id: 'one',
+              type: 'POLICY',
+              referenceId: policy.id,
+              description: '',
+              quantity: 2,
+              unitPrice: 1800,
+            },
+            {
+              id: 'two',
+              type: 'QUOTE',
+              referenceId: '',
+              description: '',
+              quantity: 1,
+              unitPrice: 500,
+            },
+          ],
+        }}
+        records={[policy]}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+
+    expect(markup).toContain('<strong>MYR 3,600.00</strong>');
+    expect(markup).toContain('class="invoice-item invoice-ghost"');
+  });
+
+  it('shows invoice items in the approved column order', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        records={data.records}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+
+    const headings = Array.from(
+      markup.matchAll(/<th scope="col"[^>]*>(.*?)<\/th>/g),
+      (match) => match[1],
+    );
+    expect(headings).toEqual(['No.', 'Type', 'Item', 'Quantity', 'Unit (MYR)']);
+  });
+
+  it('shows the invoice reference above the linked record name', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        record={{
+          id: 'invoice-1',
+          kind: 'invoices',
+          name: 'Cargo invoice',
+          reference: 'INV-001',
+          items: [
+            {
+              id: 'item-1',
+              type: 'POLICY',
+              referenceId: policy.id,
+              description: '',
+              quantity: 1,
+              unitPrice: 0,
+            },
+          ],
+        }}
+        records={[policy]}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+
+    expect(markup).toContain('<strong>POL-042</strong><small>Marine Cargo</small>');
+  });
+});
+
 describe('record relationship selectors', () => {
   it('shows company and supplier references and user aliases in selected relationships', () => {
     const data = createSeedData();

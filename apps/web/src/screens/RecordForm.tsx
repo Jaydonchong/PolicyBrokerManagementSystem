@@ -29,6 +29,24 @@ interface RecordFormProps {
   onCancel: () => void;
 }
 
+const policyFormOrder: StringField[] = [
+  'name',
+  'reference',
+  'customerId',
+  'companyId',
+  'insuranceClass',
+  'renewable',
+];
+
+function policyFieldPosition(key: StringField) {
+  const position = policyFormOrder.indexOf(key);
+  return position < 0 ? policyFormOrder.length : position;
+}
+
+const policyFormFields = [...fieldsByKind.policies].sort(
+  (first, second) => policyFieldPosition(first.key) - policyFieldPosition(second.key),
+);
+
 function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecord {
   return {
     id: ulid(),
@@ -132,7 +150,8 @@ export function RecordForm({
   );
   const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
   const customer = useCustomerDraft();
-  const fields = fieldsByKind[kind];
+  const isPolicyCreation = kind === 'policies' && !record;
+  const fields = isPolicyCreation ? policyFormFields : fieldsByKind[kind];
 
   function updateField(key: StringField, value: string, customerName?: string) {
     setValues((previous) => {
@@ -213,12 +232,13 @@ export function RecordForm({
       onSubmit={submit}
       onCancel={onCancel}
     >
-      <div className="form-grid">
+      <div className={isPolicyCreation ? 'form-grid policy-form-grid' : 'form-grid'}>
         {fields.map((field) => {
           const label = field.label + (field.required ? ' *' : '');
           const value = values[field.key] ?? '';
           return (
             <div
+              data-field={isPolicyCreation ? field.key : undefined}
               className={
                 field.key === 'customerId' && customer.editing
                   ? 'form-field customer-field-open'
@@ -259,6 +279,7 @@ export function RecordForm({
                   <span>{label}</span>
                   {field.input === 'textarea' ? (
                     <textarea
+                      rows={isPolicyCreation ? 3 : undefined}
                       value={value}
                       onChange={(event) => updateField(field.key, event.target.value)}
                     />

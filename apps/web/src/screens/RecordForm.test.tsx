@@ -6,6 +6,34 @@ import { defaultOptionValues } from '../data/optionValues';
 import { createSeedData } from '../data/seed';
 import { RecordForm } from './RecordForm';
 
+it('groups related fields and uses three description rows when creating a policy', () => {
+  const data = createSeedData();
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+      embedded
+    />,
+  );
+  const labels = Array.from(markup.matchAll(/<label[^>]*>([^<]+)<\/label>/g), (match) => match[1]);
+  expect(
+    labels.filter((label) =>
+      /^(Customer|Company|Insurance class|Renewable|Effective date|Expiry date) \*$/.test(label),
+    ),
+  ).toEqual([
+    'Customer *',
+    'Company *',
+    'Insurance class *',
+    'Renewable *',
+    'Effective date *',
+    'Expiry date *',
+  ]);
+  expect(markup).toContain('<textarea rows="3"');
+});
+
 it('offers inline customer creation on a policy form', () => {
   const data = createSeedData();
   const markup = renderToStaticMarkup(

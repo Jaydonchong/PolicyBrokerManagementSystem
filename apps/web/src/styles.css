@@ -250,6 +250,20 @@ a {
 .q-form-embedded .q-calendar {
   max-width: 100%;
 }
+.q-form .policy-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.policy-form-grid [data-field='insuranceClass'],
+.policy-form-grid [data-field='renewable'],
+.policy-form-grid .q-date-field {
+  width: min(290px, 100%);
+}
+.policy-form-grid .q-calendar {
+  width: 100%;
+}
+.policy-form-grid [data-field='description'] {
+  grid-column: 1 / -1;
+}
 .form-field {
   min-width: 0;
   display: grid;
@@ -590,5 +604,10 @@ a {
   }
   .kpi-grid {
     gap: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .q-form .policy-form-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

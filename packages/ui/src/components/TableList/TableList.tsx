@@ -58,7 +58,7 @@ export function TableList<T>({
     );
   }
   return (
-    <div className="q-surface">
+    <div className="q-surface q-table-list">
       <div
         className="q-table-toolbar"
         onBlur={(event) => {

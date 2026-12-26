@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { toISO, fromISO, displayDate, parseDisplay, monthStart } from '../../date-utils';
+import { fromISO, displayDate, parseDisplay, monthStart } from '../../date-utils';
+import { CalendarMonth } from './CalendarMonth';
 import './styles.scss';
 
 export type ISODate = string;
@@ -38,8 +39,7 @@ export function DatePicker({ label, value, onChange, renderFooter }: DatePickerP
     setEdit(null);
     onChange(parsed);
   }
-  function choose(date: Date) {
-    const next = toISO(date);
+  function choose(next: ISODate) {
     inputRef.current?.setCustomValidity('');
     setEdit(null);
     onChange(next);
@@ -48,10 +48,6 @@ export function DatePicker({ label, value, onChange, renderFooter }: DatePickerP
   function closeCalendar() {
     setOpen(false);
   }
-  const year = month.getFullYear();
-  const monthIndex = month.getMonth();
-  const offset = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
-  const days = new Date(year, monthIndex + 1, 0).getDate();
   return (
     <div
       className="q-field q-date-field"
@@ -117,50 +113,14 @@ export function DatePicker({ label, value, onChange, renderFooter }: DatePickerP
       )}
       {open && (
         <div className="q-calendar" role="group" aria-label={`Calendar for ${label}`}>
-          <div className="q-calendar-header">
-            <strong>{month.toLocaleDateString('en', { month: 'long', year: 'numeric' })}</strong>
-            <div>
-              <button
-                type="button"
-                aria-label="Previous month"
-                onClick={() => setMonth(monthStart(month, -1))}
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                aria-label="Next month"
-                onClick={() => setMonth(monthStart(month, 1))}
-              >
-                ›
-              </button>
-            </div>
-          </div>
-          <div className="q-calendar-grid">
-            {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((day) => (
-              <span className="q-weekday" key={day}>
-                {day}
-              </span>
-            ))}
-            {Array.from({ length: offset }, (_, index) => (
-              <span key={`blank-${index}`} />
-            ))}
-            {Array.from({ length: days }, (_, index) => {
-              const date = new Date(year, monthIndex, index + 1);
-              return (
-                <button
-                  type="button"
-                  key={index}
-                  className="q-day"
-                  aria-label={displayDate(toISO(date))}
-                  aria-pressed={toISO(date) === value}
-                  onClick={() => choose(date)}
-                >
-                  {index + 1}
-                </button>
-              );
-            })}
-          </div>
+          <CalendarMonth
+            month={month}
+            from={value}
+            to={value}
+            onChoose={choose}
+            onPrevious={() => setMonth(monthStart(month, -1))}
+            onNext={() => setMonth(monthStart(month, 1))}
+          />
           {renderFooter?.(closeCalendar)}
         </div>
       )}

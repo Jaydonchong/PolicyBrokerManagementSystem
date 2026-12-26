@@ -74,7 +74,16 @@ describe('record filters', () => {
     customerId: 'c1',
     issuingDate: '2026-12-01',
     effectiveDate: '2026-12-10',
+    renewable: 'Renewable',
   };
+
+  it('filters policies by their renewable value', () => {
+    const filters = { selections: { renewable: ['Renewable'] }, ranges: {} };
+    expect(matchesRecordFilters(policy, [policy], filters)).toBe(true);
+    expect(matchesRecordFilters({ ...policy, renewable: 'Non-renewable' }, [policy], filters)).toBe(
+      false,
+    );
+  });
 
   it('combines selections with inclusive date ranges and derived status', () => {
     const filters = {

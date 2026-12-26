@@ -83,6 +83,26 @@ it('shows a dash for non-renewable policies even when a later policy shares the 
 });
 
 describe('Records list', () => {
+  it('shows policy columns in lifecycle order without the root policy column', () => {
+    const markup = renderToStaticMarkup(
+      <Records kind="policies" records={[policy]} onView={() => {}} />,
+    );
+    const header = markup.match(/<thead>.*?<\/thead>/)?.[0] ?? '';
+    expect(header).not.toContain('Root policy');
+    expect([...header.matchAll(/class="q-table-sort">([^<]+)/g)].map((match) => match[1])).toEqual([
+      'Name / reference',
+      'Customer',
+      'Company',
+      'Supplier',
+      'Class',
+      'Renewable',
+      'Issuing date',
+      'Effective date',
+      'Expiry',
+      'Status',
+    ]);
+  });
+
   it('links policy names to their details pages', () => {
     const markup = renderToStaticMarkup(
       <Records
@@ -132,9 +152,10 @@ describe('Records list', () => {
     );
 
     expect(markup).toContain('>Issuing date</button>');
-    expect(markup).toContain('<td>18/12/2025</td>');
+    expect(markup).toContain('<td data-tone="warning" style="text-align:right">18/12/2025</td>');
     expect(markup).toContain('>Effective date</button>');
-    expect(markup).toContain('<td>23/12/2025</td>');
+    expect(markup).toContain('<td data-tone="success" style="text-align:right">23/12/2025</td>');
+    expect(markup).toContain('<td data-tone="danger" style="text-align:right">22/12/2026</td>');
   });
 
   it('shows the name of the user who created a quote', () => {

@@ -67,7 +67,7 @@ type RecordFilterDefinition =
 export const recordFiltersByKind: Partial<Record<EntityKind, RecordFilterDefinition[]>> = {
   policies: [
     { type: 'date', key: 'issuingDate', label: 'Issuing date range' },
-    { type: 'multi', key: 'renewable', label: 'Renewability' },
+    { type: 'multi', key: 'renewable', label: 'Renewable' },
     { type: 'multi', key: 'insuranceClass', label: 'Class' },
     { type: 'multi', key: 'supplierId', label: 'Supplier' },
     { type: 'multi', key: 'companyId', label: 'Company' },

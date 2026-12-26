@@ -46,6 +46,8 @@ Components receive values and report changes through callbacks where applicable.
 - The calendar shows one month on narrow screens and two months on wider screens.
 - `TableList` uses `TableColumn<T>` render functions.
   Set `align` on a column to align the column header and cells together.
+  Set `tone` to `warning`, `success` or `danger` to tint the column header and cells.
+  Table rows dim on hover while preserving column tints.
   Supply `sortValue` on a column to cycle between default, descending and ascending order.
   Set `minWidth` on a column to reserve space for long values.
   Set `stickyHeader` to keep the header visible while scrolling the table.

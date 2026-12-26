@@ -151,6 +151,7 @@ export function Records({
     ...fieldsByKind[kind].flatMap((field) => {
       const relationship = field.relationship;
       if (!relationship) return [];
+      if (kind === 'policies' && field.key === 'rootPolicyId') return [];
       if (customerId !== undefined && field.key === 'customerId') return [];
       return [
         {
@@ -179,12 +180,16 @@ export function Records({
             sortValue: (record: InsuranceRecord) => record.insuranceClass,
             render: (record: InsuranceRecord) => record.insuranceClass ?? '—',
           },
-          {
-            key: 'expiry',
-            label: 'Expiry',
-            sortValue: (record: InsuranceRecord) => record.expiryDate,
-            render: (record: InsuranceRecord) => formatDate(record.expiryDate),
-          },
+          ...(kind === 'quotes'
+            ? [
+                {
+                  key: 'expiry',
+                  label: 'Expiry',
+                  sortValue: (record: InsuranceRecord) => record.expiryDate,
+                  render: (record: InsuranceRecord) => formatDate(record.expiryDate),
+                },
+              ]
+            : []),
         ]
       : []),
     ...(kind === 'policies'
@@ -205,14 +210,26 @@ export function Records({
           {
             key: 'issuingDate',
             label: 'Issuing date',
+            align: 'right' as const,
+            tone: 'warning' as const,
             sortValue: (record: InsuranceRecord) => record.issuingDate,
             render: (record: InsuranceRecord) => formatDate(record.issuingDate),
           },
           {
             key: 'effectiveDate',
             label: 'Effective date',
+            align: 'right' as const,
+            tone: 'success' as const,
             sortValue: (record: InsuranceRecord) => record.effectiveDate,
             render: (record: InsuranceRecord) => formatDate(record.effectiveDate),
+          },
+          {
+            key: 'expiry',
+            label: 'Expiry',
+            align: 'right' as const,
+            tone: 'danger' as const,
+            sortValue: (record: InsuranceRecord) => record.expiryDate,
+            render: (record: InsuranceRecord) => formatDate(record.expiryDate),
           },
         ]
       : []),

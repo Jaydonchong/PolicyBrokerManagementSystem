@@ -8,6 +8,7 @@ export interface TableColumn<T> {
   render: (row: T) => ReactNode;
   hideable?: boolean;
   align?: 'left' | 'center' | 'right';
+  tone?: 'warning' | 'success' | 'danger';
   sortValue?: (row: T) => string | number | null | undefined;
   minWidth?: string;
 }
@@ -199,6 +200,7 @@ export function TableList<T>({
                 <th
                   scope="col"
                   key={column.key}
+                  data-tone={column.tone}
                   aria-sort={
                     column.sortValue
                       ? sort?.key === column.key
@@ -232,7 +234,7 @@ export function TableList<T>({
             {sortedRows.map((row) => (
               <tr key={rowKey(row)}>
                 {visible.map((column) => (
-                  <td key={column.key} style={{ textAlign: column.align }}>
+                  <td key={column.key} data-tone={column.tone} style={{ textAlign: column.align }}>
                     {column.render(row)}
                   </td>
                 ))}

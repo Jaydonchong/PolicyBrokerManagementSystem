@@ -15,3 +15,26 @@
   background: var(--q-soft);
   color: var(--q-accent);
 }
+
+.record-details-actions .q-button.record-secure-button svg {
+  color: var(--q-muted);
+}
+.record-reference {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.q-button.record-reference-copy {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--q-muted);
+}
+
+.q-button.record-reference-copy:hover {
+  color: var(--q-accent);
+}

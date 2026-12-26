@@ -1,6 +1,7 @@
 import { Select } from '@qbe/ui';
 import { useState } from 'react';
 import { newCustomerValue, type CustomerDraft } from '../data/customerDraft';
+import { DIRECTORY_REFERENCE_MAX_LENGTH } from '../data/directoryReferences';
 import { fieldsByKind } from '../data/fields';
 import type { InsuranceRecord } from '../data/model';
 import { relationshipOptions, unsavedLabel } from './relationshipOptions';
@@ -105,6 +106,10 @@ function CustomerDraftForm({
   function create() {
     if (!complete) return;
     const reference = draft.reference.trim();
+    if (reference.length > DIRECTORY_REFERENCE_MAX_LENGTH) {
+      setError('Reference ID must be at most ' + DIRECTORY_REFERENCE_MAX_LENGTH + ' characters.');
+      return;
+    }
     if (
       records.some(
         (record) =>
@@ -155,9 +160,13 @@ function CustomerDraftForm({
                 {field.required ? ' *' : ''}
               </span>
               {field.input === 'textarea' ? (
-                <textarea {...props} />
+                <textarea rows={3} {...props} />
               ) : (
-                <input {...props} autoFocus={key === 'name'} />
+                <input
+                  {...props}
+                  autoFocus={key === 'name'}
+                  maxLength={key === 'reference' ? DIRECTORY_REFERENCE_MAX_LENGTH : undefined}
+                />
               )}
             </label>
           );

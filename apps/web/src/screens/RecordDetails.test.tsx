@@ -1,8 +1,52 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createSeedData } from '../data/seed';
-import type { InsuranceRecord } from '../data/model';
+import { entityKinds, type InsuranceRecord } from '../data/model';
 import { RecordDetails } from './RecordDetails';
+
+it('shows a primary invoice icon button for eligible records', () => {
+  const record: InsuranceRecord = { id: 'quote', kind: 'quotes', name: 'Cover', reference: 'QT-1' };
+  const markup = renderToStaticMarkup(
+    <RecordDetails
+      record={record}
+      records={[record]}
+      onEdit={() => {}}
+      onCreateInvoice={() => {}}
+      onDelete={() => {}}
+      onBack={() => {}}
+      onViewRecord={() => {}}
+      onRemoveDocument={() => {}}
+      onDownloadDocument={() => {}}
+    />,
+  );
+
+  expect(markup).toContain('aria-label="Create invoice"');
+  expect(markup).toContain('data-tooltip="Create invoice"');
+  expect(markup).toContain('class="q-button q-primary record-invoice-button"');
+});
+
+it('provides named delete and edit icon buttons with tooltips for each record type', () => {
+  const { records } = createSeedData();
+  for (const kind of entityKinds) {
+    const record = records.find((item) => item.kind === kind)!;
+    const markup = renderToStaticMarkup(
+      <RecordDetails
+        record={record}
+        records={records}
+        onEdit={() => {}}
+        onDelete={() => {}}
+        onBack={() => {}}
+        onViewRecord={() => {}}
+        onRemoveDocument={() => {}}
+        onDownloadDocument={() => {}}
+      />,
+    );
+    expect(markup).toContain(`aria-label="Delete ${record.name}"`);
+    expect(markup).toContain('data-tooltip="Delete"');
+    expect(markup).toContain(`aria-label="Edit ${record.name}"`);
+    expect(markup).toContain('data-tooltip="Edit"');
+  }
+});
 
 it('shows a secondary wrench button for creating policy endorsements', () => {
   const policy: InsuranceRecord = {

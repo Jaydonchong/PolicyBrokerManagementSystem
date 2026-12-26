@@ -15,7 +15,7 @@ export function relationshipOptions(
       label: record.name,
       details: {
         id: unsavedRecords.some((entry) => entry.id === record.id) ? unsavedLabel : record.id,
-        referenceId: record.reference || undefined,
+        ...(kind === 'users' ? { showId: false } : { referenceId: record.reference || undefined }),
       },
       description: record.kind === 'users' && record.alias ? '@' + record.alias : undefined,
     }));

@@ -1,25 +1,37 @@
-import {
-  DateRangePicker,
-  MultiSelect,
-  Select,
-  StatusBadge,
-  TableList,
-  type DateRange,
-  type TableColumn,
-} from '@qbe/ui';
-import { useState } from 'react';
+import { DateRangePicker, MultiSelect, Select, StatusBadge, type TableColumn } from '@qbe/ui';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useInRouterContext, useSearchParams } from 'react-router-dom';
 import { fieldsByKind } from '../data/fields';
-import { defaultOptionValues, type OptionValues } from '../data/optionValues';
+import {
+  DIRECTORY_REFERENCE_FIXED_WIDTH,
+  DIRECTORY_REFERENCE_MIN_WIDTH,
+  isDirectoryKind,
+} from '../data/directoryReferences';
+import {
+  defaultOptionValues,
+  type InsuranceClassColors,
+  type OptionValues,
+} from '../data/optionValues';
 import {
   matchesRecordFilters,
   recordFilterOptions,
   recordFiltersByKind,
+  type DateFilterKey,
   type RecordFilterState,
 } from '../data/recordFilters';
-import { LinkedResource } from './LinkedResource';
+import {
+  recordFiltersFromParams,
+  recordFiltersToParams,
+  scopedTableParams,
+  withScopedTableParams,
+} from '../data/recordFilterParams';
+import { ResourceTable } from './ResourceTable';
+import { DirectoryChip, LinkedResource } from './LinkedResource';
+import { InsuranceClassChip } from './InsuranceClassChip';
 import { PolicyRenewalIndicator } from './PolicyRenewalIndicator';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
+import { SecureQuoteDialog } from './SecureQuoteDialog';
 import './Records.css';
 import {
   DEMO_DATE,
@@ -36,25 +48,68 @@ interface RecordsProps {
   kind: EntityKind;
   records: InsuranceRecord[];
   optionValues?: OptionValues;
+  insuranceClassColors?: InsuranceClassColors;
   customerId?: string;
   onNew?: () => void;
   onView: (record: InsuranceRecord) => void;
   onCreateInvoice?: (record: InsuranceRecord) => void;
+  onCreatePayment?: (record: InsuranceRecord) => void;
+  onSecure?: (record: InsuranceRecord) => boolean;
 }
 
-export function Records({
+type FilterSetter = Dispatch<SetStateAction<RecordFilterState>>;
+
+const dateFilterLabels: Record<DateFilterKey, string> = {
+  issuingDate: 'Issuing date',
+  effectiveDate: 'Effective date',
+  expiryDate: 'Expiry date',
+  createdDate: 'Created date',
+  securedDate: 'Secured date',
+  cancellationDate: 'Cancellation date',
+  paidDate: 'Paid date',
+  activityDate: 'Activity date',
+};
+
+export function Records(props: RecordsProps) {
+  const inRouter = useInRouterContext();
+  return inRouter ? <RoutedRecords {...props} /> : <LocalRecords {...props} />;
+}
+
+function RoutedRecords(props: RecordsProps) {
+  const [params, setParams] = useSearchParams();
+  const prefix = props.customerId === undefined ? '' : props.kind + '.';
+  const filters = recordFiltersFromParams(scopedTableParams(params, prefix));
+  const setFilters: FilterSetter = (action) => {
+    setParams((previous) => {
+      const scoped = scopedTableParams(previous, prefix);
+      const current = recordFiltersFromParams(scoped);
+      const next = typeof action === 'function' ? action(current) : action;
+      return withScopedTableParams(previous, prefix, recordFiltersToParams(next, scoped));
+    });
+  };
+  return <RecordsContent {...props} filters={filters} setFilters={setFilters} />;
+}
+
+function LocalRecords(props: RecordsProps) {
+  const [filters, setFilters] = useState<RecordFilterState>({ selections: {}, ranges: {} });
+  return <RecordsContent {...props} filters={filters} setFilters={setFilters} />;
+}
+
+function RecordsContent({
   kind,
   records,
   optionValues = defaultOptionValues(),
+  insuranceClassColors,
   customerId,
   onNew,
   onView,
   onCreateInvoice,
-}: RecordsProps) {
-  const [company, setCompany] = useState<string | null>(null);
-  const [statuses, setStatuses] = useState<string[]>([]);
-  const [range, setRange] = useState<DateRange>({ from: null, to: null });
-  const [filters, setFilters] = useState<RecordFilterState>({ selections: {}, ranges: {} });
+  onCreatePayment,
+  onSecure,
+  filters,
+  setFilters,
+}: RecordsProps & { filters: RecordFilterState; setFilters: FilterSetter }) {
+  const [secureQuote, setSecureQuote] = useState<InsuranceRecord | null>(null);
   const [visibleKeys, setVisibleKeys] = useState<string[] | null>(null);
   const definitions = recordFiltersByKind[kind];
   const customerPolicyIds = new Set(
@@ -72,35 +127,48 @@ export function Records({
   const companies = records
     .filter((record) => record.kind === 'companies')
     .map((record) => ({ value: record.id, label: record.name }));
-  const rows = source.filter((record) => {
-    if (definitions) return matchesRecordFilters(record, records, filters);
-    const date = record.createdDate;
-    const matchesDate =
-      (!range.from || (!!date && date >= range.from)) &&
-      (!range.to || (!!date && date <= range.to));
-    return (
-      (!company || record.companyId === company || record.id === company) &&
-      (!statuses.length || statuses.includes(recordStatus(record, records))) &&
-      matchesDate
-    );
-  });
+  const rows = source.filter((record) => matchesRecordFilters(record, records, filters));
+  const separateReferences = isDirectoryKind(kind);
   const columns: TableColumn<InsuranceRecord>[] = [
     {
       key: 'name',
-      label: 'Name / reference',
+      label: separateReferences ? 'Name' : 'Name / reference',
       hideable: false,
       minWidth: '28ch',
       sortValue: (record) =>
         kind === 'policies' ? record.policyNumber || 'Policy pending' : record.name,
-      render: (record) => (
-        <RecordLink record={record} onView={onView}>
-          <strong>
-            {kind === 'policies' ? record.policyNumber || 'Policy pending' : record.name}
-          </strong>
-          <small className="cell-sub">{record.reference}</small>
-        </RecordLink>
-      ),
+      render: (record) =>
+        separateReferences ? (
+          <RecordLink record={record} onView={onView}>
+            <strong>{record.name}</strong>
+          </RecordLink>
+        ) : (
+          <RecordLink record={record} onView={onView}>
+            <strong>
+              {kind === 'policies' ? record.policyNumber || 'Policy pending' : record.name}
+            </strong>
+            <small className="cell-sub">{record.reference}</small>
+          </RecordLink>
+        ),
     },
+    ...(separateReferences
+      ? [
+          {
+            key: 'reference',
+            label: 'Reference ID',
+            ...(kind === 'companies' || kind === 'suppliers'
+              ? { fixedWidth: DIRECTORY_REFERENCE_FIXED_WIDTH }
+              : { minWidth: DIRECTORY_REFERENCE_MIN_WIDTH }),
+            sortValue: (record: InsuranceRecord) => record.reference,
+            render: (record: InsuranceRecord) =>
+              kind === 'companies' || kind === 'suppliers' ? (
+                <LinkedResource id={record.id} kind={kind} records={records} onView={onView} />
+              ) : (
+                record.reference || '—'
+              ),
+          },
+        ]
+      : []),
     ...(kind === 'customers'
       ? [
           {
@@ -141,24 +209,43 @@ export function Records({
             sortValue: (record: InsuranceRecord) => record.alias,
             render: (record: InsuranceRecord) => '@' + record.alias,
           },
-          {
-            key: 'role',
-            label: 'Access',
-            sortValue: (record: InsuranceRecord) => record.role,
-            render: (record: InsuranceRecord) => record.role,
-          },
         ]
       : []),
-    ...fieldsByKind[kind].flatMap((field) => {
+    ...fieldsByKind[kind].flatMap<TableColumn<InsuranceRecord>>((field) => {
       const relationship = field.relationship;
       if (!relationship) return [];
+      if (field.key === 'createdBy') return [];
+      if (field.key === 'securedBy') {
+        return [
+          {
+            key: field.key,
+            label: 'Secured',
+            sortValue: (record: InsuranceRecord) => record.securedDate,
+            render: (record: InsuranceRecord) => (
+              <LinkedResource
+                id={record.securedBy}
+                kind="users"
+                records={records}
+                onView={onView}
+                descriptionSuffix={record.securedDate ? formatDate(record.securedDate) : undefined}
+              />
+            ),
+          },
+        ];
+      }
       if (kind === 'policies' && field.key === 'rootPolicyId') return [];
       if (customerId !== undefined && field.key === 'customerId') return [];
       return [
         {
           key: field.key,
           label: field.label,
-          minWidth: '28ch',
+          ...(relationship === 'companies' || relationship === 'suppliers'
+            ? { fixedWidth: DIRECTORY_REFERENCE_FIXED_WIDTH }
+            : {
+                minWidth: isDirectoryKind(relationship)
+                  ? `max(28ch, ${DIRECTORY_REFERENCE_MIN_WIDTH})`
+                  : '28ch',
+              }),
           sortValue: (record: InsuranceRecord) =>
             records.find((item) => item.id === record[field.key] && item.kind === relationship)
               ?.name,
@@ -179,7 +266,9 @@ export function Records({
             key: 'class',
             label: 'Class',
             sortValue: (record: InsuranceRecord) => record.insuranceClass,
-            render: (record: InsuranceRecord) => record.insuranceClass ?? '—',
+            render: (record: InsuranceRecord) => (
+              <InsuranceClassChip value={record.insuranceClass} colors={insuranceClassColors} />
+            ),
           },
           ...(kind === 'quotes'
             ? [
@@ -251,14 +340,37 @@ export function Records({
           },
         ]
       : []),
-    ...(kind === 'policies'
+    {
+      key: 'createdDate',
+      label: 'Created',
+      sortValue: (record) => record.createdDate,
+      render: (record) => (
+        <LinkedResource
+          id={record.createdBy}
+          kind="users"
+          records={records}
+          onView={onView}
+          descriptionSuffix={record.createdDate ? formatDate(record.createdDate) : undefined}
+        />
+      ),
+    },
+    ...(['policies', 'quotes', 'invoices'].includes(kind)
       ? [
           {
-            key: 'createdDate',
-            label: 'Created date',
-            align: 'right' as const,
-            sortValue: (record: InsuranceRecord) => record.createdDate,
-            render: (record: InsuranceRecord) => formatDate(record.createdDate),
+            key: 'cancellationDate',
+            label: 'Cancelled',
+            sortValue: (record: InsuranceRecord) => record.cancellationDate,
+            render: (record: InsuranceRecord) => (
+              <LinkedResource
+                id={record.cancelledBy}
+                kind="users"
+                records={records}
+                onView={onView}
+                descriptionSuffix={
+                  record.cancellationDate ? formatDate(record.cancellationDate) : undefined
+                }
+              />
+            ),
           },
         ]
       : []),
@@ -286,24 +398,24 @@ export function Records({
           records={records}
           onView={onView}
           onCreateInvoice={onCreateInvoice}
+          onCreatePayment={onCreatePayment}
+          onSecure={onSecure ? setSecureQuote : undefined}
         />
       ),
     },
   ];
-  const activeKeys =
-    visibleKeys ??
-    columns
-      .filter((column) => kind !== 'policies' || !['createdBy', 'createdDate'].includes(column.key))
-      .map((column) => column.key);
-  const filterCount = definitions
-    ? Object.values(filters.selections).filter((values) => values.length > 0).length +
-      Object.values(filters.ranges).filter((value) => value.from || value.to).length
-    : [Boolean(company), statuses.length > 0, Boolean(range.from || range.to)].filter(Boolean)
-        .length;
+  const activeKeys = visibleKeys ?? columns.map((column) => column.key);
+  const filterCount =
+    Object.values(filters.selections).filter((values) => values.length > 0).length +
+    Object.values(filters.ranges).filter((value) => value.from || value.to).length +
+    [
+      filters.expiryBefore,
+      filters.expiryAfter,
+      filters.createdBefore,
+      filters.issued,
+      filters.excludeRenewed,
+    ].filter((value) => value !== undefined).length;
   function clear() {
-    setCompany(null);
-    setStatuses([]);
-    setRange({ from: null, to: null });
     setFilters({ selections: {}, ranges: {} });
   }
   return (
@@ -322,7 +434,8 @@ export function Records({
       ) : (
         <h2>{entityLabels[kind].plural}</h2>
       )}
-      <TableList
+      <ResourceTable
+        queryPrefix={customerId === undefined ? '' : kind + '.'}
         stickyHeader
         rows={rows}
         columns={columns}
@@ -346,11 +459,43 @@ export function Records({
               {definitions?.map((definition) => {
                 if (customerId !== undefined && definition.key === 'customerId') return null;
                 if (definition.type === 'multi') {
+                  const isCompany = definition.key === 'companyId';
+                  const isSupplier = definition.key === 'supplierId';
+                  const isClass = definition.key === 'insuranceClass';
+                  const filterOptions = recordFilterOptions(
+                    definition.key,
+                    records,
+                    optionValues,
+                    kind,
+                  );
                   return (
                     <MultiSelect
                       key={definition.key}
                       label={definition.label}
-                      options={recordFilterOptions(definition.key, records, optionValues, kind)}
+                      options={
+                        isCompany || isSupplier
+                          ? filterOptions.map((option) => ({
+                              ...option,
+                              description: records.find((record) => record.id === option.value)
+                                ?.reference,
+                            }))
+                          : filterOptions
+                      }
+                      renderOption={
+                        isClass
+                          ? (option) => (
+                              <InsuranceClassChip
+                                value={option.label}
+                                colors={insuranceClassColors}
+                              />
+                            )
+                          : isCompany || isSupplier
+                            ? (option) => {
+                                const record = records.find((item) => item.id === option.value);
+                                return record ? <DirectoryChip record={record} /> : option.label;
+                              }
+                            : undefined
+                      }
                       value={filters.selections[definition.key] ?? []}
                       onChange={(values) =>
                         setFilters((previous) => ({
@@ -389,8 +534,13 @@ export function Records({
                     <Select
                       label="Company"
                       options={companies}
-                      value={company}
-                      onChange={setCompany}
+                      value={filters.selections.companyId?.[0] ?? null}
+                      onChange={(value) =>
+                        setFilters((previous) => ({
+                          ...previous,
+                          selections: { ...previous.selections, companyId: value ? [value] : [] },
+                        }))
+                      }
                       display="chip"
                     />
                   )}
@@ -398,20 +548,92 @@ export function Records({
                     <MultiSelect
                       label="Status"
                       options={options}
-                      value={statuses}
-                      onChange={setStatuses}
+                      value={filters.selections.status ?? []}
+                      onChange={(value) =>
+                        setFilters((previous) => ({
+                          ...previous,
+                          selections: { ...previous.selections, status: value },
+                        }))
+                      }
                     />
                   )}
                   <div className="range-filter">
                     <span className="filter-label">Created date range</span>
                     <DateRangePicker
-                      value={range}
-                      onChange={setRange}
+                      value={filters.ranges.createdDate ?? { from: null, to: null }}
+                      onChange={(value) =>
+                        setFilters((previous) => ({
+                          ...previous,
+                          ranges: { ...previous.ranges, createdDate: value },
+                        }))
+                      }
                       today={DEMO_DATE}
                       quick={{ forward: true, backward: true, current: true }}
                     />
                   </div>
                 </>
+              )}
+              {(Object.keys(dateFilterLabels) as DateFilterKey[]).map((key) => {
+                const value = filters.ranges[key];
+                if (!value?.from && !value?.to) return null;
+                if (
+                  definitions?.some(
+                    (definition) => definition.type === 'date' && definition.key === key,
+                  )
+                )
+                  return null;
+                if (!definitions && key === 'createdDate') return null;
+                return (
+                  <button
+                    key={key}
+                    className="q-button"
+                    type="button"
+                    onClick={() =>
+                      setFilters((previous) => {
+                        const ranges = { ...previous.ranges };
+                        delete ranges[key];
+                        return { ...previous, ranges };
+                      })
+                    }
+                  >
+                    {dateFilterLabels[key]} {value.from ?? '…'} – {value.to ?? '…'} ×
+                  </button>
+                );
+              })}
+              {(
+                [
+                  'expiryBefore',
+                  'expiryAfter',
+                  'createdBefore',
+                  'issued',
+                  'excludeRenewed',
+                ] as const
+              ).map((key) =>
+                filters[key] === undefined ? null : (
+                  <button
+                    key={key}
+                    className="q-button"
+                    type="button"
+                    onClick={() =>
+                      setFilters((previous) => {
+                        const next = { ...previous };
+                        delete next[key];
+                        return next;
+                      })
+                    }
+                  >
+                    {
+                      {
+                        expiryBefore: 'Expires before',
+                        expiryAfter: 'Expires after',
+                        createdBefore: 'Created before',
+                        issued: 'Issued',
+                        excludeRenewed: 'Exclude renewed',
+                      }[key]
+                    }{' '}
+                    {String(filters[key])} ×
+                  </button>
+                ),
               )}
               <button className="q-button" type="button" onClick={clear}>
                 Clear filters
@@ -420,6 +642,15 @@ export function Records({
           ),
         }}
       />
+      {secureQuote && onSecure && (
+        <SecureQuoteDialog
+          key={secureQuote.id}
+          quote={secureQuote}
+          records={records}
+          onSecure={onSecure}
+          onClose={() => setSecureQuote(null)}
+        />
+      )}
     </section>
   );
 }

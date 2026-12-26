@@ -5,8 +5,11 @@ import {
   invoiceItemKinds,
   type PrototypeData,
 } from './model';
-import { createSeedData } from './seed';
+import { additionalSeedUsers, createSeedData, seedReferenceUpdates } from './seed';
 import { defaultOptionValues, optionKeys, type OptionValues } from './optionValues';
+import { currentUser, isMockUserId, mockLoginUsers } from './currentUser';
+import { invoiceTotal } from './invoiceAmounts';
+import { repairCreationMetadata } from './creationMetadata';
 
 const STORAGE_KEY = 'qbe-insurance-prototype-v1';
 
@@ -25,9 +28,22 @@ export function loadPrototypeData(): PrototypeData {
         }
       }
       const normalized = { ...data, optionValues: defaults };
-      const migrated = migratePolicyRenewability(
-        migrateResourceIds(migrateRecordStatuses(migrateLegacyChanges(normalized))),
+      const migratedData = removeUserRoles(
+        seedAdditionalUsers(
+          ensureLoginUsers(
+            migratePolicyRenewability(
+              migrateRecordStatuses(
+                migrateInvoicePayments(
+                  migrateResourceIds(migrateLegacyChanges(migrateSeedReferences(normalized))),
+                ),
+              ),
+            ),
+          ),
+        ),
       );
+      const records = repairCreationMetadata(migratedData.records);
+      const migrated =
+        records === migratedData.records ? migratedData : { ...migratedData, records };
       if (migrated !== normalized) savePrototypeData(migrated);
       return migrated;
     }
@@ -35,6 +51,20 @@ export function loadPrototypeData(): PrototypeData {
     // Storage may be unavailable or contain an invalid value.
   }
   return createSeedData();
+}
+
+function migrateSeedReferences(data: PrototypeData): PrototypeData {
+  let changed = false;
+  const records = data.records.map((record) => {
+    const update = seedReferenceUpdates.find(
+      (entry) =>
+        entry.kind === record.kind && entry.previous.some((value) => value === record.reference),
+    );
+    if (!update) return record;
+    changed = true;
+    return { ...record, reference: update.reference };
+  });
+  return changed ? { ...data, records } : data;
 }
 
 function migratePolicyRenewability(data: PrototypeData): PrototypeData {
@@ -45,6 +75,73 @@ function migratePolicyRenewability(data: PrototypeData): PrototypeData {
     return { ...record, renewable: DEFAULT_POLICY_RENEWABILITY };
   });
   return changed ? { ...data, records } : data;
+}
+
+function removeUserRoles(data: PrototypeData): PrototypeData {
+  let changed = false;
+  const records = data.records.map((record) => {
+    if (record.kind !== 'users' || !('role' in record)) return record;
+    const updated = { ...record };
+    delete (updated as typeof updated & { role?: string }).role;
+    changed = true;
+    return updated;
+  });
+  return changed ? { ...data, records } : data;
+}
+
+function seedAdditionalUsers(data: PrototypeData): PrototypeData {
+  if (data.additionalUsersSeeded) return data;
+  const records = [...data.records];
+  const references = new Set(
+    records
+      .filter((record) => record.kind === 'users')
+      .map((record) => record.reference.toUpperCase()),
+  );
+  let nextReference = 4;
+  for (const user of additionalSeedUsers) {
+    if (records.some((record) => record.id === user.id)) continue;
+    let reference = user.reference;
+    while (references.has(reference.toUpperCase())) {
+      reference = 'EMP-' + String(++nextReference).padStart(3, '0');
+    }
+    references.add(reference.toUpperCase());
+    records.push({ ...user, reference });
+  }
+  return { ...data, records, additionalUsersSeeded: true };
+}
+
+function ensureLoginUsers(data: PrototypeData): PrototypeData {
+  const missing = mockLoginUsers.filter(
+    (user) => !data.records.some((record) => record.id === user.id),
+  );
+  if (!missing.length) return data;
+  return { ...data, records: [...data.records, ...missing.map((user) => ({ ...user }))] };
+}
+
+export function loadLogin(): string | null {
+  try {
+    const saved = localStorage.getItem('qbe-insurance-session');
+    if (saved === 'active') return currentUser.id;
+    return saved && isMockUserId(saved) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLogin(userId: string): void {
+  try {
+    localStorage.setItem('qbe-insurance-session', userId);
+  } catch {
+    // Login remains available for the current page when session storage is unavailable.
+  }
+}
+
+export function clearLogin(): void {
+  try {
+    localStorage.removeItem('qbe-insurance-session');
+  } catch {
+    // The current page can still end its in-memory login session.
+  }
 }
 
 function migrateRecordStatuses(data: PrototypeData): PrototypeData {
@@ -59,10 +156,36 @@ function migrateRecordStatuses(data: PrototypeData): PrototypeData {
       updated.cancellationDate ||= legacyDate;
     if (record.kind === 'invoices') {
       updated.issuingDate ||= record.createdDate || DEMO_DATE;
-      if (record.status === 'Paid') updated.paidDate ||= legacyDate;
     }
     if (record.kind === 'quotes' && record.status === 'Secured') updated.securedDate ||= legacyDate;
     delete updated.status;
+    return updated;
+  });
+  return changed ? { ...data, records } : data;
+}
+
+function migrateInvoicePayments(data: PrototypeData): PrototypeData {
+  let changed = false;
+  const records = data.records.map((record) => {
+    if (record.kind !== 'invoices') return record;
+    const legacy = record as typeof record & { paidDate?: string };
+    const { paidDate, ...updated } = legacy;
+    const wasPaid = record.status === 'Paid';
+    if (!paidDate && !wasPaid) return record;
+    changed = true;
+    if (!updated.payments?.length) {
+      updated.payments = [
+        {
+          id: ulid(),
+          reference: `PAY-${record.reference}`,
+          remarks: 'Migrated from paid date',
+          amount: record.amount ?? invoiceTotal(record.items ?? []),
+          paidBy: 'Legacy payment',
+          createdDate: paidDate || record.createdDate || record.issuingDate || DEMO_DATE,
+          createdBy: record.createdBy || currentUser.id,
+        },
+      ];
+    }
     return updated;
   });
   return changed ? { ...data, records } : data;
@@ -100,6 +223,7 @@ function migrateResourceIds(data: PrototypeData): PrototypeData {
     'rootPolicyId',
     'createdBy',
     'securedBy',
+    'cancelledBy',
   ] as const;
   const records = data.records.map((record) => {
     const updated = { ...record, id: ids.get(record.id) ?? record.id };
@@ -113,6 +237,12 @@ function migrateResourceIds(data: PrototypeData): PrototypeData {
         referenceId: invoiceItemKinds[item.type]
           ? (ids.get(item.referenceId) ?? item.referenceId)
           : item.referenceId,
+      }));
+    }
+    if (record.payments) {
+      updated.payments = record.payments.map((payment) => ({
+        ...payment,
+        createdBy: ids.get(payment.createdBy) ?? payment.createdBy,
       }));
     }
     return updated;

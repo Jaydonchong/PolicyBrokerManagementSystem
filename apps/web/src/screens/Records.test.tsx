@@ -76,6 +76,95 @@ it('shows a dash when the renewable value is missing', () => {
 });
 
 describe('Records list', () => {
+  it.each([
+    'users',
+    'customers',
+    'companies',
+    'suppliers',
+    'policies',
+    'quotes',
+    'invoices',
+    'endorsements',
+  ] as const)('shows creation date and creator for %s', (kind) => {
+    const user: InsuranceRecord = {
+      id: 'user-1',
+      kind: 'users',
+      name: 'Maya Tan',
+      alias: 'mayatan',
+      reference: 'EMP-001',
+    };
+    const record: InsuranceRecord = {
+      id: 'record-1',
+      kind,
+      name: 'Example',
+      reference: 'REF-001',
+      createdDate: '2026-12-01',
+      createdBy: user.id,
+    };
+    const markup = renderToStaticMarkup(
+      <Records kind={kind} records={[record, user]} onView={() => {}} />,
+    );
+    const header = markup.match(/<thead>.*?<\/thead>/)?.[0] ?? '';
+    expect(header).toContain('>Created</button>');
+    expect(header).not.toContain('>Created date</button>');
+    expect(header).not.toContain('>Created by</button>');
+    const cell = markup.match(/<td[^>]*><span class="linked-user">.*?<\/td>/)?.[0] ?? '';
+    expect(cell).toContain('<span class="q-value-chip-label">@mayatan</span>');
+    expect(cell).toContain('<small>01/12/2026</small>');
+  });
+
+  it.each(['customers', 'companies', 'suppliers'] as const)(
+    'separates name and reference ID columns for %s',
+    (kind) => {
+      const markup = renderToStaticMarkup(
+        <Records
+          kind={kind}
+          records={[{ id: 'record-1', kind, name: 'Harborline', reference: 'REF-001' }]}
+          onView={() => {}}
+        />,
+      );
+      const header = markup.match(/<thead>.*?<\/thead>/)?.[0] ?? '';
+      expect(
+        [...header.matchAll(/class="q-table-sort">([^<]+)/g)].slice(0, 2).map((match) => match[1]),
+      ).toEqual(['Name', 'Reference ID']);
+      expect(markup).toContain('>Harborline</strong>');
+      expect(markup).toContain('REF-001');
+    },
+  );
+
+  it.each(['customers', 'companies', 'suppliers'] as const)(
+    'reserves width for the %s reference ID column',
+    (kind) => {
+      const markup = renderToStaticMarkup(
+        <Records
+          kind={kind}
+          records={[{ id: 'record-1', kind, name: 'Example', reference: 'ABCDEFGHIJKL' }]}
+          onView={() => {}}
+        />,
+      );
+      expect(markup).toContain('class="q-table-sort">Reference ID');
+      if (kind === 'customers') {
+        expect(markup).toContain('style="min-width:12rem"');
+      } else {
+        expect(markup).toContain('<col style="width:calc(12ch + 3.5rem)"/>');
+        expect(markup).toContain('class="q-table q-table-fixed"');
+      }
+    },
+  );
+
+  it('fixes company and supplier relationship widths while retaining the customer width', () => {
+    const markup = renderToStaticMarkup(
+      <Records kind="policies" records={[policy]} onView={() => {}} />,
+    );
+    expect(markup).toContain(
+      'style="min-width:max(28ch, 12rem)"><button type="button" class="q-table-sort">Customer',
+    );
+    for (const label of ['Company', 'Supplier']) {
+      expect(markup).toContain(`class="q-table-sort">${label}`);
+    }
+    expect(markup.match(/<col style="width:calc\(12ch \+ 3.5rem\)"\/>/g)).toHaveLength(2);
+  });
+
   it('marks resource rows as clickable', () => {
     const markup = renderToStaticMarkup(
       <Records kind="policies" records={[policy]} onView={() => {}} />,
@@ -100,6 +189,8 @@ describe('Records list', () => {
       'Issuing date',
       'Effective date',
       'Expiry',
+      'Created',
+      'Cancelled',
       'Status',
     ]);
   });
@@ -159,7 +250,7 @@ describe('Records list', () => {
     expect(markup).toContain('<td data-tone="danger" style="text-align:right">22/12/2026</td>');
   });
 
-  it('shows the name of the user who created a quote', () => {
+  it('shows the alias of the user who created a quote', () => {
     const markup = renderToStaticMarkup(
       <Records
         kind="quotes"
@@ -169,9 +260,76 @@ describe('Records list', () => {
       />,
     );
 
-    expect(markup).toContain('>Created by</button>');
-    expect(markup).toContain('<span>Maya Tan</span>');
-    expect(markup).toContain('<small>@mayatan</small>');
+    expect(markup).toContain('>Created</button>');
+    expect(markup).toContain('<span class="q-value-chip-label">@mayatan</span>');
     expect(markup).not.toContain('<small>EMP-001</small>');
   });
+
+  it('pairs the securing user and date in the quote table', () => {
+    const user: InsuranceRecord = {
+      id: 'user-1',
+      kind: 'users',
+      name: 'Maya Tan',
+      reference: 'EMP-001',
+      alias: 'mayatan',
+    };
+    const quote: InsuranceRecord = {
+      id: 'quote-1',
+      kind: 'quotes',
+      name: 'Example',
+      reference: 'QT-001',
+      securedBy: user.id,
+      securedDate: '2026-12-02',
+      createdDate: '2026-12-01',
+    };
+    const markup = renderToStaticMarkup(
+      <Records kind="quotes" records={[quote, user]} onView={() => {}} />,
+    );
+    const header = markup.match(/<thead>.*?<\/thead>/)?.[0] ?? '';
+    const cells = [...markup.matchAll(/<td[^>]*><span class="linked-user">.*?<\/td>/g)].map(
+      (match) => match[0],
+    );
+    expect(header).toContain('>Secured</button>');
+    expect(header).not.toContain('>Secured by</button>');
+    expect(
+      cells.some((cell) => cell.includes('@mayatan') && cell.includes('<small>02/12/2026</small>')),
+    ).toBe(true);
+    expect(
+      cells.some((cell) => cell.includes('—') && cell.includes('<small>01/12/2026</small>')),
+    ).toBe(true);
+  });
+
+  it.each(['policies', 'quotes', 'invoices'] as const)(
+    'pairs the cancelling user and date in the %s table',
+    (kind) => {
+      const user = {
+        id: 'user-1',
+        kind: 'users' as const,
+        name: 'Maya Tan',
+        reference: 'EMP-001',
+        alias: 'mayatan',
+      };
+      const record = {
+        id: 'record-1',
+        kind,
+        name: 'Example',
+        reference: 'REF-001',
+        cancelledBy: user.id,
+        cancellationDate: '2026-12-02',
+      };
+      const markup = renderToStaticMarkup(
+        <Records kind={kind} records={[record, user]} onView={() => {}} />,
+      );
+      const header = markup.match(/<thead>.*?<\/thead>/)?.[0] ?? '';
+      const cells = [...markup.matchAll(/<td[^>]*><span class="linked-user">.*?<\/td>/g)].map(
+        (match) => match[0],
+      );
+      expect(header).toContain('>Cancelled</button>');
+      expect(
+        cells.some(
+          (cell) => cell.includes('@mayatan') && cell.includes('<small>02/12/2026</small>'),
+        ),
+      ).toBe(true);
+    },
+  );
 });

@@ -1,10 +1,17 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
 describe('Settings option values', () => {
+  beforeEach(() =>
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => (key === 'qbe-insurance-session' ? 'active' : null),
+    }),
+  );
+  afterEach(() => vi.unstubAllGlobals());
+
   it('shows insurance class values in their own section', () => {
     const markup = renderToStaticMarkup(
       createElement(MemoryRouter, { initialEntries: ['/settings/options'] }, createElement(App)),

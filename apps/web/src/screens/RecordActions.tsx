@@ -1,20 +1,45 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { canCreateInvoice, type InsuranceRecord } from '../data/model';
+import { canCreateInvoice, recordStatus, type InsuranceRecord } from '../data/model';
 import { RecordLink } from './RecordLink';
 import './RecordActions.css';
+
+function menuPosition(
+  rect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>,
+  extraActions: number,
+  atPointer = false,
+) {
+  const width = 180;
+  const height = 94 + extraActions * 38;
+  const opensBelow = rect.bottom + height + 8 <= window.innerHeight;
+  return {
+    left: Math.max(
+      8,
+      Math.min(atPointer ? rect.left : rect.right - width, window.innerWidth - width - 8),
+    ),
+    top: opensBelow ? rect.bottom + 4 : Math.max(8, rect.top - height - 4),
+    transformOrigin: `${opensBelow ? 'top' : 'bottom'} ${atPointer ? 'left' : 'right'}`,
+  };
+}
 
 export function RecordActions({
   record,
   records = [],
   onView,
   onCreateInvoice,
+  onCreatePayment,
+  onSecure,
 }: {
   record: InsuranceRecord;
   records?: InsuranceRecord[];
   onView: (record: InsuranceRecord) => void;
   onCreateInvoice?: (record: InsuranceRecord) => void;
+  onCreatePayment?: (record: InsuranceRecord) => void;
+  onSecure?: (record: InsuranceRecord) => void;
 }) {
   const showCreateInvoice = Boolean(onCreateInvoice) && canCreateInvoice(record, records);
+  const showCreatePayment = record.kind === 'invoices' && Boolean(onCreatePayment);
+  const showSecure = record.kind === 'quotes' && Boolean(onSecure);
+  const extraActions = Number(showCreateInvoice) + Number(showCreatePayment) + Number(showSecure);
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -47,36 +72,18 @@ export function RecordActions({
               top: event.clientY,
               bottom: event.clientY,
             };
-      setPosition(menuPosition(rect, showCreateInvoice, event.button !== 0));
+      setPosition(menuPosition(rect, extraActions, event.button !== 0));
       actionMenu.showPopover();
       actionMenu.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
     }
 
     row.addEventListener('contextmenu', openRowMenu);
     return () => row.removeEventListener('contextmenu', openRowMenu);
-  }, [showCreateInvoice]);
-
-  function menuPosition(
-    rect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>,
-    hasCreateInvoice: boolean,
-    atPointer = false,
-  ) {
-    const width = 180;
-    const height = hasCreateInvoice ? 132 : 94;
-    const opensBelow = rect.bottom + height + 8 <= window.innerHeight;
-    return {
-      left: Math.max(
-        8,
-        Math.min(atPointer ? rect.left : rect.right - width, window.innerWidth - width - 8),
-      ),
-      top: opensBelow ? rect.bottom + 4 : Math.max(8, rect.top - height - 4),
-      transformOrigin: `${opensBelow ? 'top' : 'bottom'} ${atPointer ? 'left' : 'right'}`,
-    };
-  }
+  }, [extraActions]);
 
   function positionMenu(button: HTMLButtonElement) {
     setMessage('');
-    setPosition(menuPosition(button.getBoundingClientRect(), showCreateInvoice));
+    setPosition(menuPosition(button.getBoundingClientRect(), extraActions));
   }
 
   async function copyReference() {
@@ -118,6 +125,21 @@ export function RecordActions({
         <RecordLink record={record} onView={onView}>
           Open
         </RecordLink>
+        {showSecure && (
+          <button
+            type="button"
+            disabled={
+              Boolean(record.cancellationDate || record.securedDate) ||
+              recordStatus(record, records) === 'Paid'
+            }
+            onClick={() => {
+              menu.current?.hidePopover();
+              onSecure?.(record);
+            }}
+          >
+            Secure
+          </button>
+        )}
         {showCreateInvoice && (
           <button
             type="button"
@@ -127,6 +149,17 @@ export function RecordActions({
             }}
           >
             Create invoice
+          </button>
+        )}
+        {showCreatePayment && (
+          <button
+            type="button"
+            onClick={() => {
+              menu.current?.hidePopover();
+              onCreatePayment?.(record);
+            }}
+          >
+            Create payment
           </button>
         )}
         <button type="button" onClick={() => void copyReference()}>

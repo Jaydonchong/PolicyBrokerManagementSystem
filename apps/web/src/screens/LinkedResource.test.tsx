@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { InsuranceRecord } from '../data/model';
-import { LinkedResource } from './LinkedResource';
+import { LinkedResource, UserProfile } from './LinkedResource';
 import { RecordDetails } from './RecordDetails';
 import { Records } from './Records';
 
@@ -23,7 +23,62 @@ const policy: InsuranceRecord = {
 };
 
 describe('linked resources', () => {
-  it('shows only the name and alias for users', () => {
+  it.each(['companies', 'suppliers'] as const)(
+    'renders the reference ID on the %s chip',
+    (kind) => {
+      const record: InsuranceRecord = {
+        id: 'resource-id',
+        kind,
+        name: 'Harborline',
+        reference: 'REF-001',
+      };
+      const markup = renderToStaticMarkup(
+        <LinkedResource id={record.id} kind={kind} records={[record]} onView={() => {}} />,
+      );
+      expect(markup).toContain(
+        kind === 'companies' ? 'q-value-chip-solid' : 'q-value-chip-outline',
+      );
+      expect(markup).toContain('q-value-chip-dot');
+      expect(markup).toContain('<span class="q-value-chip-label">REF-001</span>');
+      expect(markup).not.toContain('>Harborline<');
+    },
+  );
+
+  it('uses the company chip in the company records list', () => {
+    const company: InsuranceRecord = {
+      id: 'company-1',
+      kind: 'companies',
+      name: 'Harborline',
+      reference: 'CO-001',
+    };
+    const markup = renderToStaticMarkup(
+      <Records kind="companies" records={[company]} onView={() => {}} />,
+    );
+    expect(markup).toContain('q-value-chip-solid');
+    expect(markup).not.toContain('<small class="cell-sub">CO-001</small>');
+  });
+
+  it('shows the reference, status, name and alias in the user profile without actions', () => {
+    const markup = renderToStaticMarkup(
+      <UserProfile
+        record={{
+          id: 'user-id',
+          kind: 'users',
+          name: 'Jaydon Chong',
+          reference: 'EMP-002',
+          alias: 'jaydonchong',
+          status: 'Active',
+        }}
+      />,
+    );
+    expect(markup).toContain('EMP-002');
+    expect(markup).toContain('q-status-success">Active');
+    expect(markup).toContain('Jaydon Chong');
+    expect(markup).toContain('@jaydonchong');
+    expect(markup).not.toContain('View record');
+    expect(markup).not.toContain('<button');
+  });
+  it('shows the user alias in a soft chip', () => {
     const user: InsuranceRecord = {
       id: 'user-id',
       kind: 'users',
@@ -35,31 +90,14 @@ describe('linked resources', () => {
     const markup = renderToStaticMarkup(
       <LinkedResource id={user.id} kind="users" records={[user]} onView={() => {}} />,
     );
-    expect(markup).toContain('<span>Maya Tan</span><small>@mayatan</small>');
+    expect(markup).toContain('q-value-chip-soft');
+    expect(markup).toContain('<span class="q-value-chip-label">@mayatan</span>');
+    expect(markup).not.toContain('Maya Tan');
     expect(markup).not.toContain('user-id');
     expect(markup).not.toContain('EMP-001');
   });
 
-  it.each(['companies', 'suppliers'] as const)(
-    'shows only the name and reference for %s',
-    (kind) => {
-      const record: InsuranceRecord = {
-        id: 'resource-id',
-        kind,
-        name: 'Harborline',
-        reference: 'REF-001',
-        status: 'Active',
-      };
-      const markup = renderToStaticMarkup(
-        <LinkedResource id={record.id} kind={kind} records={[record]} onView={() => {}} />,
-      );
-      expect(markup).toContain('<span>Harborline</span>');
-      expect(markup).toContain('<small>REF-001</small>');
-      expect(markup).not.toContain('resource-id');
-    },
-  );
-
-  it('shows a clickable customer name, ID and reference ID in policy details', () => {
+  it('shows a clickable customer name and reference ID in policy details', () => {
     const markup = renderToStaticMarkup(
       <RecordDetails
         record={policy}
@@ -75,7 +113,7 @@ describe('linked resources', () => {
 
     expect(markup).toContain('<dt>Customer</dt><dd><button');
     expect(markup).toContain('Selat Marine');
-    expect(markup).toContain('<strong>customer-1</strong>');
+    expect(markup).not.toContain('<strong>customer-1</strong>');
     expect(markup).toContain('<small>CUST-001</small>');
     expect(markup).not.toContain('Reference ID:');
   });

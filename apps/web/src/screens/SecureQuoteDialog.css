@@ -1,0 +1,13 @@
+.secure-quote-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+@media (width > 560px) {
+  .q-dialog.secure-quote-dialog,
+  .q-dialog.cancel-record-dialog {
+    width: min(440px, calc(100% - 48px));
+  }
+}

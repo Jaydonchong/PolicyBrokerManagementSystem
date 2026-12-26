@@ -3,6 +3,22 @@ import { expect, it } from 'vitest';
 import { newCustomerValue } from '../data/customerDraft';
 import { CustomerField } from './CustomerField';
 
+it('limits the inline customer reference ID input to 12 characters', () => {
+  const markup = renderToStaticMarkup(
+    <CustomerField
+      records={[]}
+      state={{
+        draft: null,
+        editing: true,
+        setDraft: () => {},
+        setEditing: () => {},
+      }}
+      onChange={() => {}}
+    />,
+  );
+  expect(markup).toMatch(/<input[^>]*maxLength="12"/i);
+});
+
 it('shows Unsaved as the ID of an ad hoc customer', () => {
   const markup = renderToStaticMarkup(
     <CustomerField

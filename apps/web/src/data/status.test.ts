@@ -38,7 +38,18 @@ const invoice: InsuranceRecord = {
   name: 'Invoice',
   reference: 'I1',
   issuingDate: '2026-12-01',
-  paidDate: '2026-12-10',
+  amount: 10,
+  payments: [
+    {
+      id: 'p',
+      reference: 'P1',
+      remarks: '',
+      amount: 10,
+      paidBy: 'Customer',
+      createdDate: '2026-12-10',
+      createdBy: 'user',
+    },
+  ],
   items: [
     {
       id: 'item',
@@ -62,6 +73,14 @@ const quote: InsuranceRecord = {
 };
 
 describe('derived quote status', () => {
+  it('marks a manually cancelled secured quote as cancelled', () => {
+    expect(recordStatus({ ...quote, cancellationDate: '2026-12-26' })).toBe('Cancelled');
+  });
+
+  it('recognizes manual security using today’s date', () => {
+    expect(recordStatus({ ...quote, securedDate: '2026-12-26' })).toBe('Secured');
+  });
+
   it('is Paid when a linked invoice is fully paid', () => {
     expect(recordStatus(quote, [invoice])).toBe('Paid');
   });
@@ -77,15 +96,11 @@ describe('derived quote status', () => {
 });
 
 describe('derived invoice status', () => {
-  it('uses cancellation, payment and expiry dates in that order', () => {
+  it('uses cancellation, payment totals and expiry in that order', () => {
     expect(recordStatus({ ...invoice, cancellationDate: '2026-12-17' })).toBe('Cancelled');
     expect(recordStatus({ ...invoice, expiryDate: '2026-12-16' })).toBe('Paid');
-    expect(recordStatus({ ...invoice, paidDate: undefined, expiryDate: '2026-12-16' })).toBe(
-      'Expired',
-    );
-    expect(recordStatus({ ...invoice, paidDate: undefined, expiryDate: '2026-12-17' })).toBe(
-      'Issued',
-    );
-    expect(recordStatus({ ...invoice, paidDate: '2026-12-18' })).toBe('Issued');
+    expect(recordStatus({ ...invoice, payments: [], expiryDate: '2026-12-16' })).toBe('Expired');
+    expect(recordStatus({ ...invoice, payments: [], expiryDate: '2026-12-17' })).toBe('Issued');
+    expect(recordStatus({ ...invoice, amount: 11 })).toBe('Issued');
   });
 });

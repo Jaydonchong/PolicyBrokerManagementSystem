@@ -1,5 +1,5 @@
-import type { DocumentItem } from '@qbe/ui';
-import type { OptionValues } from './optionValues';
+import type { ChipColor, DocumentItem } from '@qbe/ui';
+import type { InsuranceClassColors, OptionValues } from './optionValues';
 
 export const entityKinds = [
   'users',
@@ -39,6 +39,16 @@ export interface InvoiceItem {
   discountValue?: number;
 }
 
+export interface Payment {
+  id: string;
+  reference: string;
+  remarks: string;
+  amount: number;
+  paidBy: string;
+  createdDate: string;
+  createdBy: string;
+}
+
 export const invoiceItemKinds: Partial<Record<InvoiceItem['type'], EntityKind>> = {
   QUOTE: 'quotes',
   POLICY: 'policies',
@@ -59,11 +69,40 @@ export type PolicyChanges = Partial<
   Record<EndorsablePolicyField, { old: string | null; new: string | null }>
 >;
 
+export interface AuditChange {
+  field: string;
+  old: string | null;
+  new: string | null;
+}
+
+export type AuditEventName =
+  | 'Created'
+  | 'Deleted'
+  | 'Documents uploaded'
+  | 'Documents removed'
+  | 'Edited'
+  | 'Renewed'
+  | 'Cancelled'
+  | 'Secured'
+  | 'Payment created';
+
+export interface AuditEvent {
+  id: string;
+  resourceId: string;
+  userId: string;
+  date: string;
+  event: AuditEventName;
+  changes?: AuditChange[];
+  details?: string;
+  linkedResourceId?: string;
+}
+
 export interface InsuranceRecord {
   id: string;
   kind: EntityKind;
   name: string;
   reference: string;
+  chipColor?: ChipColor;
   policyNumber?: string;
   status?: string;
   description?: string;
@@ -73,13 +112,14 @@ export interface InsuranceRecord {
   contact?: string;
   email?: string;
   alias?: string;
-  role?: string;
   customerId?: string;
   companyId?: string;
   supplierId?: string;
   policyId?: string;
   rootPolicyId?: string;
   securedBy?: string;
+  cancelledBy?: string;
+  cancellationRemarks?: string;
   createdBy?: string;
   insuranceClass?: string;
   insured?: string;
@@ -88,7 +128,6 @@ export interface InsuranceRecord {
   expiryDate?: string;
   issuingDate?: string;
   securedDate?: string;
-  paidDate?: string;
   cancellationDate?: string;
   endorsementType?: string;
   change?: PolicyChanges;
@@ -96,6 +135,7 @@ export interface InsuranceRecord {
   followUp?: string;
   amount?: number;
   items?: InvoiceItem[];
+  payments?: Payment[];
   documents?: StoredDocument[];
 }
 
@@ -105,7 +145,10 @@ export interface StoredDocument extends DocumentItem {
 
 export interface PrototypeData {
   records: InsuranceRecord[];
+  auditEvents?: AuditEvent[];
+  additionalUsersSeeded?: boolean;
   optionValues: OptionValues;
+  insuranceClassColors?: InsuranceClassColors;
   followUpOptions: string[];
   weeklyIssues: { label: string; value: number }[];
 }
@@ -163,12 +206,14 @@ export function recordStatus(record: InsuranceRecord, records: InsuranceRecord[]
   }
   if (record.kind === 'invoices') {
     if (record.cancellationDate && record.cancellationDate <= DEMO_DATE) return 'Cancelled';
-    if (record.paidDate && record.paidDate <= DEMO_DATE) return 'Paid';
+    const payments = record.payments ?? [];
+    const paidCents = payments.reduce((sum, payment) => sum + Math.round(payment.amount * 100), 0);
+    if (payments.length && paidCents >= Math.round((record.amount ?? 0) * 100)) return 'Paid';
     if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
     return 'Issued';
   }
   if (record.kind === 'quotes') {
-    if (record.cancellationDate && record.cancellationDate <= DEMO_DATE) return 'Cancelled';
+    if (record.cancellationDate) return 'Cancelled';
     const isPaid = records.some(
       (invoice) =>
         invoice.kind === 'invoices' &&
@@ -176,7 +221,7 @@ export function recordStatus(record: InsuranceRecord, records: InsuranceRecord[]
         recordStatus(invoice) === 'Paid',
     );
     if (isPaid) return 'Paid';
-    if (record.securedDate && record.securedDate <= DEMO_DATE) return 'Secured';
+    if (record.securedDate) return 'Secured';
     if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
     return 'Created';
   }
@@ -194,10 +239,18 @@ export function formatDate(value?: string): string {
   return day && month && year ? `${day}/${month}/${year}` : '—';
 }
 
+export function todayDate(): string {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function statusTone(status: string): 'neutral' | 'info' | 'success' | 'warning' | 'danger' {
   if (['Issued', 'Secured', 'Paid', 'Active', 'Effective', 'Renewed'].includes(status))
     return 'success';
-  if (['Expiring soon', 'Part paid', 'Open', 'Due'].includes(status)) return 'warning';
+  if (['Expiring soon', 'Open', 'Due'].includes(status)) return 'warning';
   if (['Cancelled', 'Expired', 'Inactive'].includes(status)) return 'danger';
   if (['Created', 'Awaiting issue', 'Draft', 'Renewable'].includes(status)) return 'info';
   return 'neutral';

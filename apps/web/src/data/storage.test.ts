@@ -1,10 +1,135 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSeedData } from './seed';
+import { currentUser, jaydonUser, mayaUser } from './currentUser';
 import { loadPrototypeData, savePrototypeData } from './storage';
 
 afterEach(() => vi.unstubAllGlobals());
 
+it('repairs missing creation metadata using existing users without replacing known values', () => {
+  const data = createSeedData();
+  const customer = data.records.find((record) => record.kind === 'customers')!;
+  delete customer.createdDate;
+  delete customer.createdBy;
+  const policy = data.records.find((record) => record.kind === 'policies')!;
+  const knownDate = policy.createdDate;
+  const knownCreator = policy.createdBy;
+  let stored = JSON.stringify(data);
+  vi.stubGlobal('localStorage', {
+    getItem: () => stored,
+    setItem: (_key: string, value: string) => {
+      stored = value;
+    },
+  });
+  const loaded = loadPrototypeData();
+  const repaired = loaded.records.find((record) => record.id === customer.id)!;
+  expect(repaired.createdDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(
+    loaded.records.some((record) => record.kind === 'users' && record.id === repaired.createdBy),
+  ).toBe(true);
+  expect(loaded.records.find((record) => record.id === policy.id)).toMatchObject({
+    createdDate: knownDate,
+    createdBy: knownCreator,
+  });
+  expect(loadPrototypeData().records.find((record) => record.id === customer.id)).toEqual(repaired);
+});
+
 describe('option values in browser storage', () => {
+  it('uses the requested company and supplier reference IDs in seed data', () => {
+    const { records } = createSeedData();
+    expect(
+      records
+        .filter((record) => ['companies', 'suppliers'].includes(record.kind))
+        .map(({ name, reference }) => [name, reference]),
+    ).toEqual([
+      ['Harborline Brokers Sdn. Bhd.', 'Harborline'],
+      ['Straits Cover Services Sdn. Bhd.', 'StraitCov'],
+      ['Meridian General Insurance', 'MeridianGI'],
+      ['Beacon Takaful', 'BeakonTK'],
+    ]);
+  });
+
+  it('updates legacy seed references without overwriting edited references', () => {
+    const data = createSeedData();
+    const company = data.records.find((record) => record.name === 'Harborline Brokers Sdn. Bhd.')!;
+    const supplier = data.records.find((record) => record.name === 'Beacon Takaful')!;
+    const straits = data.records.find(
+      (record) => record.name === 'Straits Cover Services Sdn. Bhd.',
+    )!;
+    company.reference = 'CO-001';
+    supplier.reference = 'Custom supplier';
+    straits.reference = 'Straits Cover';
+    let stored = JSON.stringify(data);
+    vi.stubGlobal('localStorage', {
+      getItem: () => stored,
+      setItem: (_key: string, value: string) => {
+        stored = value;
+      },
+    });
+    const loaded = loadPrototypeData();
+    expect(loaded.records.find((record) => record.id === company.id)?.reference).toBe('Harborline');
+    expect(loaded.records.find((record) => record.id === supplier.id)?.reference).toBe(
+      'Custom supplier',
+    );
+    expect(loaded.records.find((record) => record.id === straits.id)?.reference).toBe('StraitCov');
+    expect(
+      JSON.parse(stored).records.find((record: { id: string }) => record.id === company.id)
+        .reference,
+    ).toBe('Harborline');
+  });
+
+  it('updates legacy directory references when saved records have different IDs', () => {
+    const data = createSeedData();
+    const company = data.records.find((record) => record.name === 'Harborline Brokers Sdn. Bhd.')!;
+    company.id = '01JGFJJZ04Y9F4A38NBBM0GHA7';
+    company.reference = 'CO-001';
+    const supplier = data.records.find((record) => record.name === 'Meridian General Insurance')!;
+    supplier.id = '01JGFJJZ06RZ9YSDBSA2D7J31Q';
+    supplier.reference = 'SUP-001';
+    let stored = JSON.stringify(data);
+    vi.stubGlobal('localStorage', {
+      getItem: () => stored,
+      setItem: (_key: string, value: string) => {
+        stored = value;
+      },
+    });
+    const loaded = loadPrototypeData();
+    expect(loaded.records.find((record) => record.id === company.id)?.reference).toBe('Harborline');
+    expect(loaded.records.find((record) => record.id === supplier.id)?.reference).toBe(
+      'MeridianGI',
+    );
+  });
+
+  it('migrates paid dates into invoice payments once', () => {
+    const data = createSeedData();
+    let stored = JSON.stringify({
+      ...data,
+      records: [
+        {
+          id: '01JGFJJZ0GXS8DVMRHT9PQHR7P',
+          kind: 'invoices',
+          name: 'Invoice',
+          reference: 'INV-1',
+          amount: 125,
+          paidDate: '2026-12-02',
+        },
+      ],
+    });
+    vi.stubGlobal('localStorage', {
+      getItem: () => stored,
+      setItem: (_key: string, value: string) => {
+        stored = value;
+      },
+    });
+    const invoice = loadPrototypeData().records[0];
+    expect(invoice).not.toHaveProperty('paidDate');
+    expect(invoice.payments?.[0]).toMatchObject({
+      amount: 125,
+      createdDate: '2026-12-02',
+      reference: 'PAY-INV-1',
+    });
+    expect(loadPrototypeData().records[0].payments).toEqual(invoice.payments);
+  });
+
   it('converts legacy statuses into dates and removes derived status fields', () => {
     const data = createSeedData();
     data.records = [
@@ -44,8 +169,16 @@ describe('option values in browser storage', () => {
     expect(policy).not.toHaveProperty('status');
     expect(policy.cancellationDate).toBe('2026-12-01');
     expect(invoice).not.toHaveProperty('status');
-    expect(invoice.paidDate).toBe('2026-12-02');
-    expect(loadPrototypeData().records).toEqual([customer, policy, invoice]);
+    expect(invoice.payments?.[0]?.createdDate).toBe('2026-12-02');
+    expect(invoice).not.toHaveProperty('paidDate');
+    expect(loadPrototypeData().records).toEqual([
+      customer,
+      policy,
+      invoice,
+      { ...currentUser, createdBy: expect.any(String) },
+      { ...mayaUser, createdBy: expect.any(String) },
+      { ...jaydonUser, createdBy: expect.any(String) },
+    ]);
   });
 
   it('preserves legacy endorsement text as a description without inventing policy changes', () => {
@@ -129,7 +262,14 @@ describe('option values in browser storage', () => {
     expect(invoice.items?.[0].referenceId).toBe(policy.id);
     expect(invoice.items?.[0].id).toBe('item-1');
     expect(invoice.items?.[1].referenceId).toBe('5');
-    expect(loadPrototypeData().records).toEqual([customer, policy, invoice]);
+    expect(loadPrototypeData().records).toEqual([
+      customer,
+      policy,
+      invoice,
+      { ...currentUser, createdBy: expect.any(String) },
+      { ...mayaUser, createdBy: expect.any(String) },
+      { ...jaydonUser, createdBy: expect.any(String) },
+    ]);
   });
 
   it('adds default options to existing data without replacing records', () => {
@@ -153,6 +293,24 @@ describe('option values in browser storage', () => {
     data.optionValues.insuranceClass = ['Marine'];
     expect(savePrototypeData(data)).toBe(true);
     expect(loadPrototypeData().optionValues.insuranceClass).toEqual(['Marine']);
+  });
+
+  it('restores configured chip colors with option values and records', () => {
+    let stored = '';
+    vi.stubGlobal('localStorage', {
+      getItem: () => stored,
+      setItem: (_key: string, value: string) => {
+        stored = value;
+      },
+    });
+    const data = createSeedData();
+    data.insuranceClassColors = { Marine: 'green' };
+    const company = data.records.find((record) => record.kind === 'companies')!;
+    company.chipColor = 'amber';
+    expect(savePrototypeData(data)).toBe(true);
+    const loaded = loadPrototypeData();
+    expect(loaded.insuranceClassColors).toEqual({ Marine: 'green' });
+    expect(loaded.records.find((record) => record.id === company.id)?.chipColor).toBe('amber');
   });
 
   it('ignores previously saved settings for static options', () => {

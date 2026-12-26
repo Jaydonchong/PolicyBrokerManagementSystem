@@ -1,7 +1,8 @@
-import { StatusBadge, TableList, type TableColumn } from '@qbe/ui';
+import { StatusBadge, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
+import { ResourceTable } from './ResourceTable';
 import {
   formatDate,
   invoiceItemKinds,
@@ -77,7 +78,8 @@ export function LinkedInvoices({
   return (
     <section className="section-heading">
       <h2>Invoices</h2>
-      <TableList
+      <ResourceTable
+        queryPrefix="invoices."
         rows={invoices}
         columns={columns}
         rowKey={(invoice) => invoice.id}

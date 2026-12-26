@@ -34,3 +34,28 @@
 .policy-form-grid [data-field='renewable'] {
   align-self: end;
 }
+
+@media (max-width: 700px) {
+  .q-form .policy-form-grid.quote-form-grid,
+  .q-form .policy-form-grid.invoice-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quote-form-grid > * {
+    grid-column: 1 / -1;
+  }
+
+  .quote-form-grid > [data-field='expiryDate'],
+  .quote-form-grid > [data-field='cancellationDate'] {
+    grid-column: auto;
+  }
+}
+.directory-name-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.directory-name-field input {
+  min-width: 0;
+}

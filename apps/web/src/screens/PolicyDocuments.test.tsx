@@ -18,5 +18,5 @@ it('offers document uploads while creating a policy', () => {
 
   expect(markup).toContain('>Documents</h3>');
   expect(markup).toContain('type="file"');
-  expect(markup).toContain('+ Add document');
+  expect(markup).toContain('>Upload</button>');
 });

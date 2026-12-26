@@ -1,0 +1,94 @@
+import { ulid } from 'ulid';
+import { fieldsByKind } from './fields';
+import type { AuditChange, AuditEvent, AuditEventName, InsuranceRecord } from './model';
+
+export function auditEvent(
+  resourceId: string,
+  userId: string,
+  event: AuditEventName,
+  details?: Pick<AuditEvent, 'changes' | 'details' | 'linkedResourceId'>,
+): AuditEvent {
+  return { id: ulid(), resourceId, userId, event, date: new Date().toISOString(), ...details };
+}
+
+export function recordAudit(
+  previous: InsuranceRecord,
+  next: InsuranceRecord,
+  userId: string,
+): AuditEvent | undefined {
+  const changes: AuditChange[] = [];
+  const fields = fieldsByKind[next.kind].filter(
+    (field) => !['createdBy', 'createdDate'].includes(field.key),
+  );
+  for (const field of fields) {
+    const old = previous[field.key] || null;
+    const value = next[field.key] || null;
+    if (old !== value) changes.push({ field: field.label, old, new: value });
+  }
+  if (
+    next.kind === 'invoices' &&
+    JSON.stringify(previous.items ?? []) !== JSON.stringify(next.items ?? [])
+  ) {
+    changes.push({
+      field: 'Invoice items',
+      old: JSON.stringify(previous.items ?? []),
+      new: JSON.stringify(next.items ?? []),
+    });
+  }
+  if (!changes.length) return undefined;
+  return auditEvent(next.id, userId, 'Edited', { changes });
+}
+
+export function auditRecordUpdate(
+  previous: InsuranceRecord | undefined,
+  next: InsuranceRecord,
+  userId: string,
+): AuditEvent[] {
+  if (!previous) {
+    const events = [auditEvent(next.id, userId, 'Created')];
+    if (next.documents?.length) {
+      events.push(
+        auditEvent(next.id, userId, 'Documents uploaded', {
+          details: next.documents.map((document) => document.name).join('\n'),
+        }),
+      );
+    }
+    return events;
+  }
+  const events: AuditEvent[] = [];
+  const oldDocuments = previous.documents ?? [];
+  const newDocuments = next.documents ?? [];
+  const added = newDocuments.filter(
+    (document) => !oldDocuments.some((old) => old.id === document.id),
+  );
+  const removed = oldDocuments.filter(
+    (document) => !newDocuments.some((item) => item.id === document.id),
+  );
+  if (added.length)
+    events.push(
+      auditEvent(next.id, userId, 'Documents uploaded', {
+        details: added.map((document) => document.name).join('\n'),
+      }),
+    );
+  if (removed.length)
+    events.push(
+      auditEvent(next.id, userId, 'Documents removed', {
+        details: removed.map((document) => document.name).join('\n'),
+      }),
+    );
+  if (!previous.cancellationDate && next.cancellationDate) {
+    events.push(auditEvent(next.id, userId, 'Cancelled', { details: next.cancellationRemarks }));
+  } else if (next.kind === 'quotes' && !previous.securedDate && next.securedDate) {
+    events.push(auditEvent(next.id, userId, 'Secured'));
+  } else {
+    const edited = recordAudit(previous, next, userId);
+    if (edited) events.push(edited);
+  }
+  const payments = (next.payments ?? []).filter(
+    (payment) => !previous.payments?.some((old) => old.id === payment.id),
+  );
+  for (const payment of payments) {
+    events.push(auditEvent(next.id, userId, 'Payment created', { details: payment.reference }));
+  }
+  return events;
+}

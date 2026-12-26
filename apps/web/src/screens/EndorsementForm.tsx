@@ -2,6 +2,7 @@ import { DatePicker, Select, SubmissionForm } from '@qbe/ui';
 import { useState } from 'react';
 import { ulid } from 'ulid';
 import { resolveCustomerLink } from '../data/customerDraft';
+import { useCurrentUser } from '../data/CurrentUserContext';
 import { fieldsByKind } from '../data/fields';
 import {
   DEMO_DATE,
@@ -15,6 +16,7 @@ import type { OptionValues } from '../data/optionValues';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { CustomerField, useCustomerDraft } from './CustomerField';
 import { relationshipOptions } from './relationshipOptions';
+import './EndorsementForm.css';
 
 export function EndorsementForm({
   policy,
@@ -31,6 +33,7 @@ export function EndorsementForm({
   onSave: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   onCancel: () => void;
 }) {
+  const currentUser = useCurrentUser();
   const [values, setValues] = useState(() => ({
     ...policy,
     id: ulid(),
@@ -68,7 +71,7 @@ export function EndorsementForm({
     if (!Object.keys(changes).length) nextErrors.change = 'Change at least one policy field.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    const link = resolveCustomerLink(values.customerId, customer.draft);
+    const link = resolveCustomerLink(values.customerId, customer.draft, currentUser.id);
     onSave(
       {
         id: values.id,
@@ -80,7 +83,7 @@ export function EndorsementForm({
         endorsementType: values.endorsementType,
         effectiveDate: values.effectiveDate,
         createdDate: DEMO_DATE,
-        createdBy: records.find((record) => record.kind === 'users')?.id,
+        createdBy: currentUser.id,
         change: changes.customerId
           ? { ...changes, customerId: { ...changes.customerId, new: link.customerId ?? null } }
           : changes,
@@ -99,32 +102,35 @@ export function EndorsementForm({
       onSubmit={submit}
       onCancel={onCancel}
     >
-      <div className="form-grid">
-        <label className="q-field">
-          <span>Endorsement number *</span>
-          <input value={reference} onChange={(event) => setReference(event.target.value)} />
-          {errors.reference && (
-            <span className="field-error" role="alert">
-              {errors.reference}
-            </span>
-          )}
-        </label>
-        <div className="form-field">
-          <Select
-            label="Type *"
-            options={optionValues.endorsementType.map((value) => ({ value, label: value }))}
-            value={values.endorsementType || null}
-            onChange={(value) =>
-              setValues((previous) => ({ ...previous, endorsementType: value ?? '' }))
-            }
-          />
-          {errors.endorsementType && (
-            <span className="field-error" role="alert">
-              {errors.endorsementType}
-            </span>
-          )}
+      <section className="endorsement-form-details">
+        <h3>Endorsement details</h3>
+        <div className="form-grid">
+          <label className="q-field">
+            <span>Endorsement number *</span>
+            <input value={reference} onChange={(event) => setReference(event.target.value)} />
+            {errors.reference && (
+              <span className="field-error" role="alert">
+                {errors.reference}
+              </span>
+            )}
+          </label>
+          <div className="form-field">
+            <Select
+              label="Type *"
+              options={optionValues.endorsementType.map((value) => ({ value, label: value }))}
+              value={values.endorsementType || null}
+              onChange={(value) =>
+                setValues((previous) => ({ ...previous, endorsementType: value ?? '' }))
+              }
+            />
+            {errors.endorsementType && (
+              <span className="field-error" role="alert">
+                {errors.endorsementType}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      </section>
       <section className="endorsement-policy-fields">
         <h3>Policy fields</h3>
         <div className="form-grid">

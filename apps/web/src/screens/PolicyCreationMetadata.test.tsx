@@ -29,16 +29,17 @@ it('shows the creator and creation date in policy details', () => {
       onDownloadDocument={() => {}}
     />,
   );
-  expect(markup).toContain('<dt>Created by</dt>');
-  expect(markup).toContain(user.name);
-  expect(markup).toContain('<dt>Created date</dt><dd>03/11/2026</dd>');
+  expect(markup).toContain('<dt>Created</dt>');
+  expect(markup).toContain('<span class="q-value-chip-label">@mayatan</span>');
+  expect(markup).toContain('<small>03/11/2026</small>');
 });
 
-it('hides creation metadata in the default policy table and forms', () => {
+it('shows creation metadata in the policy table and hides it in forms', () => {
   const table = renderToStaticMarkup(
     <Records kind="policies" records={[policy, user]} onView={() => {}} />,
   );
   const header = table.match(/<thead>.*?<\/thead>/)?.[0] ?? '';
+  expect(header).toContain('>Created</button>');
   expect(header).not.toContain('Created by');
   expect(header).not.toContain('Created date');
   for (const record of [undefined, policy]) {
@@ -52,7 +53,7 @@ it('hides creation metadata in the default policy table and forms', () => {
         onCancel={() => {}}
       />,
     );
-    expect(form).not.toContain('Created by');
-    expect(form).not.toContain('Created date');
+    expect(form).not.toContain('data-field="createdBy"');
+    expect(form).not.toContain('data-field="createdDate"');
   }
 });

@@ -1,15 +1,27 @@
 import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
-import { useState } from 'react';
-import { fieldsByKind } from '../data/fields';
+import { Fragment, useEffect, useState } from 'react';
+import { fieldsByKind, type FieldDefinition } from '../data/fields';
 import { discountValue, invoiceItemAmount, invoiceSubtotal } from '../data/invoiceAmounts';
-import { defaultOptionValues, type OptionValues } from '../data/optionValues';
+import {
+  defaultOptionValues,
+  type InsuranceClassColors,
+  type OptionValues,
+} from '../data/optionValues';
 import { LinkedInvoices } from './LinkedInvoices';
+import { InvoicePayments } from './InvoicePayments';
+import { CancelRecordDialog } from './CancelRecordDialog';
+import { ResourceAuditTrail } from './ResourceAuditTrail';
+import type { AuditEvent } from '../data/model';
 import { LinkedResource } from './LinkedResource';
+import { InsuranceClassChip } from './InsuranceClassChip';
 import { PolicyEndorsements } from './PolicyEndorsements';
 import { PolicyRenewalArrows } from './PolicyRenewalIndicator';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { Records } from './Records';
+import { SecureQuoteDialog } from './SecureQuoteDialog';
+import './RecordDetails.css';
 import './RecordDetailsActions.css';
+import './RecordActions.css';
 import {
   entityLabels,
   canCreateInvoice,
@@ -25,114 +37,293 @@ export function RecordDetails({
   record,
   records,
   optionValues = defaultOptionValues(),
+  insuranceClassColors,
   onEdit,
   onRenew,
   onCreateEndorsement,
   onCreateInvoice,
+  onCreatePayment,
+  onCancelInvoice,
+  onCancelQuote,
+  onCancelResource,
+  auditEvents = [],
+  onSecure,
   onDelete,
   onBack,
   onViewRecord,
+  onAddDocuments,
   onRemoveDocument,
   onDownloadDocument,
+  onDownloadAllDocuments,
 }: {
   record: InsuranceRecord;
   records: InsuranceRecord[];
   optionValues?: OptionValues;
+  insuranceClassColors?: InsuranceClassColors;
   onEdit: () => void;
   onRenew?: () => void;
   onCreateEndorsement?: () => void;
   onCreateInvoice?: (record: InsuranceRecord) => void;
+  onCreatePayment?: (record: InsuranceRecord) => void;
+  onCancelInvoice?: (record: InsuranceRecord) => boolean;
+  onCancelQuote?: (record: InsuranceRecord) => boolean;
+  onCancelResource?: (record: InsuranceRecord) => boolean;
+  auditEvents?: AuditEvent[];
+  onSecure?: (record: InsuranceRecord) => boolean;
   onDelete: () => void;
   onBack: () => void;
   onViewRecord: (record: InsuranceRecord) => void;
+  onAddDocuments?: (files: File[]) => void;
   onRemoveDocument: (id: string) => void;
   onDownloadDocument: (id: string) => void;
+  onDownloadAllDocuments?: () => void;
 }) {
+  const [secureDialogOpen, setSecureDialogOpen] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [copyNotice, setCopyNotice] = useState('');
+  const [actionError, setActionError] = useState('');
   const status = recordStatus(record, records);
+  const isSecured = Boolean(record.securedDate);
+  const isCancelled = Boolean(record.cancellationDate);
+  const onCancelRecord =
+    record.kind === 'quotes'
+      ? onCancelQuote
+      : record.kind === 'invoices'
+        ? onCancelInvoice
+        : ['policies', 'endorsements'].includes(record.kind)
+          ? onCancelResource
+          : undefined;
+
+  function unsecureQuote() {
+    if (!onSecure?.({ ...record, securedDate: undefined, securedBy: undefined })) {
+      setActionError('The quote could not be saved in browser storage.');
+      return;
+    }
+    setActionError('');
+  }
+
+  useEffect(() => {
+    if (!copyNotice) return;
+    const timeout = window.setTimeout(() => setCopyNotice(''), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [copyNotice]);
+
+  async function copyReference() {
+    try {
+      await navigator.clipboard.writeText(record.reference);
+      setCopyNotice('Copied to clipboard');
+    } catch {
+      setCopyNotice('Could not copy reference ID.');
+    }
+  }
+
+  function renderDetailField(field: FieldDefinition) {
+    const value = record[field.key];
+    const display = field.relationship ? (
+      <LinkedResource
+        id={value}
+        kind={field.relationship}
+        records={records}
+        onView={onViewRecord}
+        showId={field.relationship !== 'customers'}
+      />
+    ) : field.key === 'insuranceClass' ? (
+      <InsuranceClassChip value={value} colors={insuranceClassColors} />
+    ) : field.input === 'date' ? (
+      formatDate(value)
+    ) : (
+      value || '—'
+    );
+    return (
+      <Fragment key={field.key}>
+        <dt>{field.label}</dt>
+        <dd>{display}</dd>
+      </Fragment>
+    );
+  }
+
   return (
-    <section className="screen">
-      <button className="q-link-button back-link" type="button" onClick={onBack}>
-        ← {entityLabels[record.kind].plural}
-      </button>
-      <div className="screen-heading">
-        <div>
-          <span className="eyebrow">
-            {entityLabels[record.kind].singular} · {record.reference}
-          </span>
-          <h1>{record.name}</h1>
-        </div>
-        <div className="heading-actions record-details-actions">
-          <button className="q-button" type="button" onClick={onDelete}>
-            Delete
+    <section className="screen record-details-screen">
+      <div className="record-details-header">
+        <div className="record-back-row">
+          <button className="q-link-button back-link" type="button" onClick={onBack}>
+            ← {entityLabels[record.kind].plural}
           </button>
-          {onCreateInvoice && canCreateInvoice(record, records) && (
-            <button className="q-button" type="button" onClick={() => onCreateInvoice(record)}>
-              Create invoice
-            </button>
-          )}
-          {record.kind === 'policies' && onCreateEndorsement && (
+          {status && <StatusBadge label={status} tone={statusTone(status)} />}
+        </div>
+        <div className="screen-heading">
+          <div>
+            <div className="record-reference">
+              <span className="eyebrow">{record.reference}</span>
+              <button
+                className="q-button record-reference-copy"
+                type="button"
+                aria-label="Copy reference ID"
+                title="Copy reference ID"
+                onClick={() => void copyReference()}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="13" rx="2" />
+                  <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2" />
+                </svg>
+              </button>
+            </div>
+            <h1>{record.name}</h1>
+          </div>
+          <div className="heading-actions record-details-actions">
             <button
-              className="q-button record-endorsement-button"
+              className="q-button record-delete-button"
               type="button"
-              aria-label="Create endorsement"
-              data-tooltip="Create endorsement"
-              onClick={onCreateEndorsement}
+              aria-label={`Delete ${record.name}`}
+              aria-haspopup="dialog"
+              data-tooltip="Delete"
+              onClick={onDelete}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z" />
+                <path d="M3 6h18M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6" />
               </svg>
             </button>
-          )}
-          {record.kind === 'policies' &&
-            policyRenewalStatus(record, records) === 'Renewable' &&
-            onRenew && (
+            {onCancelRecord && (
               <button
                 className="q-button"
                 type="button"
-                aria-label="Renew"
-                data-tooltip="Renew"
-                onClick={onRenew}
+                aria-label={`Cancel ${entityLabels[record.kind].singular.toLowerCase()}`}
+                aria-haspopup="dialog"
+                data-tooltip={`Cancel ${entityLabels[record.kind].singular.toLowerCase()}`}
+                disabled={isCancelled}
+                onClick={() => setCancelDialogOpen(true)}
               >
-                <PolicyRenewalArrows />
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m6 6 12 12" />
+                </svg>
               </button>
             )}
-          <button className="q-button q-primary" type="button" onClick={onEdit}>
-            Edit record
-          </button>
+            {record.kind === 'quotes' && onSecure && (
+              <button
+                className="q-button record-secure-button"
+                type="button"
+                aria-label={isSecured && !isCancelled ? 'Unsecure quote' : 'Secure quote'}
+                aria-haspopup={isSecured ? undefined : 'dialog'}
+                data-tooltip={isSecured && !isCancelled ? 'Unsecure quote' : 'Secure quote'}
+                disabled={isCancelled || (!isSecured && status === 'Paid')}
+                onClick={isSecured ? unsecureQuote : () => setSecureDialogOpen(true)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="10" width="16" height="11" rx="2" />
+                  <path
+                    d={
+                      isSecured && !isCancelled
+                        ? 'M8 10V7a4 4 0 0 1 7.5-2m-3.5 10v2'
+                        : 'M8 10V7a4 4 0 0 1 8 0v3m-4 5v2'
+                    }
+                  />
+                </svg>
+              </button>
+            )}
+            {onCreateInvoice && canCreateInvoice(record, records) && (
+              <button
+                className="q-button q-primary record-invoice-button"
+                type="button"
+                aria-label="Create invoice"
+                data-tooltip="Create invoice"
+                onClick={() => onCreateInvoice(record)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M13 4H4v15m14-7v7a3 3 0 0 1-6 0v-2H1v2a3 3 0 0 0 3 3h11" />
+                  <path d="M7 9h4m-4 4h6" />
+                  <circle cx="18" cy="6" r="5" />
+                  <path d="M19.5 4.5c-.5-1-3-1-3 1 0 1.5 3 1 3 2.5 0 1.5-2.5 1.5-3 0M18 3v1m0 5v1" />
+                </svg>
+              </button>
+            )}
+            {record.kind === 'policies' && onCreateEndorsement && (
+              <button
+                className="q-button record-endorsement-button"
+                type="button"
+                aria-label="Create endorsement"
+                data-tooltip="Create endorsement"
+                onClick={onCreateEndorsement}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z" />
+                </svg>
+              </button>
+            )}
+            {record.kind === 'policies' &&
+              policyRenewalStatus(record, records) === 'Renewable' &&
+              onRenew && (
+                <button
+                  className="q-button"
+                  type="button"
+                  aria-label="Renew"
+                  data-tooltip="Renew"
+                  onClick={onRenew}
+                >
+                  <PolicyRenewalArrows />
+                </button>
+              )}
+            <button
+              className="q-button q-primary record-edit-button"
+              type="button"
+              aria-label={`Edit ${record.name}`}
+              data-tooltip="Edit"
+              onClick={onEdit}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+                <path d="m10 14 1-4 8-8 4 4-8 8-5 1Z" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
+      <span className={copyNotice ? 'record-copy-status' : 'q-sr-only'} role="status">
+        {copyNotice}
+      </span>
+      {actionError && (
+        <div className="q-error" role="alert">
+          {actionError}
+        </div>
+      )}
       <dl className="q-surface detail-grid">
         {fieldsByKind[record.kind]
-          .filter((field) => field.key !== 'status')
+          .filter((field) => {
+            return !['status', 'name', 'reference', 'createdBy', 'securedBy'].includes(field.key);
+          })
           .map((field) => {
-            const value = record[field.key];
-            const display = field.relationship ? (
-              <LinkedResource
-                id={value}
-                kind={field.relationship}
-                records={records}
-                onView={onViewRecord}
-              />
-            ) : field.input === 'date' ? (
-              formatDate(value)
-            ) : (
-              value || '—'
-            );
-            return (
-              <div key={field.key}>
-                <dt>{field.label}</dt>
-                <dd>{display}</dd>
-              </div>
-            );
+            const event =
+              field.key === 'createdDate'
+                ? { label: 'Created', userId: record.createdBy }
+                : record.kind === 'quotes' && field.key === 'securedDate'
+                  ? { label: 'Secured', userId: record.securedBy }
+                  : undefined;
+            if (event) {
+              const date = record[field.key];
+              const hasUser = records.some(
+                (item) => item.kind === 'users' && item.id === event.userId,
+              );
+              return (
+                <div key={field.key}>
+                  <dt>{event.label}</dt>
+                  <dd>
+                    {hasUser ? (
+                      <LinkedResource
+                        id={event.userId}
+                        kind="users"
+                        records={records}
+                        onView={onViewRecord}
+                        descriptionSuffix={date ? formatDate(date) : undefined}
+                      />
+                    ) : (
+                      formatDate(date)
+                    )}
+                  </dd>
+                </div>
+              );
+            }
+            return <div key={field.key}>{renderDetailField(field)}</div>;
           })}
-        {record.kind !== 'customers' && (
-          <div>
-            <dt>Status</dt>
-            <dd>
-              <StatusBadge label={status} tone={statusTone(status)} />
-            </dd>
-          </div>
-        )}
         {record.kind === 'invoices' && (
           <div>
             <dt>Total (MYR)</dt>
@@ -145,6 +336,13 @@ export function RecordDetails({
           <h2>Invoice items</h2>
           <InvoiceItemTable items={record.items} records={records} onViewRecord={onViewRecord} />
         </section>
+      )}
+      {record.kind === 'invoices' && (
+        <InvoicePayments
+          invoice={record}
+          records={records}
+          onCreate={onCreatePayment ? () => onCreatePayment(record) : undefined}
+        />
       )}
       {record.kind === 'policies' && (
         <PolicyEndorsements
@@ -170,21 +368,47 @@ export function RecordDetails({
             kind={kind}
             records={records}
             optionValues={optionValues}
+            insuranceClassColors={insuranceClassColors}
             customerId={record.id}
             onView={onViewRecord}
             onCreateInvoice={onCreateInvoice}
+            onCreatePayment={onCreatePayment}
+            onSecure={onSecure}
           />
         ))}
       {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (
         <section className="section-heading">
-          <h2>Documents</h2>
-          <p>Files are stored in this browser.</p>
           <DocumentList
+            headingLevel="h2"
             documents={record.documents ?? []}
+            creators={records.filter((item) => item.kind === 'users')}
+            onAdd={onAddDocuments}
             onRemove={onRemoveDocument}
             onDownload={onDownloadDocument}
+            onDownloadAll={onDownloadAllDocuments}
           />
+          <p>Files are stored in this browser.</p>
         </section>
+      )}
+      <ResourceAuditTrail
+        events={auditEvents.filter((event) => event.resourceId === record.id)}
+        records={records}
+        onViewRecord={onViewRecord}
+      />
+      {secureDialogOpen && onSecure && record.kind === 'quotes' && (
+        <SecureQuoteDialog
+          quote={record}
+          records={records}
+          onSecure={onSecure}
+          onClose={() => setSecureDialogOpen(false)}
+        />
+      )}
+      {cancelDialogOpen && onCancelRecord && (
+        <CancelRecordDialog
+          record={record}
+          onCancel={onCancelRecord}
+          onClose={() => setCancelDialogOpen(false)}
+        />
       )}
     </section>
   );

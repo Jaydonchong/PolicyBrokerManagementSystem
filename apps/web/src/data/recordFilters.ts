@@ -1,4 +1,4 @@
-import { recordStatus, type EntityKind, type InsuranceRecord } from './model';
+import { policyRenewalStatus, recordStatus, type EntityKind, type InsuranceRecord } from './model';
 import type { DateRange } from '@qbe/ui';
 import type { OptionValues } from './optionValues';
 import { fieldsByKind } from './fields';
@@ -34,11 +34,51 @@ export type MultiFilterKey =
   | 'status'
   | 'securedBy';
 
-export type DateFilterKey = 'issuingDate' | 'effectiveDate' | 'expiryDate';
+export type DateFilterKey =
+  | 'issuingDate'
+  | 'effectiveDate'
+  | 'expiryDate'
+  | 'createdDate'
+  | 'securedDate'
+  | 'cancellationDate'
+  | 'paidDate'
+  | 'activityDate';
+
+export function recordFilterDate(
+  record: InsuranceRecord,
+  key: DateFilterKey,
+  records: InsuranceRecord[],
+): string | undefined {
+  if (key === 'paidDate') {
+    if (record.kind !== 'invoices' || recordStatus(record, records) !== 'Paid') return undefined;
+    const payments = [...(record.payments ?? [])].sort((a, b) =>
+      a.createdDate.localeCompare(b.createdDate),
+    );
+    let paidCents = 0;
+    const totalCents = Math.round((record.amount ?? 0) * 100);
+    return payments.find((payment) => {
+      paidCents += Math.round(payment.amount * 100);
+      return paidCents >= totalCents;
+    })?.createdDate;
+  }
+  if (key === 'activityDate') {
+    if (record.kind !== 'quotes') return undefined;
+    const status = recordStatus(record, records);
+    if (status === 'Secured') return record.securedDate;
+    if (status === 'Created') return record.createdDate;
+    return undefined;
+  }
+  return record[key];
+}
 
 export interface RecordFilterState {
   selections: Partial<Record<MultiFilterKey, string[]>>;
   ranges: Partial<Record<DateFilterKey, DateRange>>;
+  expiryBefore?: string;
+  expiryAfter?: string;
+  createdBefore?: string;
+  issued?: boolean;
+  excludeRenewed?: boolean;
 }
 
 export function matchesRecordFilters(
@@ -52,12 +92,23 @@ export function matchesRecordFilters(
     return !!value && values.includes(value);
   });
   const matchesRanges = Object.entries(filters.ranges).every(([key, range]) => {
-    const date = record[key as DateFilterKey];
+    const date = recordFilterDate(record, key as DateFilterKey, records);
     const afterStart = !range.from || (!!date && date >= range.from);
     const beforeEnd = !range.to || (!!date && date <= range.to);
     return afterStart && beforeEnd;
   });
-  return matchesSelections && matchesRanges;
+  return (
+    matchesSelections &&
+    matchesRanges &&
+    (!filters.expiryBefore || (!!record.expiryDate && record.expiryDate < filters.expiryBefore)) &&
+    (!filters.expiryAfter || (!!record.expiryDate && record.expiryDate > filters.expiryAfter)) &&
+    (!filters.createdBefore ||
+      (!!record.createdDate && record.createdDate < filters.createdBefore)) &&
+    (filters.issued === undefined || Boolean(record.issuingDate) === filters.issued) &&
+    (!filters.excludeRenewed ||
+      record.kind !== 'policies' ||
+      policyRenewalStatus(record, records) !== 'Renewed')
+  );
 }
 
 type RecordFilterDefinition =

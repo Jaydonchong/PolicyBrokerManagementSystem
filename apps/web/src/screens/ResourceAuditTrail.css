@@ -1,0 +1,18 @@
+.resource-audit .audit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resource-audit .audit-detail {
+  overflow-wrap: anywhere;
+}
+
+.resource-audit .audit-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.resource-audit .audit-expandable {
+  cursor: pointer;
+}

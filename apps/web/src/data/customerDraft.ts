@@ -8,9 +8,18 @@ export type CustomerDraft = Pick<
   'name' | 'reference' | 'address' | 'postcode' | 'state' | 'contact' | 'email' | 'description'
 >;
 
-export function resolveCustomerLink(customerId: string | undefined, draft: CustomerDraft | null) {
+export function resolveCustomerLink(
+  customerId: string | undefined,
+  draft: CustomerDraft | null,
+  creatorId: string,
+) {
   if (customerId !== newCustomerValue) return { customerId, customer: undefined };
   if (!draft) throw new Error('A new customer must have a draft.');
-  const customer: InsuranceRecord = { ...draft, id: ulid(), kind: 'customers' };
+  const customer: InsuranceRecord = {
+    ...draft,
+    id: ulid(),
+    kind: 'customers',
+    createdBy: creatorId,
+  };
   return { customerId: customer.id, customer };
 }

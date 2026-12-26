@@ -1,3 +1,15 @@
+import { isChipColor, type ChipColor } from '@qbe/ui';
+
+export type InsuranceClassColors = Record<string, ChipColor>;
+
+export function insuranceClassColor(value: string, colors?: InsuranceClassColors): ChipColor {
+  const configured = colors && Object.hasOwn(colors, value) ? colors[value] : undefined;
+  if (isChipColor(configured)) return configured;
+  if (value === 'Marine') return 'blue';
+  if (value === 'Car') return 'amber';
+  return 'neutral';
+}
+
 export const optionGroups = {
   insuranceClass: { label: 'Insurance class', values: ['Car', 'Marine', 'Motor'] },
   endorsementType: { label: 'Endorsement type', values: ['Premium', 'Non-premium'] },

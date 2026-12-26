@@ -1,0 +1,101 @@
+.q-button.record-delete-button,
+.q-button.record-edit-button,
+.q-button.record-invoice-button {
+  position: relative;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.q-button.record-delete-button {
+  color: var(--q-danger-text);
+}
+
+.q-button.record-delete-button:hover {
+  background: var(--q-danger-background);
+}
+
+.q-button.record-invoice-button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.q-button[data-tooltip]::after {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: var(--q-radius);
+  background: var(--q-ink);
+  color: var(--q-paper);
+  content: attr(data-tooltip);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.q-button[data-tooltip]:hover::after,
+.q-button[data-tooltip]:focus-visible::after {
+  visibility: visible;
+}
+.record-details-screen,
+.record-details-screen .section-heading {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.record-details-header {
+  display: grid;
+  gap: inherit;
+}
+
+.record-back-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.record-details-screen .record-details-header {
+  gap: 8px;
+}
+
+.record-details-screen .screen-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 14px;
+}
+
+.record-details-screen .screen-heading > div:first-child {
+  min-width: 0;
+}
+
+.record-details-screen .record-details-actions {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+}
+
+.record-details-screen .screen-heading h1 {
+  overflow-wrap: anywhere;
+}
+
+.record-details-screen .record-back-row .q-status {
+  background: color-mix(in srgb, currentColor 24%, var(--q-paper));
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+@media (max-width: 560px) {
+  .record-details-screen .screen-heading {
+    column-gap: 4px;
+  }
+
+  .record-details-screen .record-details-actions {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+}

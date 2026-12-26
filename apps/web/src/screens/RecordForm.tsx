@@ -1,8 +1,19 @@
-import { DatePicker, Dialog, Select, SubmissionForm, type SelectOption } from '@qbe/ui';
-import { Fragment, useState } from 'react';
+import {
+  ChipColorSelect,
+  DatePicker,
+  Dialog,
+  isChipColor,
+  Select,
+  SubmissionForm,
+  type SelectOption,
+} from '@qbe/ui';
+import { Fragment, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ulid } from 'ulid';
 import { newCustomerValue, resolveCustomerLink } from '../data/customerDraft';
+import { useCurrentUser } from '../data/CurrentUserContext';
+import { isMockUserId } from '../data/currentUser';
+import { DIRECTORY_REFERENCE_MAX_LENGTH, isDirectoryKind } from '../data/directoryReferences';
 import { linkedPendingRecords } from '../data/invoiceDraft';
 import { discountValue, invoiceTotal, isCompleteInvoiceItem } from '../data/invoiceAmounts';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
@@ -18,10 +29,9 @@ import {
   type ValueType,
 } from '../data/model';
 import type { OptionValues } from '../data/optionValues';
-import { validateQuoteDates } from '../data/validation';
 import { CustomerField, useCustomerDraft } from './CustomerField';
-import { NewEndorsement } from './EndorsementForm';
 import { PolicyDocuments } from './PolicyDocuments';
+import { NewEndorsement } from './EndorsementForm';
 import { relationshipOptions } from './relationshipOptions';
 import './PolicyForm.css';
 
@@ -75,7 +85,48 @@ const policyFormFields = [...fieldsByKind.policies].sort(
   (first, second) => policyFieldPosition(first.key) - policyFieldPosition(second.key),
 );
 
-function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecord {
+const quoteFormOrder: StringField[] = [
+  'name',
+  'reference',
+  'description',
+  'customerId',
+  'companyId',
+  'supplierId',
+  'expiryDate',
+];
+
+const quoteSectionHeadings: Partial<Record<StringField, string>> = {
+  name: 'Quote details',
+  customerId: 'Relationships',
+  expiryDate: 'Dates',
+};
+
+const quoteFormFields = fieldsByKind.quotes
+  .filter((field) => quoteFormOrder.includes(field.key))
+  .sort((first, second) => quoteFormOrder.indexOf(first.key) - quoteFormOrder.indexOf(second.key));
+
+const invoiceFormOrder: StringField[] = [
+  'companyId',
+  'customerId',
+  'name',
+  'reference',
+  'description',
+  'issuingDate',
+  'cancellationDate',
+  'expiryDate',
+];
+
+const invoiceSectionHeadings: Partial<Record<StringField, string>> = {
+  companyId: 'Relationships',
+  name: 'Invoice details',
+  issuingDate: 'Dates',
+};
+
+const invoiceFormFields = invoiceFormOrder.map((key) =>
+  fieldsByKind.invoices.find((field) => field.key === key)!,
+);
+
+function newRecord(kind: EntityKind, creatorId: string): InsuranceRecord {
   return {
     id: ulid(),
     kind,
@@ -84,7 +135,7 @@ function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecor
     ...(['users', 'companies', 'suppliers'].includes(kind) ? { status: 'Active' } : {}),
     ...(kind === 'endorsements' ? { status: 'Effective' } : {}),
     createdDate: DEMO_DATE,
-    createdBy: records.find((record) => record.kind === 'users')?.id,
+    createdBy: creatorId,
     ...(kind === 'policies' ? { renewable: DEFAULT_POLICY_RENEWABILITY } : {}),
     ...(kind === 'invoices' ? { items: [], issuingDate: DEMO_DATE } : {}),
   };
@@ -123,6 +174,7 @@ function invoiceFields(
   return {
     customerId: policy?.customerId,
     companyId: policy?.companyId,
+    name: records.find((record) => record.id === policy?.customerId)?.name ?? '',
     items: [
       {
         id: crypto.randomUUID(),
@@ -167,6 +219,8 @@ export function RecordForm({
   onSave,
   onCancel,
 }: RecordFormProps) {
+  const nameId = useId();
+  const currentUser = useCurrentUser();
   const [values, setValues] = useState<InsuranceRecord>(() =>
     record
       ? {
@@ -188,7 +242,7 @@ export function RecordForm({
             : {}),
         }
       : {
-          ...newRecord(kind, records),
+          ...newRecord(kind, currentUser.id),
           ...(kind === 'policies' && renewalOf ? renewalFields(renewalOf) : {}),
           ...(kind === 'invoices' && invoiceFor ? invoiceFields(invoiceFor, records) : {}),
         },
@@ -198,14 +252,34 @@ export function RecordForm({
   const [pendingRecords, setPendingRecords] = useState<InsuranceRecord[]>([]);
   const customer = useCustomerDraft();
   const isPolicyCreation = kind === 'policies' && !record;
-  const fields = (isPolicyCreation ? policyFormFields : fieldsByKind[kind]).filter(
-    (field) => kind !== 'policies' || !['createdBy', 'createdDate'].includes(field.key),
-  );
+  const isQuoteCreation = kind === 'quotes' && !record;
+  const isInvoiceCreation = kind === 'invoices' && !record;
+  const hasSections = isPolicyCreation || isQuoteCreation || isInvoiceCreation;
+  const formFields = isPolicyCreation
+    ? policyFormFields
+    : isQuoteCreation
+      ? quoteFormFields
+      : isInvoiceCreation
+        ? invoiceFormFields
+        : fieldsByKind[kind];
+  const fields = formFields.filter((field) => {
+    if (field.readOnly) return false;
+    if (kind === 'quotes' && ['securedDate', 'securedBy', 'cancellationDate'].includes(field.key)) {
+      return false;
+    }
+    const isHiddenMetadata =
+      (kind === 'policies' && ['createdBy', 'createdDate'].includes(field.key)) ||
+      (kind === 'invoices' && field.key === 'createdDate');
+    return !isHiddenMetadata && (record || field.key !== 'createdBy');
+  });
 
   function updateField(key: StringField, value: string, customerName?: string) {
     setValues((previous) => {
       const next = { ...previous, [key]: value };
-      if (key === 'customerId' && kind === 'quotes') {
+      if (key === 'customerId' && kind === 'invoices' && !previous.name.trim()) {
+        next.name = customerName ?? records.find((item) => item.id === value)?.name ?? '';
+      }
+      if (key === 'customerId' && kind === 'quotes' && record) {
         const previousName =
           previous.customerId === newCustomerValue
             ? customer.draft?.name
@@ -216,7 +290,11 @@ export function RecordForm({
       }
       return next;
     });
-    setErrors((previous) => ({ ...previous, [key]: undefined }));
+    setErrors((previous) => ({
+      ...previous,
+      [key]: undefined,
+      ...(kind === 'invoices' && key === 'customerId' ? { name: undefined } : {}),
+    }));
   }
 
   function submit(next: InsuranceRecord) {
@@ -227,6 +305,15 @@ export function RecordForm({
       if (field.required && !next[field.key]?.trim())
         nextErrors[field.key] = field.label + ' is required.';
     });
+    const referenceChanged = next.reference.trim() !== record?.reference.trim();
+    if (
+      isDirectoryKind(kind) &&
+      referenceChanged &&
+      next.reference.trim().length > DIRECTORY_REFERENCE_MAX_LENGTH
+    ) {
+      nextErrors.reference =
+        'Reference ID must be at most ' + DIRECTORY_REFERENCE_MAX_LENGTH + ' characters.';
+    }
     if (
       records.some(
         (item) =>
@@ -244,25 +331,22 @@ export function RecordForm({
     if (next.expiryDate && next.effectiveDate && next.expiryDate < next.effectiveDate) {
       nextErrors.expiryDate = 'Expiry must be on or after the effective date.';
     }
-    if (kind === 'quotes') {
-      const error = validateQuoteDates(next);
-      if (error) nextErrors.securedDate = error;
-    }
     if (kind === 'invoices') {
       if (next.issuingDate && next.issuingDate > DEMO_DATE)
         nextErrors.issuingDate = 'Issuing date cannot be in the future.';
-      if (next.paidDate && next.issuingDate && next.paidDate < next.issuingDate)
-        nextErrors.paidDate = 'Paid date must be on or after the issuing date.';
       if (next.items?.some((item) => !isCompleteInvoiceItem(item)))
         nextErrors.items = 'Complete the linked record or discount value for each invoice item.';
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     const amount = invoiceTotal(next.items ?? []);
-    const link = resolveCustomerLink(next.customerId, customer.draft);
+    const link = resolveCustomerLink(next.customerId, customer.draft, currentUser.id);
     onSave(
       {
         ...next,
+        ...(next.cancellationDate !== record?.cancellationDate
+          ? { cancelledBy: next.cancellationDate ? currentUser.id : undefined }
+          : {}),
         ...(link.customer ? { customerId: link.customerId } : {}),
         name: next.name.trim(),
         reference: next.reference.trim(),
@@ -283,23 +367,65 @@ export function RecordForm({
       onSubmit={submit}
       onCancel={onCancel}
     >
-      <div className={isPolicyCreation ? 'form-grid policy-form-grid' : 'form-grid'}>
+      <div
+        className={
+          isQuoteCreation
+            ? 'form-grid policy-form-grid quote-form-grid'
+            : isInvoiceCreation
+              ? 'form-grid policy-form-grid invoice-form-grid'
+              : hasSections
+                ? 'form-grid policy-form-grid'
+                : 'form-grid'
+        }
+      >
         {fields.map((field) => {
-          const label = field.label + (field.required ? ' *' : '');
+          const fieldLabel = isQuoteCreation && field.key === 'companyId' ? 'Company' : field.label;
+          const label = fieldLabel + (field.required ? ' *' : '');
           const value = values[field.key] ?? '';
-          const heading = isPolicyCreation ? policySectionHeadings[field.key] : undefined;
+          const heading = isPolicyCreation
+            ? policySectionHeadings[field.key]
+            : isQuoteCreation
+              ? quoteSectionHeadings[field.key]
+              : isInvoiceCreation
+                ? invoiceSectionHeadings[field.key]
+                : undefined;
           return (
             <Fragment key={field.key}>
               {heading && <h3 className="policy-form-heading">{heading}</h3>}
               <div
-                data-field={isPolicyCreation ? field.key : undefined}
+                data-field={hasSections ? field.key : undefined}
                 className={
                   field.key === 'customerId' && customer.editing
                     ? 'form-field customer-field-open'
                     : 'form-field'
                 }
               >
-                {field.key === 'renewable' ? (
+                {(kind === 'companies' || kind === 'suppliers') && field.key === 'name' ? (
+                  <div className="q-field">
+                    <label htmlFor={nameId}>{label}</label>
+                    <div className="directory-name-field">
+                      <ChipColorSelect
+                        label="Chip color"
+                        variant={kind === 'companies' ? 'solid' : 'outline'}
+                        value={
+                          isChipColor(values.chipColor)
+                            ? values.chipColor
+                            : kind === 'companies'
+                              ? 'blue'
+                              : 'green'
+                        }
+                        onChange={(chipColor) =>
+                          setValues((previous) => ({ ...previous, chipColor }))
+                        }
+                      />
+                      <input
+                        id={nameId}
+                        value={value}
+                        onChange={(event) => updateField(field.key, event.target.value)}
+                      />
+                    </div>
+                  </div>
+                ) : field.key === 'renewable' ? (
                   <label className="policy-checkbox">
                     <input
                       type="checkbox"
@@ -343,13 +469,23 @@ export function RecordForm({
                     <span>{label}</span>
                     {field.input === 'textarea' ? (
                       <textarea
-                        rows={isPolicyCreation ? 3 : undefined}
+                        rows={3}
                         value={value}
                         onChange={(event) => updateField(field.key, event.target.value)}
                       />
                     ) : (
                       <input
                         value={value}
+                        maxLength={
+                          field.key === 'reference' && isDirectoryKind(kind)
+                            ? DIRECTORY_REFERENCE_MAX_LENGTH
+                            : undefined
+                        }
+                        readOnly={
+                          !!record &&
+                          isMockUserId(record.id) &&
+                          (field.key === 'name' || field.key === 'alias')
+                        }
                         onChange={(event) => updateField(field.key, event.target.value)}
                       />
                     )}
@@ -364,9 +500,19 @@ export function RecordForm({
             </Fragment>
           );
         })}
-        {isPolicyCreation && (
+        {values.cancellationDate && values.cancellationDate !== record?.cancellationDate && (
+          <label className="q-field">
+            Remarks
+            <textarea
+              value={values.cancellationRemarks ?? ''}
+              onChange={(event) => updateField('cancellationRemarks', event.target.value)}
+            />
+          </label>
+        )}
+        {(isPolicyCreation || isQuoteCreation) && (
           <PolicyDocuments
             documents={values.documents ?? []}
+            creators={records.filter((record) => record.kind === 'users')}
             onReadingChange={setDocumentsReading}
             onAdd={(documents) =>
               setValues((previous) => ({

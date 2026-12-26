@@ -1,0 +1,13 @@
+.endorsement-form-details {
+  display: grid;
+  gap: 12px;
+}
+
+.endorsement-form-details h3 {
+  margin: 0;
+}
+
+.q-form .endorsement-form-details .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}

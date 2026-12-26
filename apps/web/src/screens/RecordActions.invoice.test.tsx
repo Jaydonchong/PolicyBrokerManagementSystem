@@ -39,6 +39,24 @@ it.each(itemTypes)(
       );
 
     expect(actions([invoice])).toContain('Create invoice');
-    expect(actions([{ ...invoice, paidDate: '2026-12-17' }])).not.toContain('Create invoice');
+    expect(
+      actions([
+        {
+          ...invoice,
+          amount: 10,
+          payments: [
+            {
+              id: 'p',
+              reference: 'P1',
+              remarks: '',
+              amount: 10,
+              paidBy: 'Customer',
+              createdDate: '2026-12-17',
+              createdBy: 'user',
+            },
+          ],
+        },
+      ]),
+    ).not.toContain('Create invoice');
   },
 );

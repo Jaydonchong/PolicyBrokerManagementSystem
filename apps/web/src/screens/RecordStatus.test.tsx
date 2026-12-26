@@ -43,7 +43,18 @@ describe('resource status', () => {
       kind: 'invoices',
       name: 'Invoice',
       reference: 'I1',
-      paidDate: '2026-12-15',
+      amount: 10,
+      payments: [
+        {
+          id: 'p',
+          reference: 'P1',
+          remarks: '',
+          amount: 10,
+          paidBy: 'Customer',
+          createdDate: '2026-12-15',
+          createdBy: 'user',
+        },
+      ],
       items: [
         {
           id: 'item',
@@ -58,12 +69,11 @@ describe('resource status', () => {
     const markup = renderToStaticMarkup(
       <RecordDetails record={quote} records={[quote, invoice]} {...callbacks} />,
     );
-    expect(markup).toContain(
-      '<dt>Status</dt><dd><span class="q-status q-status-success">Paid</span></dd>',
-    );
+    const backRow = markup.split('<div class="record-back-row">')[1].split('</div>')[0];
+    expect(backRow).toContain('<span class="q-status q-status-success">Paid</span>');
   });
 
-  it('shows the calculated status as a field inside the detail container', () => {
+  it('shows the calculated policy status beside the back button', () => {
     const record: InsuranceRecord = {
       id: 'policy-1',
       kind: 'policies',
@@ -79,9 +89,9 @@ describe('resource status', () => {
     );
     const details = markup.match(/<dl\b[^>]*>(.*?)<\/dl>/)?.[1] ?? '';
 
-    expect(details).toContain(
-      '<dt>Status</dt><dd><span class="q-status q-status-success">Effective</span></dd>',
-    );
+    const backRow = markup.split('<div class="record-back-row">')[1].split('</div>')[0];
+    expect(backRow).toContain('<span class="q-status q-status-success">Effective</span>');
+    expect(details).not.toContain('<dt>Status</dt>');
   });
 
   it('shows one derived status for invoices', () => {
@@ -90,16 +100,26 @@ describe('resource status', () => {
       kind: 'invoices',
       name: 'Cargo invoice',
       reference: 'INV-001',
-      paidDate: '2026-12-10',
+      amount: 10,
+      payments: [
+        {
+          id: 'p',
+          reference: 'P1',
+          remarks: '',
+          amount: 10,
+          paidBy: 'Customer',
+          createdDate: '2026-12-10',
+          createdBy: 'user',
+        },
+      ],
     };
     const markup = renderToStaticMarkup(
       <RecordDetails record={record} records={[record]} {...callbacks} />,
     );
     const details = markup.match(/<dl\b[^>]*>(.*?)<\/dl>/)?.[1] ?? '';
 
-    expect(details.match(/<dt>Status<\/dt>/g)).toHaveLength(1);
-    expect(details).toContain(
-      '<dt>Status</dt><dd><span class="q-status q-status-success">Paid</span></dd>',
-    );
+    const backRow = markup.split('<div class="record-back-row">')[1].split('</div>')[0];
+    expect(details).not.toContain('<dt>Status</dt>');
+    expect(backRow).toContain('<span class="q-status q-status-success">Paid</span>');
   });
 });

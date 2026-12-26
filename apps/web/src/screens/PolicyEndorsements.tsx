@@ -1,7 +1,8 @@
-import { StatusBadge, TableList, type TableColumn } from '@qbe/ui';
+import { StatusBadge, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
+import { ResourceTable } from './ResourceTable';
 import { fieldsByKind } from '../data/fields';
 import {
   endorsablePolicyFields,
@@ -88,7 +89,8 @@ export function PolicyEndorsements({
   return (
     <section className="section-heading">
       <h2>Endorsements</h2>
-      <TableList
+      <ResourceTable
+        queryPrefix="endorsements."
         rows={endorsements}
         columns={columns}
         rowKey={(record) => record.id}

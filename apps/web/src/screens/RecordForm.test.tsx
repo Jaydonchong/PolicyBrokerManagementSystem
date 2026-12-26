@@ -6,6 +6,43 @@ import { defaultOptionValues } from '../data/optionValues';
 import { createSeedData } from '../data/seed';
 import { RecordForm } from './RecordForm';
 
+it.each(['customers', 'companies', 'suppliers'] as const)(
+  'limits the %s reference ID input to 12 characters',
+  (kind) => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind={kind}
+        records={data.records}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+        embedded
+      />,
+    );
+    expect(markup).toMatch(/<input[^>]*maxLength="12"/i);
+  },
+);
+
+it('offers a preset chip color when creating a company', () => {
+  const data = createSeedData();
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="companies"
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+      embedded
+    />,
+  );
+  expect(markup).toContain('aria-label="Chip color"');
+  expect(markup).toContain('q-value-chip-blue q-color-solid');
+  expect(markup).toMatch(
+    /class="directory-name-field"><button[^>]*aria-label="Chip color"[^>]*>.*?<\/button><input/,
+  );
+});
+
 it('groups related fields and uses three description rows when creating a policy', () => {
   const data = createSeedData();
   const markup = renderToStaticMarkup(
@@ -203,10 +240,10 @@ it('inherits the insurance class, customer, company and supplier for a renewal',
     'value="Selat Marine Logistics Sdn. Bhd. · 01JGFJJZ02HX85VCVRG7NNGKYS · CUST-001"',
   );
   expect(markup).toContain(
-    '<strong>Harborline Brokers Sdn. Bhd.</strong><small class="q-resource-id">01JGFJJZ04Y9F4A38NBBM0GHA6</small><small>CO-001</small>',
+    '<strong>Harborline Brokers Sdn. Bhd.</strong><small class="q-resource-id">01JGFJJZ04Y9F4A38NBBM0GHA6</small><small>Harborline</small>',
   );
   expect(markup).toContain(
-    '<strong>Meridian General Insurance</strong><small class="q-resource-id">01JGFJJZ06RZ9YSDBSA2D7J31P</small><small>SUP-001</small>',
+    '<strong>Meridian General Insurance</strong><small class="q-resource-id">01JGFJJZ06RZ9YSDBSA2D7J31P</small><small>MeridianGI</small>',
   );
 });
 
@@ -476,12 +513,15 @@ describe('record relationship selectors', () => {
         onCancel: () => {},
       }),
     );
-    for (const record of [company, supplier, user]) {
+    for (const record of [company, supplier]) {
       expect(markup).toContain(
         `<strong>${record.name}</strong><small class="q-resource-id">${record.id}</small><small>${record.reference}</small>`,
       );
     }
-    expect(markup).toContain(`<small>@${user.alias}</small>`);
+    expect(markup).toContain(`<strong>${user.name}</strong><small>@${user.alias}</small>`);
+    expect(markup).not.toContain(
+      `<strong>${user.name}</strong><small class="q-resource-id">${user.id}</small>`,
+    );
   });
 
   it('shows the selected root policy name, ID and reference ID in a searchable input', () => {

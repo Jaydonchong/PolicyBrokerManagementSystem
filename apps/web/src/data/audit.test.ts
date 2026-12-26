@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { auditRecordUpdate, recordAudit } from './audit';
+import type { InsuranceRecord } from './model';
+
+const policy: InsuranceRecord = {
+  id: 'policy-1',
+  kind: 'policies',
+  name: 'Motor',
+  reference: 'P-1',
+};
+
+describe('record audit', () => {
+  it('records the previous and new values of edited fields', () => {
+    const event = recordAudit(policy, { ...policy, name: 'Fleet' }, 'user-1');
+    expect(event).toMatchObject({
+      resourceId: 'policy-1',
+      userId: 'user-1',
+      event: 'Edited',
+      changes: [{ field: 'Name', old: 'Motor', new: 'Fleet' }],
+    });
+  });
+});
+
+it('records cancellation remarks and document changes separately', () => {
+  const quote: InsuranceRecord = { ...policy, kind: 'quotes' };
+  const events = auditRecordUpdate(
+    quote,
+    {
+      ...quote,
+      cancellationDate: '2026-12-26',
+      cancellationRemarks: 'Customer requested cancellation',
+      documents: [
+        {
+          id: 'doc-1',
+          name: 'Request.pdf',
+          kind: 'application/pdf',
+          sizeBytes: 10,
+          addedAt: '2026-12-26',
+        },
+      ],
+    },
+    'user-1',
+  );
+  expect(events.map(({ event, details }) => ({ event, details }))).toEqual([
+    { event: 'Documents uploaded', details: 'Request.pdf' },
+    { event: 'Cancelled', details: 'Customer requested cancellation' },
+  ]);
+});
+
+it('records removed documents and secured quotes', () => {
+  const quote: InsuranceRecord = {
+    ...policy,
+    kind: 'quotes',
+    documents: [
+      {
+        id: 'doc-1',
+        name: 'Terms.pdf',
+        kind: 'application/pdf',
+        sizeBytes: 10,
+        addedAt: '2026-12-26',
+      },
+    ],
+  };
+  const events = auditRecordUpdate(
+    quote,
+    { ...quote, documents: [], securedDate: '2026-12-26' },
+    'user-1',
+  );
+  expect(events.map(({ event, details }) => ({ event, details }))).toEqual([
+    { event: 'Documents removed', details: 'Terms.pdf' },
+    { event: 'Secured', details: undefined },
+  ]);
+});
+
+it('records a payment on the invoice', () => {
+  const invoice: InsuranceRecord = { ...policy, kind: 'invoices' };
+  const events = auditRecordUpdate(
+    invoice,
+    {
+      ...invoice,
+      payments: [
+        {
+          id: 'pay-1',
+          reference: 'PAY-1',
+          remarks: '',
+          amount: 10,
+          paidBy: 'Customer',
+          createdDate: '2026-12-26',
+          createdBy: 'user-1',
+        },
+      ],
+    },
+    'user-1',
+  );
+  expect(events).toEqual([
+    expect.objectContaining({
+      resourceId: 'policy-1',
+      event: 'Payment created',
+      details: 'PAY-1',
+    }),
+  ]);
+});

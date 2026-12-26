@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@qbe/ui": "0.1.0",
+    "fflate": "^0.8.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.8",

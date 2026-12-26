@@ -18,6 +18,17 @@ select,
 textarea {
   font: inherit;
 }
+.q-field textarea {
+  width: 100%;
+  height: calc(3lh + 16px);
+  padding: 7px 9px;
+  border: 1px solid var(--q-line);
+  border-radius: 5px;
+  background: var(--q-paper);
+  color: var(--q-ink);
+  resize: none;
+  overflow-y: auto;
+}
 button {
   cursor: pointer;
 }
@@ -102,6 +113,75 @@ a {
 }
 .nav-actions {
   margin-left: auto;
+}
+.nav-user {
+  position: relative;
+  flex: none;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.nav-user summary {
+  display: grid;
+  padding: 6px 20px 6px 8px;
+  border-radius: var(--q-radius);
+  cursor: pointer;
+  list-style: none;
+}
+.nav-user summary::-webkit-details-marker {
+  display: none;
+}
+.nav-user summary::after {
+  position: absolute;
+  right: 6px;
+  top: 16px;
+  content: '⌄';
+}
+.nav-user summary:hover,
+.nav-user[open] summary {
+  background: var(--q-soft);
+}
+.nav-user span {
+  color: var(--q-muted);
+}
+.nav-user-dropdown {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  min-width: 130px;
+  padding: 4px;
+  border: 1px solid var(--q-line);
+  border-radius: var(--q-radius);
+  background: var(--q-paper);
+  box-shadow: 0 4px 12px #18212b20;
+}
+.nav-user-dropdown button {
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--q-radius);
+  background: transparent;
+  color: var(--q-ink);
+  text-align: left;
+}
+.nav-user-dropdown button:hover {
+  background: var(--q-soft);
+}
+.login-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 16px;
+}
+.login-panel {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 360px);
+  padding: 24px;
+}
+.login-form {
+  display: grid;
+  gap: 12px;
 }
 .eyebrow,
 .filter-label {
@@ -229,6 +309,41 @@ a {
 }
 .notice {
   margin-top: 14px;
+}
+.save-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 4px 8px 4px 16px;
+  border: 1px solid currentColor;
+  border-radius: var(--q-radius);
+  background: var(--q-success-background);
+  color: var(--q-success-text);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 12%);
+}
+.save-toast svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.save-toast button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--q-radius);
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
 }
 .range-filter {
   display: grid;
@@ -575,6 +690,10 @@ a {
     flex: 1 1 100%;
     flex-wrap: wrap;
     overflow: visible;
+    order: 1;
+  }
+  .nav-user {
+    margin-left: auto;
   }
   .nav-group {
     flex: 0 1 auto;

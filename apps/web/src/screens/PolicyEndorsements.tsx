@@ -105,6 +105,13 @@ export function PolicyEndorsements({
         emptyMessage="No endorsements linked to this policy."
         searchFields={[(record) => record.name, (record) => record.reference, changeLabels]}
       />
+      {!!endorsements.length && (
+        <small className="q-muted">
+          <a href="https://www.flaticon.com/free-icon/arrow-down_9053032">
+            Arrow Down icon by icon wind on Flaticon
+          </a>
+        </small>
+      )}
     </section>
   );
 }

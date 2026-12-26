@@ -21,12 +21,10 @@
 .q-table-detail-caret {
   width: 1.5rem;
   height: 1.5rem;
-  fill: currentColor;
-  transform: rotate(-90deg);
 }
 
 .q-table-detail-toggle[aria-expanded='true'] .q-table-detail-caret {
-  transform: none;
+  transform: rotate(180deg);
 }
 
 .q-column-picker {

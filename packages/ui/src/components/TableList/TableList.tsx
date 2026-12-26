@@ -345,10 +345,17 @@ export function TableList<T>({
                         >
                           <svg
                             className="q-table-detail-caret"
-                            viewBox="0 0 24 24"
+                            viewBox="96 144 320 224"
                             aria-hidden="true"
                           >
-                            <path d="M4 8h16l-8 9z" />
+                            <path
+                              d="m128 192 128 128 128-128"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="42"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
                           </svg>
                         </button>
                       </td>

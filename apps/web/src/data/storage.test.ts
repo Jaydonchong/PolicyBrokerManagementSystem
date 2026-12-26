@@ -55,7 +55,14 @@ describe('option values in browser storage', () => {
     const { records } = createSeedData();
     expect(
       records
-        .filter((record) => ['companies', 'suppliers'].includes(record.kind))
+        .filter((record) =>
+          [
+            'Harborline Brokers Sdn. Bhd.',
+            'Straits Cover Services Sdn. Bhd.',
+            'Meridian General Insurance',
+            'Beacon Takaful',
+          ].includes(record.name),
+        )
         .map(({ name, reference }) => [name, reference]),
     ).toEqual([
       ['Harborline Brokers Sdn. Bhd.', 'Harborline'],

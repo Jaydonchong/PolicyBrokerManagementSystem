@@ -147,6 +147,7 @@ export interface PrototypeData {
   records: InsuranceRecord[];
   auditEvents?: AuditEvent[];
   additionalUsersSeeded?: boolean;
+  expandedSamplesSeeded?: boolean;
   optionValues: OptionValues;
   insuranceClassColors?: InsuranceClassColors;
   followUpOptions: string[];

@@ -2,6 +2,7 @@ import { DEFAULT_POLICY_RENEWABILITY, type InsuranceRecord, type PrototypeData }
 import { defaultOptionValues } from './optionValues';
 import { currentUser, jaydonUser, mayaUser } from './currentUser';
 import { repairCreationMetadata } from './creationMetadata';
+import { createExpandedSamples } from './seedScenarios';
 
 export const seedReferenceUpdates = [
   { kind: 'companies', previous: ['CO-001'], reference: 'Harborline' },
@@ -536,8 +537,11 @@ const records: InsuranceRecord[] = [
 ];
 
 export function createSeedData(): PrototypeData {
+  const expanded = createExpandedSamples();
   return {
-    records: repairCreationMetadata(structuredClone(records)),
+    records: [...repairCreationMetadata(structuredClone(records)), ...expanded.records],
+    auditEvents: expanded.auditEvents,
+    expandedSamplesSeeded: true,
     additionalUsersSeeded: true,
     optionValues: defaultOptionValues(),
     followUpOptions: ['Follow up next year', 'Waiting for client', 'Not proceeding'],

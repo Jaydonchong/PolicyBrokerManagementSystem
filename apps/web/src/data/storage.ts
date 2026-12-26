@@ -11,6 +11,7 @@ import { defaultOptionValues, optionKeys, type OptionValues } from './optionValu
 import { currentUser, isMockUserId, mockLoginUsers } from './currentUser';
 import { invoiceTotal } from './invoiceAmounts';
 import { repairCreationMetadata } from './creationMetadata';
+import { addExpandedSamples } from './seedScenarios';
 
 const STORAGE_KEY = 'qbe-insurance-prototype-v1';
 
@@ -45,8 +46,9 @@ export function loadPrototypeData(): PrototypeData {
       const records = repairCreationMetadata(migratedData.records);
       const migrated =
         records === migratedData.records ? migratedData : { ...migratedData, records };
-      if (migrated !== normalized) savePrototypeData(migrated);
-      return migrated;
+      const withExpandedSamples = addExpandedSamples(migrated);
+      if (withExpandedSamples !== normalized) savePrototypeData(withExpandedSamples);
+      return withExpandedSamples;
     }
   } catch {
     // Storage may be unavailable or contain an invalid value.

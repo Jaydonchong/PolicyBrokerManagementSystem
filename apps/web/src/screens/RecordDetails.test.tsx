@@ -4,6 +4,31 @@ import { createSeedData } from '../data/seed';
 import type { InsuranceRecord } from '../data/model';
 import { RecordDetails } from './RecordDetails';
 
+it('shows a secondary wrench button for creating policy endorsements', () => {
+  const policy: InsuranceRecord = {
+    id: 'policy',
+    kind: 'policies',
+    name: 'Cargo cover',
+    reference: 'POL-1',
+  };
+  const markup = renderToStaticMarkup(
+    <RecordDetails
+      record={policy}
+      records={[policy]}
+      onEdit={() => {}}
+      onCreateEndorsement={() => {}}
+      onDelete={() => {}}
+      onBack={() => {}}
+      onViewRecord={() => {}}
+      onRemoveDocument={() => {}}
+      onDownloadDocument={() => {}}
+    />,
+  );
+  expect(markup).toMatch(
+    /<button class="q-button record-endorsement-button"[^>]*aria-label="Create endorsement"[^>]*data-tooltip="Create endorsement"><svg/,
+  );
+});
+
 it('shows Renew only for renewable policies', () => {
   const { records } = createSeedData();
   const policy = records.find((record) => record.kind === 'policies')!;
@@ -22,11 +47,11 @@ it('shows Renew only for renewable policies', () => {
       />,
     );
 
-  expect(details('Renewable')).toContain('>Renew</button>');
+  expect(details('Renewable')).toContain('aria-label="Renew"');
   expect(details('Renewable')).toMatch(
-    /<button[^>]*><span class="policy-renewal-arrows" aria-hidden="true"><\/span>Renew<\/button>/,
+    /<button[^>]*><span class="policy-renewal-arrows" aria-hidden="true"><\/span><\/button>/,
   );
-  expect(details('Non-renewable')).not.toContain('>Renew</button>');
+  expect(details('Non-renewable')).not.toContain('aria-label="Renew"');
 });
 
 it('hides Renew when a later policy shares the policy root', () => {
@@ -57,7 +82,7 @@ it('hides Renew when a later policy shares the policy root', () => {
       onDownloadDocument={() => {}}
     />,
   );
-  expect(markup).not.toContain('>Renew</button>');
+  expect(markup).not.toContain('aria-label="Renew"');
 });
 
 describe('Invoice items', () => {

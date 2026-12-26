@@ -1,0 +1,17 @@
+.screen-heading .record-details-actions .q-button {
+  position: relative;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.screen-heading .record-details-actions .q-button svg,
+.screen-heading .record-details-actions .policy-renewal-arrows {
+  width: 17px;
+  height: 17px;
+}
+
+.record-details-actions .q-button.record-endorsement-button {
+  background: var(--q-soft);
+  color: var(--q-accent);
+}

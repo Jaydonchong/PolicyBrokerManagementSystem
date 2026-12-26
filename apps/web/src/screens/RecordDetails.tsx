@@ -9,6 +9,7 @@ import { PolicyEndorsements } from './PolicyEndorsements';
 import { PolicyRenewalArrows } from './PolicyRenewalIndicator';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { Records } from './Records';
+import './RecordDetailsActions.css';
 import {
   entityLabels,
   canCreateInvoice,
@@ -60,7 +61,7 @@ export function RecordDetails({
           </span>
           <h1>{record.name}</h1>
         </div>
-        <div className="heading-actions">
+        <div className="heading-actions record-details-actions">
           <button className="q-button" type="button" onClick={onDelete}>
             Delete
           </button>
@@ -70,16 +71,29 @@ export function RecordDetails({
             </button>
           )}
           {record.kind === 'policies' && onCreateEndorsement && (
-            <button className="q-button" type="button" onClick={onCreateEndorsement}>
-              Create endorsement
+            <button
+              className="q-button record-endorsement-button"
+              type="button"
+              aria-label="Create endorsement"
+              data-tooltip="Create endorsement"
+              onClick={onCreateEndorsement}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z" />
+              </svg>
             </button>
           )}
           {record.kind === 'policies' &&
             policyRenewalStatus(record, records) === 'Renewable' &&
             onRenew && (
-              <button className="q-button" type="button" onClick={onRenew}>
+              <button
+                className="q-button"
+                type="button"
+                aria-label="Renew"
+                data-tooltip="Renew"
+                onClick={onRenew}
+              >
                 <PolicyRenewalArrows />
-                Renew
               </button>
             )}
           <button className="q-button q-primary" type="button" onClick={onEdit}>

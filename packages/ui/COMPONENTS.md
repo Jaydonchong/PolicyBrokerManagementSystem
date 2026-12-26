@@ -56,6 +56,7 @@ Components receive values and report changes through callbacks where applicable.
   Set `showToolbar` to `false` to omit the table toolbar.
   Set a column's `ariaLabel` to name a header without visible text.
   Supply `onRowClick` to open a row when clicking outside its interactive controls.
+  Supply `rowDetails` with a heading, per-row label and render function to add expandable details below each row.
   Set `align` on a column to align the column header and cells together.
   Set `tone` to `warning`, `success` or `danger` to tint the column header and cells.
   Set a column's `fixedWidth` to keep its width constant while a remaining column absorbs extra space.

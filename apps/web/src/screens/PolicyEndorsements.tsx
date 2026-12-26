@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
 import { ResourceTable } from './ResourceTable';
+import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { fieldsByKind } from '../data/fields';
 import {
   endorsablePolicyFields,
@@ -94,6 +95,11 @@ export function PolicyEndorsements({
         rows={endorsements}
         columns={columns}
         rowKey={(record) => record.id}
+        rowDetails={{
+          heading: 'Endorsement changes',
+          label: (record) => `changes for ${record.name}`,
+          render: (record) => <PolicyChangeDiff changes={record.change} records={records} />,
+        }}
         visibleKeys={visibleKeys}
         onVisibleKeysChange={setVisibleKeys}
         emptyMessage="No endorsements linked to this policy."

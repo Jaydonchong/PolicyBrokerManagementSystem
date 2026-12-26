@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createSeedData } from '../data/seed';
 import type { InsuranceRecord } from '../data/model';
 import { RecordDetails } from './RecordDetails';
+import { PolicyEndorsements } from './PolicyEndorsements';
 
 describe('Policy endorsements', () => {
   it('lists only linked endorsements in descending effective date order', () => {
@@ -60,4 +61,22 @@ describe('Policy endorsements', () => {
     expect(markup.indexOf('Newer change')).toBeLessThan(markup.indexOf('Older change'));
     expect(markup).toContain('01/11/2026');
   });
+});
+
+it('starts endorsement changes collapsed behind a named control in the first column', () => {
+  const endorsement: InsuranceRecord = {
+    id: 'endorsement',
+    kind: 'endorsements',
+    name: 'Cargo limit update',
+    reference: 'END-1',
+    policyId: 'policy',
+    change: { policyNumber: { old: 'POL-1', new: 'POL-2' } },
+  };
+  const markup = renderToStaticMarkup(
+    <PolicyEndorsements policyId="policy" records={[endorsement]} onViewRecord={() => {}} />,
+  );
+
+  expect(markup).toMatch(/<thead><tr><th[^>]*aria-label="Endorsement changes"/);
+  expect(markup).toContain('aria-label="Show changes for Cargo limit update"');
+  expect(markup).toContain('aria-expanded="false"');
 });

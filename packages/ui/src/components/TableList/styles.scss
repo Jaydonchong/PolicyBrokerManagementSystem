@@ -2,6 +2,19 @@
   min-width: 0;
 }
 
+.q-table-detail-toggle-cell {
+  width: 4.5rem;
+}
+
+.q-table-detail-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
 .q-column-picker {
   position: relative;
 }

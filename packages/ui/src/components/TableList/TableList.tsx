@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { TextFilter } from '../TextFilter/TextFilter';
 import './styles.scss';
 
@@ -20,6 +20,7 @@ export interface TableListProps<T> {
   columns: TableColumn<T>[];
   rowKey: (row: T) => string;
   onRowClick?: (row: T) => void;
+  rowDetails?: { heading: string; label: (row: T) => string; render: (row: T) => ReactNode };
   visibleKeys: string[];
   onVisibleKeysChange: (keys: string[]) => void;
   emptyMessage: string;
@@ -40,6 +41,7 @@ export function TableList<T>({
   columns,
   rowKey,
   onRowClick,
+  rowDetails,
   visibleKeys,
   onVisibleKeysChange,
   emptyMessage,
@@ -53,9 +55,11 @@ export function TableList<T>({
   showToolbar = true,
 }: TableListProps<T>) {
   const filterPanelId = useId();
+  const detailsId = useId();
   const filterButton = useRef<HTMLButtonElement>(null);
   const filterPanel = useRef<HTMLDivElement>(null);
   const [showColumns, setShowColumns] = useState(false);
+  const [expandedRows, setExpandedRows] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [localQuery, setLocalQuery] = useState('');
   const query = searchValue ?? localQuery;
@@ -88,7 +92,7 @@ export function TableList<T>({
   const hasFixedColumns = visible.some((column) => column.fixedWidth);
   const flexibleColumn = visible.find((column) => !column.fixedWidth);
   const tableMinWidth = hasFixedColumns
-    ? `calc(${visible.map((column) => column.fixedWidth ?? column.minWidth ?? '8rem').join(' + ')})`
+    ? `calc(${rowDetails ? '4.5rem + ' : ''}${visible.map((column) => column.fixedWidth ?? column.minWidth ?? '8rem').join(' + ')})`
     : undefined;
   const sortValue = columns.find((column) => column.key === sort?.key)?.sortValue;
   const sortedRows =
@@ -121,6 +125,11 @@ export function TableList<T>({
       visibleKeys.includes(key)
         ? visibleKeys.filter((item) => item !== key)
         : [...visibleKeys, key],
+    );
+  }
+  function toggleRow(key: string) {
+    setExpandedRows((current) =>
+      current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
     );
   }
   return (
@@ -243,6 +252,7 @@ export function TableList<T>({
         >
           {hasFixedColumns && (
             <colgroup>
+              {rowDetails && <col style={{ width: '4.5rem' }} />}
               {visible.map((column) => (
                 <col
                   key={column.key}
@@ -257,6 +267,7 @@ export function TableList<T>({
           )}
           <thead>
             <tr>
+              {rowDetails && <th scope="col" aria-label={rowDetails.heading} />}
               {visible.map((column) => (
                 <th
                   scope="col"
@@ -293,32 +304,61 @@ export function TableList<T>({
             </tr>
           </thead>
           <tbody>
-            {sortedRows.map((row) => (
-              <tr
-                key={rowKey(row)}
-                className={onRowClick ? 'q-table-clickable-row' : undefined}
-                onClick={
-                  onRowClick
-                    ? (event) => {
-                        const target = event.target;
-                        if (!(target instanceof Element)) return;
-                        if (
-                          target.closest('a, button, input, select, textarea, label, [popover]')
-                        ) {
-                          return;
-                        }
-                        onRowClick(row);
-                      }
-                    : undefined
-                }
-              >
-                {visible.map((column) => (
-                  <td key={column.key} data-tone={column.tone} style={{ textAlign: column.align }}>
-                    {column.render(row)}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {sortedRows.map((row) => {
+              const key = rowKey(row);
+              const isExpanded = expandedRows.includes(key);
+              const detailId = `${detailsId}-${encodeURIComponent(key)}`;
+              return (
+                <Fragment key={key}>
+                  <tr
+                    className={onRowClick ? 'q-table-clickable-row' : undefined}
+                    onClick={
+                      onRowClick
+                        ? (event) => {
+                            const target = event.target;
+                            if (!(target instanceof Element)) return;
+                            if (
+                              target.closest('a, button, input, select, textarea, label, [popover]')
+                            ) {
+                              return;
+                            }
+                            onRowClick(row);
+                          }
+                        : undefined
+                    }
+                  >
+                    {rowDetails && (
+                      <td className="q-table-detail-toggle-cell">
+                        <button
+                          type="button"
+                          className="q-link-button q-table-detail-toggle"
+                          aria-label={`${isExpanded ? 'Hide' : 'Show'} ${rowDetails.label(row)}`}
+                          aria-expanded={isExpanded}
+                          aria-controls={detailId}
+                          onClick={() => toggleRow(key)}
+                        >
+                          <span aria-hidden="true">{isExpanded ? '▾' : '▸'}</span>
+                        </button>
+                      </td>
+                    )}
+                    {visible.map((column) => (
+                      <td
+                        key={column.key}
+                        data-tone={column.tone}
+                        style={{ textAlign: column.align }}
+                      >
+                        {column.render(row)}
+                      </td>
+                    ))}
+                  </tr>
+                  {rowDetails && (
+                    <tr id={detailId} hidden={!isExpanded}>
+                      <td colSpan={visible.length + 1}>{isExpanded && rowDetails.render(row)}</td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>

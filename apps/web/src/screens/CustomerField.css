@@ -1,18 +1,22 @@
 .customer-picker-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: 5px 8px;
   min-width: 0;
 }
 
 .customer-picker-row .q-picker {
-  flex: 1;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
 }
 
 .customer-create {
   width: 38px;
   padding: 0;
-  flex: none;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
 }
 
 .customer-field-open {

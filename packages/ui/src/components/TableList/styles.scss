@@ -19,8 +19,8 @@
 }
 
 .q-table-detail-caret {
-  width: 1rem;
-  height: 1rem;
+  width: var(--q-button-icon-size);
+  height: var(--q-button-icon-size);
 }
 
 .q-table-detail-toggle[aria-expanded='true'] .q-table-detail-caret {

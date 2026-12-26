@@ -16,6 +16,7 @@
   --q-danger-background: #fbe9e7;
   --q-danger-text: #8a2b20;
   --q-radius: 6px;
+  --q-button-icon-size: 17px;
 }
 
 .q-surface,
@@ -142,8 +143,8 @@
   cursor: pointer;
 }
 .q-button svg {
-  width: 17px;
-  height: 17px;
+  width: var(--q-button-icon-size);
+  height: var(--q-button-icon-size);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;

@@ -345,7 +345,7 @@ export function TableList<T>({
                         >
                           <svg
                             className="q-table-detail-caret"
-                            viewBox="96 144 320 224"
+                            viewBox="64 64 384 384"
                             aria-hidden="true"
                           >
                             <path

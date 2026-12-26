@@ -19,7 +19,7 @@ export function RecordActions({
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [position, setPosition] = useState({ top: 0, left: 0, transformOrigin: 'top right' });
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -63,15 +63,14 @@ export function RecordActions({
   ) {
     const width = 180;
     const height = hasCreateInvoice ? 132 : 94;
+    const opensBelow = rect.bottom + height + 8 <= window.innerHeight;
     return {
       left: Math.max(
         8,
         Math.min(atPointer ? rect.left : rect.right - width, window.innerWidth - width - 8),
       ),
-      top:
-        rect.bottom + height + 8 <= window.innerHeight
-          ? rect.bottom + 4
-          : Math.max(8, rect.top - height - 4),
+      top: opensBelow ? rect.bottom + 4 : Math.max(8, rect.top - height - 4),
+      transformOrigin: `${opensBelow ? 'top' : 'bottom'} ${atPointer ? 'left' : 'right'}`,
     };
   }
 

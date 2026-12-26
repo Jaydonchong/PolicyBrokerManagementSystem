@@ -30,6 +30,30 @@
   color: var(--q-ink);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .q-menu.record-actions-menu {
+    opacity: 0;
+    transform: scale(0.98);
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+
+  .q-menu.record-actions-menu:popover-open {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .q-menu.record-actions-menu:popover-open {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+}
+
 .record-actions-menu a,
 .record-actions-menu button {
   display: flex;

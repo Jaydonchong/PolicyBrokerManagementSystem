@@ -1,5 +1,6 @@
 .q-date-field {
   position: relative;
+  width: min(290px, 100%);
 }
 .q-date-control:focus-within {
   outline: 3px solid var(--q-focus);
@@ -50,7 +51,7 @@
   stroke-linejoin: round;
 }
 .q-calendar {
-  width: min(290px, calc(100vw - 32px));
+  width: 100%;
   min-width: 0;
   padding: 12px;
 }

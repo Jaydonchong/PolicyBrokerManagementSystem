@@ -38,6 +38,7 @@ Components receive values and report changes through callbacks where applicable.
   Select all selects every supplied option, including options outside the current search.
   Clear all removes every selection.
 - `DatePicker` displays and accepts DD/MM/YYYY and emits YYYY-MM-DD or `null`.
+  The input and calendar share a width of 290px, shrinking to fit narrower containers.
 - `DateRangePicker` accepts `from` and `to` dates.
   The `quick.forward`, `quick.backward` and `quick.current` booleans control the presets shown inside the calendar.
   Supply `today` to make preset calculations deterministic.

@@ -4,23 +4,25 @@ Import components and TypeScript types from `@qbe/ui`.
 Import `@qbe/ui/styles.scss` once in the application entry point.
 Components receive values and report changes through callbacks where applicable.
 
-| Component                                                                                                                          | Purpose                                                             | Key props                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`TextFilter`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TextFilter/TextFilter.tsx)                         | Search input for filtering records.                                 | `label`, `value`, `onChange`                                                      |
-| [`Select`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Select/Select.tsx)                                     | Single selection for options or relationships.                      | `label`, `options`, `value`, `onChange`, `searchable`, `display`                  |
-| [`MultiSelect`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/MultiSelect/MultiSelect.tsx)                      | Select multiple options as chips.                                   | `label`, `options`, `value`, `onChange`, `searchable`                             |
-| [`DatePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DatePicker/DatePicker.tsx)                         | Type a date or select a date from a calendar.                       | `label`, `value`, `onChange`, `renderFooter`                                      |
-| [`DateRangePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DateRangePicker/DateRangePicker.tsx)          | Select a date range in a calendar popover with quick ranges.        | `value`, `onChange`, `quick`, `today`                                             |
-| [`TableList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TableList/TableList.tsx)                            | Render records with field visibility and filters.                   | `rows`, `columns`, `rowKey`, `visibleKeys`, `onVisibleKeysChange`, `emptyMessage` |
-| [`SubmissionForm`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/SubmissionForm/SubmissionForm.tsx)             | Render a form around caller-provided fields and submission actions. | `title`, `values`, `errors`, `onSubmit`, `onCancel`, `children`                   |
-| [`EnumEditor`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/EnumEditor/EnumEditor.tsx)                         | Add and remove configurable option values.                          | `options`, `onAdd`, `onRemove`                                                    |
-| [`StatusBadge`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/StatusBadge/StatusBadge.tsx)                      | Display a status with a semantic tone.                              | `label`, `tone`                                                                   |
-| [`Banner`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Banner/Banner.tsx)                                     | Display an informational, warning or error message.                 | `variant`, `title`, `subtext`, `action`                                           |
-| [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)                   | Display document metadata and add, download or remove documents.    | `documents`, `onAdd`, `onDownload`, `onRemove`                                    |
-| [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                                  | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                        |
-| [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)             | Display a line or bar chart with a data table.                      | `title`, `kind`, `points`                                                         |
-| [`Dialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Dialog/Dialog.tsx)                                     | Display a modal or mobile bottom drawer.                            | `open`, `onOpenChange`, `title`, `description`, `children`, `footer`, `className` |
-| [`ConfirmationDialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ConfirmationDialog/ConfirmationDialog.tsx) | Confirm a destructive action in a modal or mobile bottom drawer.    | `open`, `onOpenChange`, `title`, `description`, `confirmLabel`, `onConfirm`       |
+| Component                                                                                                                          | Purpose                                                             | Key props                                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [`TextFilter`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TextFilter/TextFilter.tsx)                         | Search input for filtering records.                                 | `label`, `value`, `onChange`, `variant`                                                                            |
+| [`Select`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Select/Select.tsx)                                     | Single selection for options or relationships.                      | `label`, `options`, `value`, `onChange`, `searchable`, `display`                                                   |
+| [`MultiSelect`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/MultiSelect/MultiSelect.tsx)                      | Select multiple options as chips.                                   | `label`, `options`, `value`, `onChange`, `searchable`                                                              |
+| [`DatePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DatePicker/DatePicker.tsx)                         | Type a date or select a date from a calendar.                       | `label`, `value`, `onChange`, `renderFooter`                                                                       |
+| [`DateRangePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DateRangePicker/DateRangePicker.tsx)          | Select a date range in a calendar popover with quick ranges.        | `value`, `onChange`, `quick`, `today`                                                                              |
+| [`TableList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TableList/TableList.tsx)                            | Render records with field visibility and filters.                   | `rows`, `columns`, `rowKey`, `visibleKeys`, `onVisibleKeysChange`, `emptyMessage`, `searchValue`, `onSearchChange` |
+| [`SubmissionForm`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/SubmissionForm/SubmissionForm.tsx)             | Render a form around caller-provided fields and submission actions. | `title`, `values`, `errors`, `onSubmit`, `onCancel`, `children`                                                    |
+| [`EnumEditor`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/EnumEditor/EnumEditor.tsx)                         | Add and remove configurable option values.                          | `options`, `onAdd`, `onRemove`                                                                                     |
+| [`StatusBadge`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/StatusBadge/StatusBadge.tsx)                      | Display a status with a semantic tone.                              | `label`, `tone`                                                                                                    |
+| [`ValueChip`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ValueChip/ValueChip.tsx)                            | Display a value with a preset color and optional details popover.   | `label`, `color`, `variant`, `detailsTitle`, `details`, `popoverContent`, `onView`                                 |
+| [`ChipColorSelect`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ValueChip/ValueChip.tsx)                      | Select a chip color from a square picker.                           | `label`, `value`, `onChange`, `variant`                                                                            |
+| [`Banner`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Banner/Banner.tsx)                                     | Display an informational, warning or error message.                 | `variant`, `title`, `subtext`, `action`                                                                            |
+| [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)                   | Display document metadata and add, download or remove documents.    | `documents`, `headingLevel`, `onAdd`, `onDownloadAll`, `onDownload`, `onRemove`                                    |
+| [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                                  | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                                                         |
+| [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)             | Display a line or bar chart with a data table.                      | `title`, `kind`, `points`                                                                                          |
+| [`Dialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Dialog/Dialog.tsx)                                     | Display a modal or mobile bottom drawer.                            | `open`, `onOpenChange`, `title`, `description`, `children`, `footer`, `className`                                  |
+| [`ConfirmationDialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ConfirmationDialog/ConfirmationDialog.tsx) | Confirm a destructive action in a modal or mobile bottom drawer.    | `open`, `onOpenChange`, `title`, `description`, `confirmLabel`, `onConfirm`                                        |
 
 ## Component behavior
 
@@ -36,6 +38,7 @@ Components receive values and report changes through callbacks where applicable.
 - `MultiSelect` toggles options on selection.
   Inputs show up to three chips and a remaining count.
   Type in the input to search option labels when `searchable` is enabled.
+  Supply `renderOption` to render non-interactive content in options and selected values.
   Select all selects every supplied option, including options outside the current search.
   Clear all removes every selection.
 - `DatePicker` displays and accepts DD/MM/YYYY and emits YYYY-MM-DD or `null`.
@@ -47,9 +50,15 @@ Components receive values and report changes through callbacks where applicable.
 - Select two calendar dates and use Apply, or select a quick range to apply immediately.
 - The calendar shows one month on narrow screens and two months on wider screens.
 - `TableList` uses `TableColumn<T>` render functions.
+  Supply `searchValue` and `onSearchChange` to control the search input.
+  Set `showColumnPicker` to `false` to hide the visible fields control.
+  Set `surface` to `false` to omit the table surface.
+  Set `showToolbar` to `false` to omit the table toolbar.
+  Set a column's `ariaLabel` to name a header without visible text.
   Supply `onRowClick` to open a row when clicking outside its interactive controls.
   Set `align` on a column to align the column header and cells together.
   Set `tone` to `warning`, `success` or `danger` to tint the column header and cells.
+  Set a column's `fixedWidth` to keep its width constant while a remaining column absorbs extra space.
   Table rows dim on hover while preserving column tints.
   Supply `sortValue` on a column to cycle between default, descending and ascending order.
   Set `minWidth` on a column to reserve space for long values.
@@ -62,10 +71,25 @@ Components receive values and report changes through callbacks where applicable.
   The caller owns field values and persistence.
   Set `embedded` to omit the surface and heading when a surrounding dialog supplies them.
 - `StatusBadge` accepts `neutral`, `info`, `success`, `warning` or `danger` tones.
+- `ValueChip` supports single-line `soft`, `outline` and `solid` treatments.
+  Presets include `neutral`, `blue`, `green`, `amber`, `red`, `purple`, `yellow`, `orange`, `teal`, `pink`, `focus-blue`, `gray` and `ink`.
+  Supply `popoverContent` to render custom noninteractive profile content on hover or focus.
+  Supplying details or `onView` enables a popover on hover, focus and click.
+  Set `detailsTitle` to show a different title in the popover.
+  Click pins the popover and click again, Escape or an outside click dismisses the popover.
+- `ChipColorSelect` shows eight presets for the selected `variant`.
+  Focus or hover over a square to preview the sample chip, then select the square to apply the color.
+- `EnumEditor` accepts `colors` and `onColorChange` to configure option presets.
+  The `onAdd` callback receives the selected color when color configuration is enabled.
 - `Banner` accepts React content for `subtext` and an optional `action`.
   Use `<strong>` and `<em>` in `subtext` for bold and italic text.
 - `DocumentList` delegates file handling to the caller.
+  The table displays creation dates and resolves \`createdBy\` IDs through \`creators\`.
+  Set `headingLevel` to display the Documents heading beside the upload button.
+  Supply `onDownloadAll` to display the section download icon.
+  Each document has download and remove icons.
 - `AnalyticsChart` accepts `line` or `bar` and exposes chart values in a table.
+  Supply `titleContent` to render a custom chart heading while retaining the accessible title.
 - `Dialog` opens as a centered modal above 560px and a content-height bottom drawer at 560px and below.
   The caller owns `open` and handles dismissal through `onOpenChange`.
   Escape, the close button and the backdrop request dismissal.
@@ -81,6 +105,7 @@ Components receive values and report changes through callbacks where applicable.
 | Controls | `TextFilterProps`, `SelectOption`, `SelectProps`, `MultiSelectProps`                                                                                                                                                                             |
 | Dates    | `ISODate`, `DatePickerProps`, `DateRange`, `DateRangePickerProps`                                                                                                                                                                                |
 | Display  | `TableColumn`, `TableListProps`, `SubmissionFormProps`, `EnumEditorProps`, `StatusBadgeProps`, `BannerProps`, `DocumentItem`, `DocumentListProps`, `KpiCardProps`, `ChartPoint`, `AnalyticsChartProps`, `DialogProps`, `ConfirmationDialogProps` |
+| Chips    | `ValueChipProps`, `ChipColor`                                                                                                                                                                                                                    |
 
 Before adding a component, check the registry for a component that can be reused or extended.
 Update the registry when a shared component or its public props change.

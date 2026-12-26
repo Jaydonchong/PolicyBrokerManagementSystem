@@ -11,6 +11,29 @@
   gap: 7px;
   margin: 8px 0 12px;
 }
+.q-enum-option {
+  display: inline-flex;
+  align-items: center;
+}
+.q-enum-remove {
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--q-muted);
+}
+.q-enum-colored-options {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.q-enum-colored-option {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
 .q-inline {
   display: flex;
   gap: 8px;

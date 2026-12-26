@@ -7,6 +7,7 @@ export * from './components/TableList/TableList';
 export * from './components/SubmissionForm/SubmissionForm';
 export * from './components/EnumEditor/EnumEditor';
 export * from './components/StatusBadge/StatusBadge';
+export * from './components/ValueChip/ValueChip';
 export * from './components/Banner/Banner';
 export * from './components/DocumentList/DocumentList';
 export * from './components/KpiCard/KpiCard';

@@ -1,16 +1,18 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { TextFilter } from '../TextFilter/TextFilter';
 import './styles.scss';
 
 export interface TableColumn<T> {
   key: string;
   label: string;
+  ariaLabel?: string;
   render: (row: T) => ReactNode;
   hideable?: boolean;
   align?: 'left' | 'center' | 'right';
   tone?: 'warning' | 'success' | 'danger';
   sortValue?: (row: T) => string | number | null | undefined;
   minWidth?: string;
+  fixedWidth?: string;
 }
 
 export interface TableListProps<T> {
@@ -23,7 +25,12 @@ export interface TableListProps<T> {
   emptyMessage: string;
   filters?: { count: number; content: ReactNode };
   searchFields?: ((row: T) => string | number | null | undefined)[];
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
   stickyHeader?: boolean;
+  showColumnPicker?: boolean;
+  surface?: boolean;
+  showToolbar?: boolean;
 }
 
 type SortDirection = 'descending' | 'ascending';
@@ -38,14 +45,32 @@ export function TableList<T>({
   emptyMessage,
   filters,
   searchFields,
+  searchValue,
+  onSearchChange,
   stickyHeader = false,
+  showColumnPicker = true,
+  surface = true,
+  showToolbar = true,
 }: TableListProps<T>) {
   const filterPanelId = useId();
   const filterButton = useRef<HTMLButtonElement>(null);
+  const filterPanel = useRef<HTMLDivElement>(null);
   const [showColumns, setShowColumns] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [query, setQuery] = useState('');
+  const [localQuery, setLocalQuery] = useState('');
+  const query = searchValue ?? localQuery;
+  const setQuery = onSearchChange ?? setLocalQuery;
   const [sort, setSort] = useState<{ key: string; direction: SortDirection } | null>(null);
+  useEffect(() => {
+    if (!showFilters) return;
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target as Node;
+      if (filterPanel.current?.contains(target) || filterButton.current?.contains(target)) return;
+      setShowFilters(false);
+    }
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    return () => document.removeEventListener('pointerdown', handlePointerDown, true);
+  }, [showFilters]);
   const search = query.trim().toLowerCase();
   const matchingRows =
     search && searchFields?.length
@@ -60,6 +85,11 @@ export function TableList<T>({
   const visible = columns.filter(
     (column) => column.hideable === false || visibleKeys.includes(column.key),
   );
+  const hasFixedColumns = visible.some((column) => column.fixedWidth);
+  const flexibleColumn = visible.find((column) => !column.fixedWidth);
+  const tableMinWidth = hasFixedColumns
+    ? `calc(${visible.map((column) => column.fixedWidth ?? column.minWidth ?? '8rem').join(' + ')})`
+    : undefined;
   const sortValue = columns.find((column) => column.key === sort?.key)?.sortValue;
   const sortedRows =
     sort && sortValue
@@ -94,114 +124,144 @@ export function TableList<T>({
     );
   }
   return (
-    <div className="q-surface q-table-list">
-      <div
-        className="q-table-toolbar"
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) {
-            setShowColumns(false);
-            setShowFilters(false);
-          }
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && showFilters) {
-            setShowFilters(false);
-            filterButton.current?.focus();
-          }
-        }}
-      >
-        <span className="q-muted">
-          {matchingRows.length} {matchingRows.length === 1 ? 'record' : 'records'}
-        </span>
-        <div className="q-table-actions">
-          {!!searchFields?.length && (
-            <div
-              className="q-table-search"
-              onFocus={() => {
-                setShowFilters(false);
-                setShowColumns(false);
-              }}
-            >
-              <TextFilter label="Records" value={query} onChange={setQuery} hideLabel />
-            </div>
-          )}
-          {filters && (
-            <button
-              ref={filterButton}
-              className={`q-button q-table-action-button q-filter-trigger ${filters.count > 0 ? 'q-filter-active' : ''}`}
-              type="button"
-              aria-label={filters.count ? `Filters, ${filters.count} applied` : 'Filters'}
-              title="Filters"
-              aria-expanded={showFilters}
-              aria-controls={filterPanelId}
-              onClick={() => {
-                setShowFilters(!showFilters);
-                setShowColumns(false);
-              }}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />
-              </svg>
-              {filters.count > 0 && <span className="q-filter-count">{filters.count}</span>}
-            </button>
-          )}
-          {filters && showFilters && (
-            <div
-              id={filterPanelId}
-              className="q-table-filter-panel"
-              role="group"
-              aria-label="Filters"
-            >
-              {filters.content}
-            </div>
-          )}
-          <div className="q-column-picker">
-            <button
-              className="q-button q-table-action-button"
-              type="button"
-              aria-label="Visible fields"
-              title="Visible fields"
-              aria-expanded={showColumns}
-              onClick={() => {
-                setShowColumns(!showColumns);
-                setShowFilters(false);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') setShowColumns(false);
-              }}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            </button>
-            {showColumns && (
-              <div className="q-menu q-column-menu">
-                <strong>Visible fields</strong>
-                {columns.map((column) => (
-                  <label key={column.key}>
-                    <input
-                      type="checkbox"
-                      checked={column.hideable === false || visibleKeys.includes(column.key)}
-                      disabled={column.hideable === false}
-                      onChange={() => toggleColumn(column.key)}
-                    />
-                    {column.label}
-                  </label>
-                ))}
+    <div className={surface ? 'q-surface q-table-list' : 'q-table-list'}>
+      {showToolbar && (
+        <div
+          className="q-table-toolbar"
+          onBlur={(event) => {
+            if (
+              !event.currentTarget.contains(event.relatedTarget) &&
+              (event.relatedTarget || !showFilters)
+            ) {
+              setShowColumns(false);
+              setShowFilters(false);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && showFilters) {
+              setShowFilters(false);
+              filterButton.current?.focus();
+            }
+          }}
+        >
+          <span className="q-muted">
+            {matchingRows.length} {matchingRows.length === 1 ? 'record' : 'records'}
+          </span>
+          <div className="q-table-actions">
+            {!!searchFields?.length && (
+              <div
+                className="q-table-search"
+                onFocus={() => {
+                  setShowFilters(false);
+                  setShowColumns(false);
+                }}
+              >
+                <TextFilter label="Records" value={query} onChange={setQuery} hideLabel />
+              </div>
+            )}
+            {filters && (
+              <button
+                ref={filterButton}
+                className={`q-button q-table-action-button q-filter-trigger ${filters.count > 0 ? 'q-filter-active' : ''}`}
+                type="button"
+                aria-label={filters.count ? `Filters, ${filters.count} applied` : 'Filters'}
+                title="Filters"
+                aria-expanded={showFilters}
+                aria-controls={filterPanelId}
+                onClick={() => {
+                  setShowFilters(!showFilters);
+                  setShowColumns(false);
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />
+                </svg>
+                {filters.count > 0 && <span className="q-filter-count">{filters.count}</span>}
+              </button>
+            )}
+            {filters && showFilters && (
+              <div
+                ref={filterPanel}
+                id={filterPanelId}
+                className="q-table-filter-panel"
+                role="group"
+                aria-label="Filters"
+              >
+                {filters.content}
+              </div>
+            )}
+            {showColumnPicker && (
+              <div className="q-column-picker">
+                <button
+                  className="q-button q-table-action-button"
+                  type="button"
+                  aria-label="Visible fields"
+                  title="Visible fields"
+                  aria-expanded={showColumns}
+                  onClick={() => {
+                    setShowColumns(!showColumns);
+                    setShowFilters(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') setShowColumns(false);
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+                {showColumns && (
+                  <div className="q-menu q-column-menu">
+                    <strong>Visible fields</strong>
+                    {columns.map((column) => (
+                      <label key={column.key}>
+                        <input
+                          type="checkbox"
+                          checked={column.hideable === false || visibleKeys.includes(column.key)}
+                          disabled={column.hideable === false}
+                          onChange={() => toggleColumn(column.key)}
+                        />
+                        {column.label}
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
-      </div>
+      )}
       <div className={stickyHeader ? 'q-table-scroll q-table-sticky' : 'q-table-scroll'}>
-        <table className="q-table">
+        <table
+          className={hasFixedColumns ? 'q-table q-table-fixed' : 'q-table'}
+          style={
+            hasFixedColumns
+              ? { minWidth: tableMinWidth, ...(!flexibleColumn && { width: tableMinWidth }) }
+              : undefined
+          }
+        >
+          {hasFixedColumns && (
+            <colgroup>
+              {visible.map((column) => (
+                <col
+                  key={column.key}
+                  style={{
+                    width:
+                      column.fixedWidth ??
+                      (column === flexibleColumn ? undefined : (column.minWidth ?? '8rem')),
+                  }}
+                />
+              ))}
+            </colgroup>
+          )}
           <thead>
             <tr>
               {visible.map((column) => (
                 <th
                   scope="col"
                   key={column.key}
+                  aria-label={column.ariaLabel}
                   data-tone={column.tone}
                   aria-sort={
                     column.sortValue

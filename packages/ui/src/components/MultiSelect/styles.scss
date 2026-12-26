@@ -28,6 +28,24 @@
   border-radius: 999px;
   color: var(--q-muted);
 }
+.q-multi-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+}
+.q-multi-value button {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--q-muted);
+  font: inherit;
+  cursor: pointer;
+}
 .q-multi-trigger {
   border: 0;
   background: transparent;

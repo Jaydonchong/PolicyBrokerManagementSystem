@@ -1,4 +1,12 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import type { SelectOption } from '../Select/Select';
 import './styles.scss';
 
@@ -8,6 +16,7 @@ export interface MultiSelectProps {
   value: string[];
   onChange: (values: string[]) => void;
   searchable?: boolean;
+  renderOption?: (option: SelectOption) => ReactNode;
 }
 
 export function MultiSelect({
@@ -16,21 +25,51 @@ export function MultiSelect({
   value,
   onChange,
   searchable = true,
+  renderOption,
 }: MultiSelectProps) {
   const id = useId();
+  const picker = useRef<HTMLDivElement>(null);
   const [focused, setFocused] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(-1);
+  const close = useCallback(() => {
+    setFocused(false);
+    setQuery('');
+    setActive(-1);
+  }, []);
+  useEffect(() => {
+    if (!focused) return;
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const input = picker.current?.querySelector<HTMLElement>('[role="combobox"]');
+      if (input?.contains(target)) return;
+      const menuAction = target.closest('[role="option"], .q-multi-actions button');
+      if (menuAction && picker.current?.contains(menuAction)) return;
+      input?.blur();
+      close();
+    }
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    return () => document.removeEventListener('pointerdown', handlePointerDown, true);
+  }, [focused, close]);
   const selected = value
     .map((key) => options.find((option) => option.value === key))
     .filter((option): option is SelectOption => Boolean(option));
+  const search = query.trim().toLowerCase();
   const filtered = options.filter((option) =>
-    option.label.toLowerCase().includes(query.trim().toLowerCase()),
+    [option.label, option.description].some((text) => text?.toLowerCase().includes(search)),
   );
   function toggle(key: string) {
     onChange(value.includes(key) ? value.filter((item) => item !== key) : [...value, key]);
   }
   function handleKey(event: KeyboardEvent) {
+    if (event.altKey && event.shiftKey) {
+      const key = event.key.toLowerCase();
+      if (key === 'a' || key === 'c') {
+        event.preventDefault();
+        onChange(key === 'a' ? options.map((option) => option.value) : []);
+      }
+    }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       setFocused(true);
@@ -46,30 +85,25 @@ export function MultiSelect({
   }
   return (
     <div
+      ref={picker}
       className="q-field q-picker"
-      onFocus={() => setFocused(true)}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && focused) {
           event.stopPropagation();
           event.currentTarget.querySelector<HTMLElement>('[role="combobox"]')?.focus();
-          setFocused(false);
-          setQuery('');
-          setActive(-1);
-        }
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setFocused(false);
-          setQuery('');
-          setActive(-1);
+          close();
         }
       }}
     >
       <label htmlFor={id}>{label}</label>
       <div className="q-control q-multi-control">
         {selected.slice(0, 3).map((option) => (
-          <span className="q-chip" key={option.value}>
-            {option.label}
+          <span className={renderOption ? 'q-multi-value' : 'q-chip'} key={option.value}>
+            {renderOption ? (
+              renderOption(option)
+            ) : (
+              <span className="q-chip-label">{option.label}</span>
+            )}
             <button
               type="button"
               aria-label={`Remove ${option.label}`}
@@ -87,9 +121,13 @@ export function MultiSelect({
             aria-expanded={focused}
             aria-controls={`${id}-options`}
             aria-autocomplete="list"
+            aria-keyshortcuts="Alt+Shift+A Alt+Shift+C"
+            aria-description="Select all with Alt+Shift+A or clear all with Alt+Shift+C."
             aria-activedescendant={focused && active >= 0 ? `${id}-option-${active}` : undefined}
             value={query}
             placeholder={selected.length ? '' : 'Select options'}
+            onFocus={() => setFocused(true)}
+            onBlur={close}
             onChange={(event) => {
               setQuery(event.target.value);
               setActive(-1);
@@ -106,7 +144,11 @@ export function MultiSelect({
             role="combobox"
             aria-expanded={focused}
             aria-controls={`${id}-options`}
+            aria-keyshortcuts="Alt+Shift+A Alt+Shift+C"
+            aria-description="Select all with Alt+Shift+A or clear all with Alt+Shift+C."
             onKeyDown={handleKey}
+            onFocus={() => setFocused(true)}
+            onBlur={close}
             onClick={() => setFocused(true)}
           >
             ⌄
@@ -115,15 +157,23 @@ export function MultiSelect({
       </div>
       {focused && (
         <div className="q-menu">
-          <div className="q-multi-actions">
+          <div className="q-multi-actions" onMouseDown={(event) => event.preventDefault()}>
             <button
               type="button"
               className="q-link-button"
+              tabIndex={-1}
+              title="Select all (Alt+Shift+A)"
               onClick={() => onChange(options.map((option) => option.value))}
             >
               Select all
             </button>
-            <button type="button" className="q-link-button" onClick={() => onChange([])}>
+            <button
+              type="button"
+              className="q-link-button"
+              tabIndex={-1}
+              title="Clear all (Alt+Shift+C)"
+              onClick={() => onChange([])}
+            >
               Clear all
             </button>
           </div>
@@ -139,7 +189,7 @@ export function MultiSelect({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => toggle(option.value)}
               >
-                {option.label}
+                {renderOption ? renderOption(option) : option.label}
               </div>
             ))}
           </div>

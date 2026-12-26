@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import './styles.scss';
 
 export interface ChartPoint {
@@ -8,11 +8,12 @@ export interface ChartPoint {
 
 export interface AnalyticsChartProps {
   title: string;
+  titleContent?: ReactNode;
   kind: 'line' | 'bar';
   points: ChartPoint[];
 }
 
-export function AnalyticsChart({ title, kind, points }: AnalyticsChartProps) {
+export function AnalyticsChart({ title, titleContent, kind, points }: AnalyticsChartProps) {
   const id = useId();
   const max = Math.max(1, ...points.map((point) => point.value));
   const width = 480;
@@ -27,7 +28,7 @@ export function AnalyticsChart({ title, kind, points }: AnalyticsChartProps) {
   const y = (value: number) => top + plotHeight * (1 - value / max);
   return (
     <section className="q-surface q-chart" aria-labelledby={id}>
-      <h3 id={id}>{title}</h3>
+      <h3 id={id}>{titleContent ?? title}</h3>
       {points.length ? (
         <svg
           className="q-chart-svg"

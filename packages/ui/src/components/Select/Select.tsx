@@ -39,7 +39,12 @@ function OptionLabel({
         {option.description && <small>{option.description}</small>}
       </span>
     );
-  if (display === 'chip') return <span className="q-chip">{option.label}</span>;
+  if (display === 'chip')
+    return (
+      <span className="q-chip">
+        <span className="q-chip-label">{option.label}</span>
+      </span>
+    );
   if (display === 'user')
     return (
       <span className="q-user-label">

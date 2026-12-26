@@ -91,6 +91,14 @@
 .q-table-scroll {
   overflow-x: auto;
 }
+.q-table-fixed {
+  table-layout: fixed;
+}
+.q-table-fixed .q-value-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .q-table-sticky {
   max-height: 70vh;
   overflow: auto;

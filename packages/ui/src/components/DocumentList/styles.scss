@@ -5,54 +5,89 @@
   outline: 3px solid var(--q-focus);
   outline-offset: 2px;
 }
-.q-document small {
-  color: var(--q-muted);
-  font-size: 11px;
-}
-.q-document {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  gap: 10px;
+.q-document-heading {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--q-line);
+  justify-content: space-between;
+  gap: 8px;
 }
-.q-file-icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 32px;
-  background: var(--q-soft);
-  border: 1px solid var(--q-line);
-  border-radius: 4px;
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--q-muted);
+.q-document-heading-actions {
+  margin-left: auto;
 }
-.q-document-copy {
-  display: grid;
-  gap: 2px;
-  overflow-wrap: anywhere;
+.q-document-heading-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+.q-document-count {
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 5px;
+  border-radius: 999px;
+}
+.q-document-list .q-table td {
+  padding-block: 2px;
+}
+.q-document-heading-actions,
 .q-document-actions {
   display: flex;
+  align-items: center;
   gap: 4px;
 }
-.q-upload {
-  display: inline-block;
-  padding: 8px 0;
-  cursor: pointer;
+.q-document-heading-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.q-document-actions {
+  justify-content: flex-end;
+}
+.q-document-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--q-radius);
+  background: transparent;
   color: var(--q-accent);
-  font-weight: 650;
+  cursor: pointer;
 }
-.q-document-list:focus-within .q-upload {
-  text-decoration: underline;
+@media (pointer: coarse) {
+  .q-document-icon {
+    width: 44px;
+    min-height: 44px;
+  }
 }
-@media (max-width: 520px) {
-  .q-document {
-    grid-template-columns: 28px minmax(0, 1fr);
-  }
-  .q-document-actions {
-    grid-column: 2;
-  }
+.q-document-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.q-document-icon:hover:not(:disabled) {
+  background: var(--q-soft);
+}
+.q-document-icon:disabled {
+  color: var(--q-muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.q-document-remove {
+  color: var(--q-danger-text);
+}
+.q-document-remove:hover:not(:disabled) {
+  background: var(--q-danger-background);
+}
+.q-document-creator {
+  display: grid;
+  gap: 2px;
+}
+.q-document-creator small {
+  color: var(--q-muted);
 }

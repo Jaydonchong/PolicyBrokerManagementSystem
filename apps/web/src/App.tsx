@@ -1,4 +1,4 @@
-import { Dialog, DocumentList, EnumEditor, Select } from '@qbe/ui';
+import { ConfirmationDialog, Dialog, DocumentList, EnumEditor, Select } from '@qbe/ui';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -33,6 +33,10 @@ type Mode =
   | { type: 'list' }
   | { type: 'new' }
   | { type: 'edit' | 'endorse' | 'renew' | 'invoice'; id: string };
+
+type PendingDeletion =
+  | { type: 'record'; record: InsuranceRecord }
+  | { type: 'document'; ownerId: string; id: string; name: string };
 
 function readDocument(file: File): Promise<StoredDocument> {
   return new Promise((resolve, reject) => {
@@ -78,13 +82,13 @@ export function App() {
   const [mode, setMode] = useState<Mode>({ type: 'list' });
   const [notice, setNotice] = useState('');
   const [documentOwner, setDocumentOwner] = useState<string | null>(null);
-  const [openedDocument, setOpenedDocument] = useState<string | null>(null);
+  const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null);
 
   const resetPageView = useCallback(() => {
     setMode({ type: 'list' });
-    setOpenedDocument(null);
+    setPendingDeletion(null);
     setNotice('');
-  }, []);
+  }, [setPendingDeletion]);
 
   useEffect(() => {
     window.addEventListener('popstate', resetPageView);
@@ -146,12 +150,19 @@ export function App() {
     }
   }
 
+  function requestDeleteRecord(record: InsuranceRecord) {
+    if (isReferenced(record, dataRef.current.records)) {
+      setNotice('This record is linked to another record. Remove the link before deleting.');
+      return;
+    }
+    setPendingDeletion({ type: 'record', record });
+  }
+
   function deleteRecord(record: InsuranceRecord) {
     if (isReferenced(record, dataRef.current.records)) {
       setNotice('This record is linked to another record. Remove the link before deleting.');
       return;
     }
-    if (!window.confirm('Delete ' + record.name + ' and its documents from this browser?')) return;
     if (
       commit((previous) => ({
         ...previous,
@@ -159,7 +170,6 @@ export function App() {
       }))
     ) {
       setMode({ type: 'list' });
-      setOpenedDocument(null);
       navigateTo(pathForPage(record.kind));
     }
   }
@@ -181,14 +191,39 @@ export function App() {
 
   function removeDocument(ownerId: string, id: string) {
     const owner = dataRef.current.records.find((record) => record.id === ownerId);
-    if (!owner || !window.confirm('Remove this document from the browser?')) return;
-    if (
-      updateRecord({
-        ...owner,
-        documents: owner.documents?.filter((document) => document.id !== id),
-      })
-    )
-      setOpenedDocument(null);
+    if (!owner) return;
+    updateRecord({
+      ...owner,
+      documents: owner.documents?.filter((document) => document.id !== id),
+    });
+  }
+
+  function requestRemoveDocument(ownerId: string, id: string) {
+    const document = dataRef.current.records
+      .find((record) => record.id === ownerId)
+      ?.documents?.find((item) => item.id === id);
+    if (document) setPendingDeletion({ type: 'document', ownerId, id, name: document.name });
+  }
+
+  function downloadDocument(ownerId: string, id: string) {
+    const document = dataRef.current.records
+      .find((record) => record.id === ownerId)
+      ?.documents?.find((item) => item.id === id);
+    if (!document?.dataUrl) {
+      setNotice('Sample metadata only. No file is attached.');
+      return;
+    }
+    const link = window.document.createElement('a');
+    link.href = document.dataUrl;
+    link.download = document.name;
+    link.click();
+  }
+
+  function confirmDeletion() {
+    if (!pendingDeletion) return;
+    setPendingDeletion(null);
+    if (pendingDeletion.type === 'record') deleteRecord(pendingDeletion.record);
+    else removeDocument(pendingDeletion.ownerId, pendingDeletion.id);
   }
 
   function reset() {
@@ -197,7 +232,7 @@ export function App() {
       setMode({ type: 'list' });
       if (recordRoute) navigateTo(pathForPage(recordRoute.kind));
       setDocumentOwner(null);
-      setOpenedDocument(null);
+      setPendingDeletion(null);
       setNotice('Sample data restored.');
     }
   }
@@ -442,14 +477,9 @@ export function App() {
                   setNotice('');
                   setMode({ type: 'renew', id: current.id });
                 }}
-                onDelete={() => deleteRecord(current)}
-                onAddDocuments={(files) => void addDocuments(current.id, files)}
-                onRemoveDocument={(id) => removeDocument(current.id, id)}
-                onOpenDocument={setOpenedDocument}
-                openedDocument={current.documents?.find(
-                  (document) => document.id === openedDocument,
-                )}
-                onCloseDocument={() => setOpenedDocument(null)}
+                onDelete={() => requestDeleteRecord(current)}
+                onRemoveDocument={(id) => requestRemoveDocument(current.id, id)}
+                onDownloadDocument={(id) => downloadDocument(current.id, id)}
               />
             )}
             {mode.type === 'renew' && current?.kind === 'policies' && current.id === mode.id && (
@@ -523,10 +553,7 @@ export function App() {
                   <Select
                     label="Record"
                     value={documentOwner}
-                    onChange={(value) => {
-                      setDocumentOwner(value);
-                      setOpenedDocument(null);
-                    }}
+                    onChange={setDocumentOwner}
                     searchable
                     options={documentOwners.map((record) => ({
                       value: record.id,
@@ -543,30 +570,9 @@ export function App() {
                       <DocumentList
                         documents={owner.documents ?? []}
                         onAdd={(files) => void addDocuments(owner.id, files)}
-                        onRemove={(id) => removeDocument(owner.id, id)}
-                        onOpen={setOpenedDocument}
+                        onRemove={(id) => requestRemoveDocument(owner.id, id)}
+                        onDownload={(id) => downloadDocument(owner.id, id)}
                       />
-                      {owner.documents
-                        ?.filter((document) => document.id === openedDocument)
-                        .map((document) => (
-                          <div className="document-preview" key={document.id}>
-                            <strong>{document.name}</strong>
-                            {document.dataUrl ? (
-                              <a href={document.dataUrl} download={document.name}>
-                                Download file
-                              </a>
-                            ) : (
-                              <span>Sample metadata only. No file is attached.</span>
-                            )}
-                            <button
-                              className="q-button"
-                              type="button"
-                              onClick={() => setOpenedDocument(null)}
-                            >
-                              Close preview
-                            </button>
-                          </div>
-                        ))}
                     </>
                   )}
                 </div>
@@ -576,6 +582,22 @@ export function App() {
           </div>
         </div>
       </main>
+      <ConfirmationDialog
+        open={pendingDeletion !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeletion(null);
+        }}
+        title={pendingDeletion?.type === 'record' ? 'Delete record?' : 'Remove document?'}
+        description={
+          pendingDeletion?.type === 'record'
+            ? `Delete ${pendingDeletion.record.name} and its documents from this browser?`
+            : pendingDeletion?.type === 'document'
+              ? `Remove ${pendingDeletion.name} from this browser?`
+              : ''
+        }
+        confirmLabel={pendingDeletion?.type === 'record' ? 'Delete record' : 'Remove document'}
+        onConfirm={confirmDeletion}
+      />
     </div>
   );
 }

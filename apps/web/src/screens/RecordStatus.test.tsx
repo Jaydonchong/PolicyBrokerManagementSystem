@@ -10,10 +10,8 @@ describe('resource status', () => {
     onDelete: () => {},
     onBack: () => {},
     onViewRecord: () => {},
-    onAddDocuments: () => {},
     onRemoveDocument: () => {},
-    onOpenDocument: () => {},
-    onCloseDocument: () => {},
+    onDownloadDocument: () => {},
   };
 
   it('omits status from customer details', () => {

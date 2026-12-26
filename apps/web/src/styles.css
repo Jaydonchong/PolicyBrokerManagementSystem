@@ -291,13 +291,6 @@ a {
   color: var(--q-muted);
   font-size: 11px;
 }
-.document-preview {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-}
 .invoice-items {
   display: grid;
   gap: 10px;

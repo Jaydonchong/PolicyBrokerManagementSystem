@@ -46,10 +46,8 @@ describe('Policy endorsements', () => {
         onDelete={() => {}}
         onBack={() => {}}
         onViewRecord={() => {}}
-        onAddDocuments={() => {}}
         onRemoveDocument={() => {}}
-        onOpenDocument={() => {}}
-        onCloseDocument={() => {}}
+        onDownloadDocument={() => {}}
       />,
     );
 

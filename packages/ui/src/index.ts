@@ -12,3 +12,4 @@ export * from './components/DocumentList/DocumentList';
 export * from './components/KpiCard/KpiCard';
 export * from './components/AnalyticsChart/AnalyticsChart';
 export * from './components/Dialog/Dialog';
+export * from './components/ConfirmationDialog/ConfirmationDialog';

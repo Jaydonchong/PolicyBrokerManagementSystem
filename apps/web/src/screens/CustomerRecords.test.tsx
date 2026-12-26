@@ -26,10 +26,8 @@ describe('Customer related records', () => {
         onDelete={() => {}}
         onBack={() => {}}
         onViewRecord={() => {}}
-        onAddDocuments={() => {}}
         onRemoveDocument={() => {}}
-        onOpenDocument={() => {}}
-        onCloseDocument={() => {}}
+        onDownloadDocument={() => {}}
       />,
     );
     const table = (heading: string) =>

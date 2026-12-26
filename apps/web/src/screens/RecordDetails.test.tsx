@@ -17,10 +17,8 @@ it('shows Renew only for renewable policies', () => {
         onDelete={() => {}}
         onBack={() => {}}
         onViewRecord={() => {}}
-        onAddDocuments={() => {}}
         onRemoveDocument={() => {}}
-        onOpenDocument={() => {}}
-        onCloseDocument={() => {}}
+        onDownloadDocument={() => {}}
       />,
     );
 
@@ -41,10 +39,8 @@ describe('Invoice items', () => {
         onDelete={() => {}}
         onBack={() => {}}
         onViewRecord={() => {}}
-        onAddDocuments={() => {}}
         onRemoveDocument={() => {}}
-        onOpenDocument={() => {}}
-        onCloseDocument={() => {}}
+        onDownloadDocument={() => {}}
       />,
     );
 
@@ -76,10 +72,8 @@ it('shows the old and new policy values on an endorsement', () => {
       onDelete={() => {}}
       onBack={() => {}}
       onViewRecord={() => {}}
-      onAddDocuments={() => {}}
       onRemoveDocument={() => {}}
-      onOpenDocument={() => {}}
-      onCloseDocument={() => {}}
+      onDownloadDocument={() => {}}
     />,
   );
   expect(markup).toContain('Previous value');

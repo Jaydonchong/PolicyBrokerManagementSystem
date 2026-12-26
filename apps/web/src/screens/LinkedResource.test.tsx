@@ -68,10 +68,8 @@ describe('linked resources', () => {
         onDelete={() => {}}
         onBack={() => {}}
         onViewRecord={() => {}}
-        onAddDocuments={() => {}}
         onRemoveDocument={() => {}}
-        onOpenDocument={() => {}}
-        onCloseDocument={() => {}}
+        onDownloadDocument={() => {}}
       />,
     );
 

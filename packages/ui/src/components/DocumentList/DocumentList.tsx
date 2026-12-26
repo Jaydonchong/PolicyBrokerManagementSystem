@@ -11,8 +11,8 @@ export interface DocumentItem {
 
 export interface DocumentListProps {
   documents: DocumentItem[];
-  onAdd: (files: File[]) => void;
-  onOpen: (id: string) => void;
+  onAdd?: (files: File[]) => void;
+  onDownload: (id: string) => void;
   onRemove: (id: string) => void;
 }
 
@@ -22,7 +22,7 @@ function formatSize(bytes: number) {
   return `${bytes} B`;
 }
 
-export function DocumentList({ documents, onAdd, onOpen, onRemove }: DocumentListProps) {
+export function DocumentList({ documents, onAdd, onDownload, onRemove }: DocumentListProps) {
   const id = useId();
   return (
     <div className="q-document-list">
@@ -39,8 +39,8 @@ export function DocumentList({ documents, onAdd, onOpen, onRemove }: DocumentLis
             </small>
           </div>
           <div className="q-document-actions">
-            <button className="q-link-button" type="button" onClick={() => onOpen(document.id)}>
-              Open
+            <button className="q-link-button" type="button" onClick={() => onDownload(document.id)}>
+              Download
             </button>
             <button className="q-link-button" type="button" onClick={() => onRemove(document.id)}>
               Remove
@@ -48,19 +48,23 @@ export function DocumentList({ documents, onAdd, onOpen, onRemove }: DocumentLis
           </div>
         </div>
       ))}
-      <label className="q-upload" htmlFor={id}>
-        + Add document
-      </label>
-      <input
-        className="q-sr-only"
-        type="file"
-        id={id}
-        multiple
-        onChange={(event) => {
-          onAdd(Array.from(event.target.files ?? []));
-          event.target.value = '';
-        }}
-      />
+      {onAdd && (
+        <>
+          <label className="q-upload" htmlFor={id}>
+            + Add document
+          </label>
+          <input
+            className="q-sr-only"
+            type="file"
+            id={id}
+            multiple
+            onChange={(event) => {
+              onAdd(Array.from(event.target.files ?? []));
+              event.target.value = '';
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }

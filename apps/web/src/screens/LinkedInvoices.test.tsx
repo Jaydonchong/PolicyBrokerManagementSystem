@@ -48,10 +48,8 @@ describe('Linked invoices', () => {
           onDelete={() => {}}
           onBack={() => {}}
           onViewRecord={() => {}}
-          onAddDocuments={() => {}}
           onRemoveDocument={() => {}}
-          onOpenDocument={() => {}}
-          onCloseDocument={() => {}}
+          onDownloadDocument={() => {}}
         />,
       );
       expect(markup).toContain('<h2>Invoices</h2>');

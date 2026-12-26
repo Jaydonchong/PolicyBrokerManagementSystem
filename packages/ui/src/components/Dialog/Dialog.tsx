@@ -6,11 +6,20 @@ export interface DialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   footer?: ReactNode;
+  className?: string;
 }
 
-export function Dialog({ open, onOpenChange, title, description, children, footer }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  className,
+}: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -28,7 +37,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
   return (
     <dialog
       ref={dialogRef}
-      className="q-dialog"
+      className={className ? `q-dialog ${className}` : 'q-dialog'}
       aria-labelledby={titleId}
       aria-describedby={description != null ? descriptionId : undefined}
       onCancel={(event) => {
@@ -65,7 +74,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
           </svg>
         </button>
       </header>
-      <div className="q-dialog-body">{children}</div>
+      {children != null && <div className="q-dialog-body">{children}</div>}
       {footer != null && <footer className="q-dialog-footer">{footer}</footer>}
     </dialog>
   );

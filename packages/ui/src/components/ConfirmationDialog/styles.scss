@@ -1,0 +1,11 @@
+.q-confirmation-danger {
+  border-color: var(--q-danger-text);
+  background: var(--q-danger-text);
+  color: var(--q-paper);
+}
+
+@media (width > 560px) {
+  .q-dialog.q-confirmation {
+    width: min(440px, calc(100% - 48px));
+  }
+}

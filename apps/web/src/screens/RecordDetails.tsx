@@ -14,7 +14,6 @@ import {
   statusTone,
   type InsuranceRecord,
   type InvoiceItem,
-  type StoredDocument,
 } from '../data/model';
 
 export function RecordDetails({
@@ -27,11 +26,8 @@ export function RecordDetails({
   onDelete,
   onBack,
   onViewRecord,
-  onAddDocuments,
   onRemoveDocument,
-  onOpenDocument,
-  openedDocument,
-  onCloseDocument,
+  onDownloadDocument,
 }: {
   record: InsuranceRecord;
   records: InsuranceRecord[];
@@ -42,11 +38,8 @@ export function RecordDetails({
   onDelete: () => void;
   onBack: () => void;
   onViewRecord: (record: InsuranceRecord) => void;
-  onAddDocuments: (files: File[]) => void;
   onRemoveDocument: (id: string) => void;
-  onOpenDocument: (id: string) => void;
-  openedDocument?: StoredDocument;
-  onCloseDocument: () => void;
+  onDownloadDocument: (id: string) => void;
 }) {
   const status = recordStatus(record, records);
   return (
@@ -161,31 +154,12 @@ export function RecordDetails({
       {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (
         <section className="section-heading">
           <h2>Documents</h2>
-          <p>Files are stored in this browser. Maximum 1 MB per file.</p>
+          <p>Files are stored in this browser.</p>
           <DocumentList
             documents={record.documents ?? []}
-            onAdd={onAddDocuments}
             onRemove={onRemoveDocument}
-            onOpen={onOpenDocument}
+            onDownload={onDownloadDocument}
           />
-          {openedDocument && (
-            <div className="q-surface document-preview">
-              <strong>{openedDocument.name}</strong>
-              <span>
-                {openedDocument.kind} · {openedDocument.sizeBytes} bytes
-              </span>
-              {openedDocument.dataUrl ? (
-                <a href={openedDocument.dataUrl} download={openedDocument.name}>
-                  Download file
-                </a>
-              ) : (
-                <span>Sample metadata only. No file is attached.</span>
-              )}
-              <button className="q-button" type="button" onClick={onCloseDocument}>
-                Close preview
-              </button>
-            </div>
-          )}
         </section>
       )}
     </section>

@@ -6,3 +6,30 @@
   background: currentColor;
   mask: url('./policy-icons/update-arrows.svg') center / contain no-repeat;
 }
+
+.policy-renewal-tooltip {
+  position: fixed;
+  z-index: 100;
+  width: max-content;
+  color: var(--q-paper);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.policy-renewal-tooltip[data-placement='above'] {
+  padding-bottom: 4px;
+  transform: translate(-50%, -100%);
+}
+
+.policy-renewal-tooltip[data-placement='below'] {
+  padding-top: 4px;
+  transform: translateX(-50%);
+}
+
+.policy-renewal-tooltip > span {
+  display: block;
+  padding: 4px 8px;
+  border-radius: var(--q-radius);
+  background: var(--q-ink);
+}

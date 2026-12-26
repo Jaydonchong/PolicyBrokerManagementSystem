@@ -20,16 +20,16 @@ function policyRows(records: InsuranceRecord[]): string[] {
   return markup.match(/<tr(?:\s[^>]*)?>.*?<\/tr>/g) ?? [];
 }
 
-it('shows the Renewable icon and tooltip for renewable policies, including expired policies', () => {
+it('names the Renewable icon for renewable policies, including expired policies', () => {
   const rows = policyRows([{ ...policy, expiryDate: '2026-12-16' }]);
-  expect(rows[1]).toContain('aria-label="Renewable" title="Renewable"');
+  expect(rows[1]).toContain('aria-label="Renewable" tabindex="0"');
   expect(rows[1]).toMatch(/<td style="text-align:center"><span class="policy-renewal-indicator"/);
   expect(rows[1]).toContain('class="policy-renewal-arrows"');
 });
 
-it('shows the Non-Renewable icon and tooltip for non-renewable policies', () => {
+it('names the Non-Renewable icon for non-renewable policies', () => {
   const rows = policyRows([{ ...policy, renewable: 'Non-renewable' }]);
-  expect(rows[1]).toContain('aria-label="Non-Renewable" title="Non-Renewable"');
+  expect(rows[1]).toContain('aria-label="Non-Renewable" tabindex="0"');
   expect(rows[1]).toContain('M6 6l12 12M18 6 6 18');
 });
 
@@ -38,7 +38,7 @@ it('shows Renewed when another policy in the same root has a later effective dat
     { ...policy, effectiveDate: '2026-12-01', expiryDate: '2026-12-31' },
     { ...policy, id: 'child', rootPolicyId: policy.id, effectiveDate: '2026-12-15' },
   ]);
-  expect(rows[1]).toContain('aria-label="Renewed" title="Renewed"');
+  expect(rows[1]).toContain('aria-label="Renewed" tabindex="0"');
   expect(rows[1]).toContain('M5 12l5 5L19 7');
   expect(rows[2]).toContain('aria-label="Renewable"');
 });

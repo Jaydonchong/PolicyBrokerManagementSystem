@@ -190,7 +190,9 @@ export function RecordForm({
   const [pendingRecords, setPendingRecords] = useState<InsuranceRecord[]>([]);
   const customer = useCustomerDraft();
   const isPolicyCreation = kind === 'policies' && !record;
-  const fields = isPolicyCreation ? policyFormFields : fieldsByKind[kind];
+  const fields = (isPolicyCreation ? policyFormFields : fieldsByKind[kind]).filter(
+    (field) => kind !== 'policies' || !['createdBy', 'createdDate'].includes(field.key),
+  );
 
   function updateField(key: StringField, value: string, customerName?: string) {
     setValues((previous) => {

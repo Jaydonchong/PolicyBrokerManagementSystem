@@ -3,7 +3,14 @@ import { expect, it } from 'vitest';
 import { createSeedData } from '../data/seed';
 import { RecordForm } from './RecordForm';
 
-it('starts policy creation with Renewable checked', () => {
+it('sets WXY-2031 to Non-Renewable in sample data', () => {
+  const policy = createSeedData().records.find(
+    (record) => record.kind === 'policies' && record.reference === 'WXY-2031',
+  );
+  expect(policy?.renewable).toBe('Non-renewable');
+});
+
+it('starts policy creation as Non-Renewable', () => {
   const data = createSeedData();
   const markup = renderToStaticMarkup(
     <RecordForm
@@ -15,7 +22,7 @@ it('starts policy creation with Renewable checked', () => {
       embedded
     />,
   );
-  expect(markup).toMatch(/<input type="checkbox" checked=""[^>]*\/>\s*<span>Renewable<\/span>/);
+  expect(markup).toMatch(/<input type="checkbox"\/>\s*<span>Renewable<\/span>/);
 });
 
 it('shows Renewable unchecked when editing a non-renewable policy', () => {

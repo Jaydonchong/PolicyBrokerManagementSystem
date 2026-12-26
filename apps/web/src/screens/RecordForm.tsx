@@ -8,6 +8,7 @@ import { discountValue, invoiceTotal, isCompleteInvoiceItem } from '../data/invo
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
 import {
   DEMO_DATE,
+  DEFAULT_POLICY_RENEWABILITY,
   entityLabels,
   invoiceItemKinds,
   invoiceTypeFor,
@@ -84,7 +85,7 @@ function newRecord(kind: EntityKind, records: InsuranceRecord[]): InsuranceRecor
     ...(kind === 'endorsements' ? { status: 'Effective' } : {}),
     createdDate: DEMO_DATE,
     createdBy: records.find((record) => record.kind === 'users')?.id,
-    ...(kind === 'policies' ? { renewable: 'Renewable' } : {}),
+    ...(kind === 'policies' ? { renewable: DEFAULT_POLICY_RENEWABILITY } : {}),
     ...(kind === 'invoices' ? { items: [], issuingDate: DEMO_DATE } : {}),
   };
 }
@@ -170,6 +171,13 @@ export function RecordForm({
     record
       ? {
           ...structuredClone(record),
+          ...(record.kind === 'policies'
+            ? {
+                renewable: record.renewable?.trim()
+                  ? record.renewable
+                  : DEFAULT_POLICY_RENEWABILITY,
+              }
+            : {}),
           ...(record.items
             ? {
                 items: record.items.map((item) => ({

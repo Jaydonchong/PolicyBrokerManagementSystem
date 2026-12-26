@@ -1,4 +1,4 @@
-import type { InsuranceRecord, PrototypeData } from './model';
+import { DEFAULT_POLICY_RENEWABILITY, type InsuranceRecord, type PrototypeData } from './model';
 import { defaultOptionValues } from './optionValues';
 
 const records: InsuranceRecord[] = [
@@ -145,6 +145,7 @@ const records: InsuranceRecord[] = [
     kind: 'policies',
     name: 'Motor cover pending',
     reference: 'WXY-2031',
+    renewable: DEFAULT_POLICY_RENEWABILITY,
     customerId: '01JGFJJZ02HX85VCVRG7NNGKYS',
     companyId: '01JGFJJZ04Y9F4A38NBBM0GHA6',
     supplierId: '01JGFJJZ06RZ9YSDBSA2D7J31P',

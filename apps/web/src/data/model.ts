@@ -111,6 +111,7 @@ export interface PrototypeData {
 }
 
 export const DEMO_DATE = '2026-12-17';
+export const DEFAULT_POLICY_RENEWABILITY = 'Non-renewable';
 
 export function policyRenewalStatus(
   policy: InsuranceRecord,

@@ -1,5 +1,10 @@
 import { isValid, ulid } from 'ulid';
-import { DEMO_DATE, invoiceItemKinds, type PrototypeData } from './model';
+import {
+  DEFAULT_POLICY_RENEWABILITY,
+  DEMO_DATE,
+  invoiceItemKinds,
+  type PrototypeData,
+} from './model';
 import { createSeedData } from './seed';
 import { defaultOptionValues, optionKeys, type OptionValues } from './optionValues';
 
@@ -20,7 +25,9 @@ export function loadPrototypeData(): PrototypeData {
         }
       }
       const normalized = { ...data, optionValues: defaults };
-      const migrated = migrateResourceIds(migrateRecordStatuses(migrateLegacyChanges(normalized)));
+      const migrated = migratePolicyRenewability(
+        migrateResourceIds(migrateRecordStatuses(migrateLegacyChanges(normalized))),
+      );
       if (migrated !== normalized) savePrototypeData(migrated);
       return migrated;
     }
@@ -28,6 +35,16 @@ export function loadPrototypeData(): PrototypeData {
     // Storage may be unavailable or contain an invalid value.
   }
   return createSeedData();
+}
+
+function migratePolicyRenewability(data: PrototypeData): PrototypeData {
+  let changed = false;
+  const records = data.records.map((record) => {
+    if (record.kind !== 'policies' || record.renewable?.trim()) return record;
+    changed = true;
+    return { ...record, renewable: DEFAULT_POLICY_RENEWABILITY };
+  });
+  return changed ? { ...data, records } : data;
 }
 
 function migrateRecordStatuses(data: PrototypeData): PrototypeData {

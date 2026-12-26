@@ -1,0 +1,14 @@
+.policy-form-heading {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+}
+
+.policy-form-heading:first-child {
+  margin-top: 0;
+}
+
+.q-form label.q-field > span:first-child {
+  color: var(--q-muted);
+  font-size: 12px;
+  font-weight: 650;
+}

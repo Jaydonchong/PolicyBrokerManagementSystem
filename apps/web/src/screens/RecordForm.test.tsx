@@ -24,10 +24,10 @@ it('groups related fields and uses three description rows when creating a policy
       /^(Customer|Company|Insurance class|Renewable|Effective date|Expiry date) \*$/.test(label),
     ),
   ).toEqual([
-    'Customer *',
-    'Company *',
     'Insurance class *',
     'Renewable *',
+    'Customer *',
+    'Company *',
     'Effective date *',
     'Expiry date *',
   ]);

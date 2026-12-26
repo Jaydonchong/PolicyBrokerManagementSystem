@@ -1,5 +1,5 @@
 import { DatePicker, Select, SubmissionForm, type SelectOption } from '@qbe/ui';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ulid } from 'ulid';
 import { newCustomerValue, resolveCustomerLink } from '../data/customerDraft';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
@@ -16,6 +16,7 @@ import type { OptionValues } from '../data/optionValues';
 import { validateQuoteDates } from '../data/validation';
 import { CustomerField, useCustomerDraft } from './CustomerField';
 import { relationshipOptions } from './relationshipOptions';
+import './PolicyForm.css';
 
 interface RecordFormProps {
   kind: EntityKind;
@@ -30,19 +31,29 @@ interface RecordFormProps {
 }
 
 const policyFormOrder: StringField[] = [
-  'name',
-  'reference',
-  'customerId',
-  'companyId',
   'insuranceClass',
   'renewable',
+  'name',
+  'reference',
+  'policyNumber',
+  'customerId',
+  'companyId',
   'supplierId',
   'rootPolicyId',
+  'description',
   'effectiveDate',
   'expiryDate',
   'issuingDate',
   'cancellationDate',
 ];
+
+const policySectionHeadings: Partial<Record<StringField, string>> = {
+  insuranceClass: 'Insurance',
+  name: 'Policy details',
+  customerId: 'Relationships',
+  description: 'Description',
+  effectiveDate: 'Dates',
+};
 
 function policyFieldPosition(key: StringField) {
   const position = policyFormOrder.indexOf(key);
@@ -242,67 +253,70 @@ export function RecordForm({
         {fields.map((field) => {
           const label = field.label + (field.required ? ' *' : '');
           const value = values[field.key] ?? '';
+          const heading = isPolicyCreation ? policySectionHeadings[field.key] : undefined;
           return (
-            <div
-              data-field={isPolicyCreation ? field.key : undefined}
-              className={
-                field.key === 'customerId' && customer.editing
-                  ? 'form-field customer-field-open'
-                  : 'form-field'
-              }
-              key={field.key}
-            >
-              {field.key === 'customerId' ? (
-                <CustomerField
-                  records={records}
-                  value={value}
-                  state={customer}
-                  onChange={(id, name) => updateField('customerId', id, name)}
-                />
-              ) : field.input === 'date' ? (
-                <DatePicker
-                  label={label}
-                  value={value || null}
-                  onChange={(date) => updateField(field.key, date ?? '')}
-                />
-              ) : field.input === 'select' || field.input === 'relationship' ? (
-                <Select
-                  label={label}
-                  options={optionsFor(
-                    field,
-                    records,
-                    optionValues,
-                    record?.[field.key] ?? renewalOf?.[field.key],
-                  )}
-                  value={value || null}
-                  searchable={Boolean(field.relationship)}
-                  linked={Boolean(field.relationship)}
-                  display={field.display}
-                  onChange={(selected) => updateField(field.key, selected ?? '')}
-                />
-              ) : (
-                <label className="q-field">
-                  <span>{label}</span>
-                  {field.input === 'textarea' ? (
-                    <textarea
-                      rows={isPolicyCreation ? 3 : undefined}
-                      value={value}
-                      onChange={(event) => updateField(field.key, event.target.value)}
-                    />
-                  ) : (
-                    <input
-                      value={value}
-                      onChange={(event) => updateField(field.key, event.target.value)}
-                    />
-                  )}
-                </label>
-              )}
-              {errors[field.key] && (
-                <span className="field-error" role="alert">
-                  {errors[field.key]}
-                </span>
-              )}
-            </div>
+            <Fragment key={field.key}>
+              {heading && <h3 className="policy-form-heading">{heading}</h3>}
+              <div
+                data-field={isPolicyCreation ? field.key : undefined}
+                className={
+                  field.key === 'customerId' && customer.editing
+                    ? 'form-field customer-field-open'
+                    : 'form-field'
+                }
+              >
+                {field.key === 'customerId' ? (
+                  <CustomerField
+                    records={records}
+                    value={value}
+                    state={customer}
+                    onChange={(id, name) => updateField('customerId', id, name)}
+                  />
+                ) : field.input === 'date' ? (
+                  <DatePicker
+                    label={label}
+                    value={value || null}
+                    onChange={(date) => updateField(field.key, date ?? '')}
+                  />
+                ) : field.input === 'select' || field.input === 'relationship' ? (
+                  <Select
+                    label={label}
+                    options={optionsFor(
+                      field,
+                      records,
+                      optionValues,
+                      record?.[field.key] ?? renewalOf?.[field.key],
+                    )}
+                    value={value || null}
+                    searchable={Boolean(field.relationship)}
+                    linked={Boolean(field.relationship)}
+                    display={field.display}
+                    onChange={(selected) => updateField(field.key, selected ?? '')}
+                  />
+                ) : (
+                  <label className="q-field">
+                    <span>{label}</span>
+                    {field.input === 'textarea' ? (
+                      <textarea
+                        rows={isPolicyCreation ? 3 : undefined}
+                        value={value}
+                        onChange={(event) => updateField(field.key, event.target.value)}
+                      />
+                    ) : (
+                      <input
+                        value={value}
+                        onChange={(event) => updateField(field.key, event.target.value)}
+                      />
+                    )}
+                  </label>
+                )}
+                {errors[field.key] && (
+                  <span className="field-error" role="alert">
+                    {errors[field.key]}
+                  </span>
+                )}
+              </div>
+            </Fragment>
           );
         })}
       </div>

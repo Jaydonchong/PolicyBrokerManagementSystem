@@ -20,6 +20,7 @@ import type { OptionValues } from '../data/optionValues';
 import { validateQuoteDates } from '../data/validation';
 import { CustomerField, useCustomerDraft } from './CustomerField';
 import { NewEndorsement } from './EndorsementForm';
+import { PolicyDocuments } from './PolicyDocuments';
 import { relationshipOptions } from './relationshipOptions';
 import './PolicyForm.css';
 
@@ -185,6 +186,7 @@ export function RecordForm({
         },
   );
   const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
+  const [documentsReading, setDocumentsReading] = useState(false);
   const [pendingRecords, setPendingRecords] = useState<InsuranceRecord[]>([]);
   const customer = useCustomerDraft();
   const isPolicyCreation = kind === 'policies' && !record;
@@ -208,6 +210,7 @@ export function RecordForm({
   }
 
   function submit(next: InsuranceRecord) {
+    if (documentsReading) return;
     const nextErrors: Partial<Record<keyof InsuranceRecord, string>> = {};
     if (customer.editing) nextErrors.customerId = 'Finish or close the customer form.';
     fields.forEach((field) => {
@@ -340,6 +343,24 @@ export function RecordForm({
             </Fragment>
           );
         })}
+        {isPolicyCreation && (
+          <PolicyDocuments
+            documents={values.documents ?? []}
+            onReadingChange={setDocumentsReading}
+            onAdd={(documents) =>
+              setValues((previous) => ({
+                ...previous,
+                documents: [...(previous.documents ?? []), ...documents],
+              }))
+            }
+            onRemove={(id) =>
+              setValues((previous) => ({
+                ...previous,
+                documents: previous.documents?.filter((document) => document.id !== id),
+              }))
+            }
+          />
+        )}
       </div>
       {kind === 'invoices' && (
         <InvoiceItems

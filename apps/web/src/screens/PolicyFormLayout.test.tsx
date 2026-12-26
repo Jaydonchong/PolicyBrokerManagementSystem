@@ -22,5 +22,6 @@ it('groups policy creation fields under the requested section headings', () => {
     'Relationships',
     'Description',
     'Dates',
+    'Documents',
   ]);
 });

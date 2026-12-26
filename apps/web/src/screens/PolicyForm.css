@@ -12,3 +12,14 @@
   font-size: 12px;
   font-weight: 650;
 }
+
+.policy-documents {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.policy-documents h3 {
+  margin: 0;
+}

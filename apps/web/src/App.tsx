@@ -4,12 +4,11 @@ import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-
 import {
   entityKinds,
   entityLabels,
-  DEMO_DATE,
   type EntityKind,
   type InsuranceRecord,
   type PrototypeData,
-  type StoredDocument,
 } from './data/model';
+import { downloadStoredDocument, readDocuments } from './data/documents';
 import { createSeedData } from './data/seed';
 import { optionGroups, optionKeys } from './data/optionValues';
 import { loadPrototypeData, savePrototypeData } from './data/storage';
@@ -37,23 +36,6 @@ type Mode =
 type PendingDeletion =
   | { type: 'record'; record: InsuranceRecord }
   | { type: 'document'; ownerId: string; id: string; name: string };
-
-function readDocument(file: File): Promise<StoredDocument> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () =>
-      resolve({
-        id: crypto.randomUUID(),
-        name: file.name,
-        kind: file.type || 'File',
-        sizeBytes: file.size,
-        addedAt: DEMO_DATE,
-        dataUrl: String(reader.result),
-      });
-    reader.onerror = () => reject(new Error('The file could not be read.'));
-    reader.readAsDataURL(file);
-  });
-}
 
 function isReferenced(record: InsuranceRecord, records: InsuranceRecord[]): boolean {
   return records.some(
@@ -190,16 +172,12 @@ export function App() {
 
   async function addDocuments(ownerId: string, files: File[]) {
     if (!files.length) return;
-    if (files.some((file) => file.size > 1024 * 1024)) {
-      setNotice('Each document must be 1 MB or smaller.');
-      return;
-    }
     try {
-      const documents = await Promise.all(files.map(readDocument));
+      const documents = await readDocuments(files);
       const owner = dataRef.current.records.find((record) => record.id === ownerId);
       if (owner) updateRecord({ ...owner, documents: [...(owner.documents ?? []), ...documents] });
-    } catch {
-      setNotice('A document could not be read.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'A document could not be read.');
     }
   }
 
@@ -223,14 +201,9 @@ export function App() {
     const document = dataRef.current.records
       .find((record) => record.id === ownerId)
       ?.documents?.find((item) => item.id === id);
-    if (!document?.dataUrl) {
+    if (!document || !downloadStoredDocument(document)) {
       setNotice('Sample metadata only. No file is attached.');
-      return;
     }
-    const link = window.document.createElement('a');
-    link.href = document.dataUrl;
-    link.download = document.name;
-    link.click();
   }
 
   function confirmDeletion() {

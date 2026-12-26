@@ -1,6 +1,7 @@
 import { DatePicker, Select, SubmissionForm } from '@qbe/ui';
 import { useState } from 'react';
 import { ulid } from 'ulid';
+import { resolveCustomerLink } from '../data/customerDraft';
 import { fieldsByKind } from '../data/fields';
 import {
   DEMO_DATE,
@@ -12,6 +13,8 @@ import {
 } from '../data/model';
 import type { OptionValues } from '../data/optionValues';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
+import { CustomerField, useCustomerDraft } from './CustomerField';
+import { relationshipOptions } from './relationshipOptions';
 
 export function EndorsementForm({
   policy,
@@ -25,7 +28,7 @@ export function EndorsementForm({
   records: InsuranceRecord[];
   optionValues: OptionValues;
   embedded?: boolean;
-  onSave: (record: InsuranceRecord) => void;
+  onSave: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   onCancel: () => void;
 }) {
   const [values, setValues] = useState(() => ({
@@ -35,6 +38,7 @@ export function EndorsementForm({
   }));
   const [reference, setReference] = useState(() => 'EN-' + values.id);
   const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
+  const customer = useCustomerDraft();
   const changes: PolicyChanges = {};
   for (const key of endorsablePolicyFields) {
     const old = policy[key] || null;
@@ -44,6 +48,8 @@ export function EndorsementForm({
 
   function submit() {
     const nextErrors: Partial<Record<keyof InsuranceRecord, string>> = {};
+    if (customer.editing) nextErrors.customerId = 'Finish or close the customer form.';
+    if (!values.customerId) nextErrors.customerId = 'Customer is required.';
     if (!reference.trim()) nextErrors.reference = 'Endorsement number is required.';
     if (
       records.some(
@@ -62,19 +68,25 @@ export function EndorsementForm({
     if (!Object.keys(changes).length) nextErrors.change = 'Change at least one policy field.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
-    onSave({
-      id: values.id,
-      kind: 'endorsements',
-      name: values.name.trim(),
-      reference: reference.trim(),
-      status: 'Effective',
-      policyId: policy.id,
-      endorsementType: values.endorsementType,
-      effectiveDate: values.effectiveDate,
-      createdDate: DEMO_DATE,
-      createdBy: records.find((record) => record.kind === 'users')?.id,
-      change: changes,
-    });
+    const link = resolveCustomerLink(values.customerId, customer.draft);
+    onSave(
+      {
+        id: values.id,
+        kind: 'endorsements',
+        name: values.name.trim(),
+        reference: reference.trim(),
+        status: 'Effective',
+        policyId: policy.id,
+        endorsementType: values.endorsementType,
+        effectiveDate: values.effectiveDate,
+        createdDate: DEMO_DATE,
+        createdBy: records.find((record) => record.kind === 'users')?.id,
+        change: changes.customerId
+          ? { ...changes, customerId: { ...changes.customerId, new: link.customerId ?? null } }
+          : changes,
+      },
+      link.customer,
+    );
   }
 
   return (
@@ -128,8 +140,35 @@ export function EndorsementForm({
                 ? formatDate(value || undefined)
                 : value;
             return (
-              <div className="form-field" key={field.key}>
-                {!editable ? (
+              <div
+                className={
+                  field.key === 'customerId' && customer.editing
+                    ? 'form-field customer-field-open'
+                    : 'form-field'
+                }
+                key={field.key}
+              >
+                {field.key === 'customerId' ? (
+                  <CustomerField
+                    records={records}
+                    value={value}
+                    state={customer}
+                    onChange={(id) => {
+                      setValues((previous) => ({ ...previous, customerId: id }));
+                      setErrors((previous) => ({ ...previous, customerId: undefined }));
+                    }}
+                  />
+                ) : !editable && field.relationship ? (
+                  <Select
+                    label={field.label}
+                    options={relationshipOptions(records, field.relationship)}
+                    value={value || null}
+                    searchable
+                    linked
+                    disabled
+                    onChange={(next) => update(next ?? '')}
+                  />
+                ) : !editable ? (
                   <label className="q-field">
                     <span>{field.label}</span>
                     <input value={display} disabled />
@@ -162,7 +201,11 @@ export function EndorsementForm({
       </section>
       <section className="section-heading">
         <h3>Policy changes</h3>
-        <PolicyChangeDiff changes={changes} />
+        <PolicyChangeDiff
+          changes={changes}
+          records={records}
+          pendingCustomerName={customer.draft?.name}
+        />
         {errors.change && (
           <span className="field-error" role="alert">
             {errors.change}
@@ -181,7 +224,7 @@ export function NewEndorsement({
 }: {
   records: InsuranceRecord[];
   optionValues: OptionValues;
-  onSave: (record: InsuranceRecord) => void;
+  onSave: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   onCancel: () => void;
 }) {
   const [policyId, setPolicyId] = useState<string | null>(null);

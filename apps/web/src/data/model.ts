@@ -41,6 +41,7 @@ export const invoiceItemKinds: Partial<Record<InvoiceItem['type'], EntityKind>> 
 };
 
 export const endorsablePolicyFields = [
+  'customerId',
   'issuingDate',
   'effectiveDate',
   'cancellationDate',

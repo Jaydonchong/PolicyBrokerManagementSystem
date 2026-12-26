@@ -1,6 +1,7 @@
 import { DatePicker, Select, SubmissionForm, type SelectOption } from '@qbe/ui';
 import { useState } from 'react';
 import { ulid } from 'ulid';
+import { newCustomerValue, resolveCustomerLink } from '../data/customerDraft';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
 import {
   DEMO_DATE,
@@ -13,6 +14,8 @@ import {
 } from '../data/model';
 import type { OptionValues } from '../data/optionValues';
 import { validateQuoteDates } from '../data/validation';
+import { CustomerField, useCustomerDraft } from './CustomerField';
+import { relationshipOptions } from './relationshipOptions';
 
 interface RecordFormProps {
   kind: EntityKind;
@@ -22,7 +25,7 @@ interface RecordFormProps {
   records: InsuranceRecord[];
   optionValues: OptionValues;
   embedded?: boolean;
-  onSave: (record: InsuranceRecord) => void;
+  onSave: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   onCancel: () => void;
 }
 
@@ -107,21 +110,6 @@ function optionsFor(
   }));
 }
 
-function relationshipOptions(records: InsuranceRecord[], kind: EntityKind): SelectOption[] {
-  return records
-    .filter((record) => record.kind === kind)
-    .map((record) => ({
-      value: record.id,
-      label: record.name,
-      details: {
-        id: record.id,
-        showId: !['companies', 'suppliers', 'users'].includes(record.kind),
-        referenceId: record.kind === 'users' ? undefined : record.reference || undefined,
-      },
-      description: record.kind === 'users' && record.alias ? '@' + record.alias : undefined,
-    }));
-}
-
 export function RecordForm({
   kind,
   record,
@@ -143,15 +131,19 @@ export function RecordForm({
         },
   );
   const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
+  const customer = useCustomerDraft();
   const fields = fieldsByKind[kind];
 
-  function updateField(key: StringField, value: string) {
+  function updateField(key: StringField, value: string, customerName?: string) {
     setValues((previous) => {
       const next = { ...previous, [key]: value };
       if (key === 'customerId' && kind === 'quotes') {
-        const previousCustomer = records.find((item) => item.id === previous.customerId);
-        if (!previous.insured || previous.insured === previousCustomer?.name) {
-          next.insured = records.find((item) => item.id === value)?.name ?? '';
+        const previousName =
+          previous.customerId === newCustomerValue
+            ? customer.draft?.name
+            : records.find((item) => item.id === previous.customerId)?.name;
+        if (!previous.insured || previous.insured === previousName) {
+          next.insured = customerName ?? records.find((item) => item.id === value)?.name ?? '';
         }
       }
       return next;
@@ -161,6 +153,7 @@ export function RecordForm({
 
   function submit(next: InsuranceRecord) {
     const nextErrors: Partial<Record<keyof InsuranceRecord, string>> = {};
+    if (customer.editing) nextErrors.customerId = 'Finish or close the customer form.';
     fields.forEach((field) => {
       if (field.required && !next[field.key]?.trim())
         nextErrors[field.key] = field.label + ' is required.';
@@ -197,12 +190,17 @@ export function RecordForm({
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     const amount = invoiceTotal(next.items ?? []);
-    onSave({
-      ...next,
-      name: next.name.trim(),
-      reference: next.reference.trim(),
-      ...(kind === 'invoices' ? { amount } : {}),
-    });
+    const link = resolveCustomerLink(next.customerId, customer.draft);
+    onSave(
+      {
+        ...next,
+        ...(link.customer ? { customerId: link.customerId } : {}),
+        name: next.name.trim(),
+        reference: next.reference.trim(),
+        ...(kind === 'invoices' ? { amount } : {}),
+      },
+      link.customer,
+    );
   }
 
   return (
@@ -220,8 +218,22 @@ export function RecordForm({
           const label = field.label + (field.required ? ' *' : '');
           const value = values[field.key] ?? '';
           return (
-            <div className="form-field" key={field.key}>
-              {field.input === 'date' ? (
+            <div
+              className={
+                field.key === 'customerId' && customer.editing
+                  ? 'form-field customer-field-open'
+                  : 'form-field'
+              }
+              key={field.key}
+            >
+              {field.key === 'customerId' ? (
+                <CustomerField
+                  records={records}
+                  value={value}
+                  state={customer}
+                  onChange={(id, name) => updateField('customerId', id, name)}
+                />
+              ) : field.input === 'date' ? (
                 <DatePicker
                   label={label}
                   value={value || null}
@@ -238,6 +250,7 @@ export function RecordForm({
                   )}
                   value={value || null}
                   searchable={Boolean(field.relationship)}
+                  linked={Boolean(field.relationship)}
                   display={field.display}
                   onChange={(selected) => updateField(field.key, selected ?? '')}
                 />
@@ -363,7 +376,6 @@ function InvoiceItemRow({
               value={item.referenceId || null}
               options={relationshipOptions(records, kind)}
               searchable
-              display="reference"
               autoFocus={autoFocus}
               onChange={(value) => onChange({ referenceId: value ?? '' })}
             />

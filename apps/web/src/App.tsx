@@ -68,6 +68,8 @@ function isReferenced(record: InsuranceRecord, records: InsuranceRecord[]): bool
         other.createdBy,
         other.securedBy,
       ].includes(record.id) ||
+        other.change?.customerId?.old === record.id ||
+        other.change?.customerId?.new === record.id ||
         other.items?.some((item) => item.type !== 'DISCOUNTS' && item.referenceId === record.id)),
   );
 }
@@ -119,12 +121,15 @@ export function App() {
     return true;
   }
 
-  function updateRecord(record: InsuranceRecord): boolean {
+  function updateRecord(record: InsuranceRecord, customer?: InsuranceRecord): boolean {
     return commit((previous) => ({
       ...previous,
-      records: previous.records.some((item) => item.id === record.id)
-        ? previous.records.map((item) => (item.id === record.id ? record : item))
-        : [...previous.records, record],
+      records: [
+        ...(previous.records.some((item) => item.id === record.id)
+          ? previous.records.map((item) => (item.id === record.id ? record : item))
+          : [...previous.records, record]),
+        ...(customer ? [customer] : []),
+      ],
     }));
   }
 
@@ -143,8 +148,8 @@ export function App() {
     setMode({ type: 'invoice', id: record.id });
   }
 
-  function saveRecord(record: InsuranceRecord) {
-    if (updateRecord(record)) {
+  function saveRecord(record: InsuranceRecord, customer?: InsuranceRecord) {
+    if (updateRecord(record, customer)) {
       setMode({ type: 'list' });
       navigateTo(pathForRecord(record));
     }

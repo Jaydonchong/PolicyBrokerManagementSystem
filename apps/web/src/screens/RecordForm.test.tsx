@@ -6,6 +6,20 @@ import { defaultOptionValues } from '../data/optionValues';
 import { createSeedData } from '../data/seed';
 import { RecordForm } from './RecordForm';
 
+it('offers inline customer creation on a policy form', () => {
+  const data = createSeedData();
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+  expect(markup).toContain('aria-label="Create customer"');
+});
+
 describe('record form options', () => {
   it('does not show a follow-up field on quotes', () => {
     const data = createSeedData();
@@ -149,8 +163,12 @@ it('inherits the insurance class, customer, company and supplier for a renewal',
   expect(markup).toContain(
     'value="Selat Marine Logistics Sdn. Bhd. · 01JGFJJZ02HX85VCVRG7NNGKYS · CUST-001"',
   );
-  expect(markup).toContain('value="Harborline Brokers Sdn. Bhd. · CO-001"');
-  expect(markup).toContain('value="Meridian General Insurance · SUP-001"');
+  expect(markup).toContain(
+    '<strong>Harborline Brokers Sdn. Bhd.</strong><small class="q-resource-id">01JGFJJZ04Y9F4A38NBBM0GHA6</small><small>CO-001</small>',
+  );
+  expect(markup).toContain(
+    '<strong>Meridian General Insurance</strong><small class="q-resource-id">01JGFJJZ06RZ9YSDBSA2D7J31P</small><small>SUP-001</small>',
+  );
 });
 
 it('shows the inherited insurance class after its option is removed', () => {
@@ -264,7 +282,7 @@ describe('invoice items', () => {
     expect(headings).toEqual(['No.', 'Type', 'Item', 'Quantity', 'Unit (MYR)']);
   });
 
-  it('shows the invoice reference above the linked record name', () => {
+  it('shows the linked record name, ID and reference in separate invoice rows', () => {
     const data = createSeedData();
     const markup = renderToStaticMarkup(
       <RecordForm
@@ -292,7 +310,9 @@ describe('invoice items', () => {
       />,
     );
 
-    expect(markup).toContain('<strong>POL-042</strong><small>Marine Cargo</small>');
+    expect(markup).toContain(
+      '<strong>Marine Cargo</strong><small class="q-resource-id">policy-42</small><small>POL-042</small>',
+    );
   });
 });
 
@@ -313,9 +333,12 @@ describe('record relationship selectors', () => {
         onCancel: () => {},
       }),
     );
-    expect(markup).toContain(`value="${company.name} · ${company.reference}"`);
-    expect(markup).toContain(`value="${supplier.name} · ${supplier.reference}"`);
-    expect(markup).toContain(`value="${user.name} · @${user.alias}"`);
+    for (const record of [company, supplier, user]) {
+      expect(markup).toContain(
+        `<strong>${record.name}</strong><small class="q-resource-id">${record.id}</small><small>${record.reference}</small>`,
+      );
+    }
+    expect(markup).toContain(`<small>@${user.alias}</small>`);
   });
 
   it('shows the selected root policy name, ID and reference ID in a searchable input', () => {
@@ -336,7 +359,9 @@ describe('record relationship selectors', () => {
     );
 
     expect(markup).toContain('value="Marine Cargo · policy-42 · POL-042"');
-    expect(markup).toContain('<strong>policy-42</strong>');
+    expect(markup).toContain(
+      '<strong>Marine Cargo</strong><small class="q-resource-id">policy-42</small><small>POL-042</small>',
+    );
   });
 
   it('shows the selected endorsement policy without an empty reference ID', () => {

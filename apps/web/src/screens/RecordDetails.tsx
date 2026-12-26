@@ -137,7 +137,7 @@ export function RecordDetails({
       {record.kind === 'endorsements' && (
         <section className="section-heading">
           <h2>Policy changes</h2>
-          <PolicyChangeDiff changes={record.change} />
+          <PolicyChangeDiff changes={record.change} records={records} />
         </section>
       )}
       {['policies', 'quotes', 'endorsements'].includes(record.kind) && (

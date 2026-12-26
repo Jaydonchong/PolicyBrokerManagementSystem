@@ -14,8 +14,10 @@ export interface SelectProps {
   value: string | null;
   onChange: (value: string | null) => void;
   searchable?: boolean;
-  display?: 'text' | 'chip' | 'user' | 'reference';
+  display?: 'text' | 'chip' | 'user';
   autoFocus?: boolean;
+  linked?: boolean;
+  disabled?: boolean;
 }
 
 function OptionLabel({
@@ -63,6 +65,8 @@ export function Select({
   searchable = false,
   display = 'text',
   autoFocus = false,
+  linked = false,
+  disabled = false,
 }: SelectProps) {
   const id = useId();
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -151,13 +155,12 @@ export function Select({
       <label htmlFor={id}>{label}</label>
       {searchable ? (
         <div
-          className={
-            display === 'reference' ? 'q-search-select q-reference-select' : 'q-search-select'
-          }
+          className={`q-search-select${linked || options.some((option) => option.details) ? ' q-linked-select' : ''}${options.some((option) => option.details?.referenceId && option.description) ? ' q-linked-select-with-description' : ''}`}
         >
           <input
             id={id}
             autoFocus={autoFocus}
+            disabled={disabled}
             role="combobox"
             className={selected?.details && !open ? 'q-search-select-rendered' : undefined}
             aria-expanded={open}
@@ -165,7 +168,9 @@ export function Select({
             aria-autocomplete="list"
             aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
             value={open ? query : selected ? optionText(selected) : ''}
-            placeholder={selected ? optionText(selected) : 'Search options'}
+            placeholder={
+              open ? 'Search options' : selected ? optionText(selected) : 'Search options'
+            }
             onFocus={() => {
               setOpen(true);
               setQuery('');
@@ -178,31 +183,22 @@ export function Select({
             }}
             onKeyDown={handleKey}
           />
-          {selected?.details &&
-            !open &&
-            (display === 'reference' ? (
-              <span className="q-reference-value" aria-hidden="true">
-                <strong>{selected.details.referenceId || selected.details.id}</strong>
-                <small>{selected.label}</small>
-              </span>
-            ) : (
-              <span className="q-search-select-value" aria-hidden="true">
-                {selected.label}
-                {selected.details.showId !== false && (
-                  <>
-                    {' '}
-                    · <strong>{selected.details.id}</strong>
-                  </>
-                )}
-                {selected.details.referenceId && ` · ${selected.details.referenceId}`}
-                {selected.description && ` · ${selected.description}`}
-              </span>
-            ))}
+          {selected?.details && !open && (
+            <span className="q-search-select-value" aria-hidden="true">
+              <strong>{selected.label}</strong>
+              {selected.details.showId !== false && (
+                <small className="q-resource-id">{selected.details.id}</small>
+              )}
+              {selected.details.referenceId && <small>{selected.details.referenceId}</small>}
+              {selected.description && <small>{selected.description}</small>}
+            </span>
+          )}
         </div>
       ) : (
         <button
           id={id}
           type="button"
+          disabled={disabled}
           className="q-control q-select-trigger"
           role="combobox"
           aria-expanded={open}

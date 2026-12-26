@@ -1,0 +1,42 @@
+.customer-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.customer-picker-row .q-picker {
+  flex: 1;
+}
+
+.customer-create {
+  width: 38px;
+  padding: 0;
+  flex: none;
+}
+
+.customer-field-open {
+  grid-column: 1 / -1;
+}
+
+.customer-draft {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border: 1px solid var(--q-line);
+  border-radius: var(--q-radius);
+  background: var(--q-paper);
+}
+
+.customer-draft .form-grid {
+  margin-top: 12px;
+}
+
+.q-form .customer-draft .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 560px) {
+  .q-form .customer-draft .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

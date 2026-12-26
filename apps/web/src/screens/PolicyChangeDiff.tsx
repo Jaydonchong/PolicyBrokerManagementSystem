@@ -1,7 +1,21 @@
 import { fieldsByKind } from '../data/fields';
-import { endorsablePolicyFields, formatDate, type PolicyChanges } from '../data/model';
+import {
+  endorsablePolicyFields,
+  formatDate,
+  type InsuranceRecord,
+  type PolicyChanges,
+} from '../data/model';
+import { newCustomerValue } from '../data/customerDraft';
 
-export function PolicyChangeDiff({ changes }: { changes?: PolicyChanges }) {
+export function PolicyChangeDiff({
+  changes,
+  records = [],
+  pendingCustomerName,
+}: {
+  changes?: PolicyChanges;
+  records?: InsuranceRecord[];
+  pendingCustomerName?: string;
+}) {
   const fields = endorsablePolicyFields.filter((key) => changes?.[key]);
   if (!fields.length) return <p>No policy changes recorded.</p>;
 
@@ -19,8 +33,14 @@ export function PolicyChangeDiff({ changes }: { changes?: PolicyChanges }) {
           {fields.map((key) => {
             const field = fieldsByKind.policies.find((entry) => entry.key === key)!;
             const change = changes![key]!;
-            const display = (value: string | null) =>
-              field.input === 'date' ? formatDate(value ?? undefined) : value || '—';
+            const display = (value: string | null) => {
+              if (key === 'customerId') {
+                return value === newCustomerValue
+                  ? pendingCustomerName || 'New'
+                  : records.find((record) => record.id === value)?.name || value || '—';
+              }
+              return field.input === 'date' ? formatDate(value ?? undefined) : value || '—';
+            };
             return (
               <tr key={key}>
                 <th scope="row">{field.label}</th>

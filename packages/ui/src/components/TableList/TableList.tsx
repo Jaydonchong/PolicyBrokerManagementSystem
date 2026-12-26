@@ -17,6 +17,7 @@ export interface TableListProps<T> {
   rows: T[];
   columns: TableColumn<T>[];
   rowKey: (row: T) => string;
+  onRowClick?: (row: T) => void;
   visibleKeys: string[];
   onVisibleKeysChange: (keys: string[]) => void;
   emptyMessage: string;
@@ -31,6 +32,7 @@ export function TableList<T>({
   rows,
   columns,
   rowKey,
+  onRowClick,
   visibleKeys,
   onVisibleKeysChange,
   emptyMessage,
@@ -232,7 +234,24 @@ export function TableList<T>({
           </thead>
           <tbody>
             {sortedRows.map((row) => (
-              <tr key={rowKey(row)}>
+              <tr
+                key={rowKey(row)}
+                className={onRowClick ? 'q-table-clickable-row' : undefined}
+                onClick={
+                  onRowClick
+                    ? (event) => {
+                        const target = event.target;
+                        if (!(target instanceof Element)) return;
+                        if (
+                          target.closest('a, button, input, select, textarea, label, [popover]')
+                        ) {
+                          return;
+                        }
+                        onRowClick(row);
+                      }
+                    : undefined
+                }
+              >
                 {visible.map((column) => (
                   <td key={column.key} data-tone={column.tone} style={{ textAlign: column.align }}>
                     {column.render(row)}

@@ -117,6 +117,9 @@
 .q-table-list .q-table tbody tr:hover td {
   background-image: linear-gradient(rgb(24 33 43 / 7%), rgb(24 33 43 / 7%));
 }
+.q-table-clickable-row {
+  cursor: pointer;
+}
 .q-table-sort {
   display: block;
   width: 100%;

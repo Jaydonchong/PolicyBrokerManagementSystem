@@ -47,6 +47,7 @@ Components receive values and report changes through callbacks where applicable.
 - Select two calendar dates and use Apply, or select a quick range to apply immediately.
 - The calendar shows one month on narrow screens and two months on wider screens.
 - `TableList` uses `TableColumn<T>` render functions.
+  Supply `onRowClick` to open a row when clicking outside its interactive controls.
   Set `align` on a column to align the column header and cells together.
   Set `tone` to `warning`, `success` or `danger` to tint the column header and cells.
   Table rows dim on hover while preserving column tints.

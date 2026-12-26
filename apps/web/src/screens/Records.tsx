@@ -254,17 +254,6 @@ export function Records({
           },
         ]
       : []),
-    ...(kind === 'policies'
-      ? [
-          {
-            key: 'createdDate',
-            label: 'Created date',
-            align: 'right' as const,
-            sortValue: (record: InsuranceRecord) => record.createdDate,
-            render: (record: InsuranceRecord) => formatDate(record.createdDate),
-          },
-        ]
-      : []),
     ...(kind === 'customers'
       ? []
       : [
@@ -293,11 +282,7 @@ export function Records({
       ),
     },
   ];
-  const activeKeys =
-    visibleKeys ??
-    columns
-      .filter((column) => kind !== 'policies' || !['createdBy', 'createdDate'].includes(column.key))
-      .map((column) => column.key);
+  const activeKeys = visibleKeys ?? columns.map((column) => column.key);
   const filterCount = definitions
     ? Object.values(filters.selections).filter((values) => values.length > 0).length +
       Object.values(filters.ranges).filter((value) => value.from || value.to).length
@@ -330,6 +315,7 @@ export function Records({
         rows={rows}
         columns={columns}
         rowKey={(record) => record.id}
+        onRowClick={onView}
         visibleKeys={activeKeys}
         onVisibleKeysChange={setVisibleKeys}
         emptyMessage={'No ' + entityLabels[kind].plural.toLowerCase() + ' match these filters.'}

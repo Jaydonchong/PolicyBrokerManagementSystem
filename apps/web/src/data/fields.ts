@@ -132,8 +132,6 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     },
     { key: 'rootPolicyId', label: 'Root policy', input: 'relationship', relationship: 'policies' },
     description,
-    creator,
-    created,
   ],
   quotes: [
     name,

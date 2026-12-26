@@ -17,7 +17,7 @@ function policyRows(records: InsuranceRecord[]): string[] {
   const markup = renderToStaticMarkup(
     <Records kind="policies" records={records} onView={() => {}} />,
   );
-  return markup.match(/<tr>.*?<\/tr>/g) ?? [];
+  return markup.match(/<tr(?:\s[^>]*)?>.*?<\/tr>/g) ?? [];
 }
 
 it('shows a Renewable column for policies that have not expired', () => {
@@ -83,6 +83,14 @@ it('shows a dash for non-renewable policies even when a later policy shares the 
 });
 
 describe('Records list', () => {
+  it('marks resource rows as clickable', () => {
+    const markup = renderToStaticMarkup(
+      <Records kind="policies" records={[policy]} onView={() => {}} />,
+    );
+
+    expect(markup).toContain('<tr class="q-table-clickable-row">');
+  });
+
   it('shows policy columns in lifecycle order without the root policy column', () => {
     const markup = renderToStaticMarkup(
       <Records kind="policies" records={[policy]} onView={() => {}} />,

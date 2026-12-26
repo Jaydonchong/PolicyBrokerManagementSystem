@@ -97,6 +97,10 @@ describe('Records list', () => {
     expect(markup).toContain(
       '<a class="record-link" href="/policies/policy-123"><strong>Policy pending</strong><small class="cell-sub">REF-1</small></a>',
     );
+    expect(markup).not.toContain('>Primary key');
+    expect(markup).toContain(
+      'style="min-width:28ch"><button type="button" class="q-table-sort">Name / reference',
+    );
   });
   it('shows customer address and contact details', () => {
     const markup = renderToStaticMarkup(

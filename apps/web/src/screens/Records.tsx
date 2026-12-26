@@ -88,6 +88,7 @@ export function Records({
       key: 'name',
       label: 'Name / reference',
       hideable: false,
+      minWidth: '28ch',
       sortValue: (record) =>
         kind === 'policies' ? record.policyNumber || 'Policy pending' : record.name,
       render: (record) => (
@@ -98,13 +99,6 @@ export function Records({
           <small className="cell-sub">{record.reference}</small>
         </RecordLink>
       ),
-    },
-    {
-      key: 'id',
-      label: 'Primary key',
-      minWidth: '28ch',
-      sortValue: (record) => record.id,
-      render: (record) => <span className="resource-primary-key">{record.id}</span>,
     },
     ...(kind === 'customers'
       ? [

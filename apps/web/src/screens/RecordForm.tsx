@@ -501,11 +501,7 @@ function InvoiceItemRow({
               value={item.referenceId || null}
               options={[
                 { value: createResourceValue, label: 'Create new', alwaysVisible: true },
-                ...relationshipOptions(records, kind).map((option) =>
-                  pendingRecords.some((record) => record.id === option.value)
-                    ? { ...option, description: 'Unsaved' }
-                    : option,
-                ),
+                ...relationshipOptions(records, kind, pendingRecords),
               ]}
               searchable
               autoFocus={autoFocus}

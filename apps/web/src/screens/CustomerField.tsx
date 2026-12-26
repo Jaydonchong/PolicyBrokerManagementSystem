@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { newCustomerValue, type CustomerDraft } from '../data/customerDraft';
 import { fieldsByKind } from '../data/fields';
 import type { InsuranceRecord } from '../data/model';
-import { relationshipOptions } from './relationshipOptions';
+import { relationshipOptions, unsavedLabel } from './relationshipOptions';
 import './CustomerField.css';
 
 export function useCustomerDraft() {
@@ -43,7 +43,7 @@ export function CustomerField({
     options.unshift({
       value: newCustomerValue,
       label: state.draft.name,
-      details: { id: 'New', referenceId: state.draft.reference },
+      details: { id: unsavedLabel, referenceId: state.draft.reference },
     });
   }
   return (

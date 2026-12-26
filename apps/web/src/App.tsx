@@ -443,9 +443,7 @@ export function App() {
               </nav>
             )}
             <div className={isSettingsSection(page) ? 'settings-content' : undefined}>
-              {page === 'dashboard' && (
-                <Dashboard data={data} onPolicies={() => navigate('policies')} />
-              )}
+              {page === 'dashboard' && <Dashboard data={data} />}
               {page === null && (
                 <section className="screen">
                   <h1>Page not found</h1>

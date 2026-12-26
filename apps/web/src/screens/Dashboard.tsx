@@ -1,76 +1,144 @@
-import { AnalyticsChart, Banner, KpiCard } from '@qbe/ui';
-import { daysBetween, DEMO_DATE, recordStatus, type PrototypeData } from '../data/model';
+import { AnalyticsChart, DateRangePicker, KpiCard, type DateRange } from '@qbe/ui';
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { DEMO_DATE, type PrototypeData } from '../data/model';
+import { DashboardWorkloadTable } from './DashboardWorkloadTable';
+import { ResourceDashboard } from './ResourceDashboard';
+import {
+  currentMonthRange,
+  dailyPolicyIssues,
+  dashboardPolicyFilters,
+  policyDashboardRows,
+  policyDashboardUrl,
+} from '../data/policyDashboard';
+import type { RecordFilterState } from '../data/recordFilters';
+import './Dashboard.css';
 
-export function Dashboard({ data, onPolicies }: { data: PrototypeData; onPolicies: () => void }) {
-  const policies = data.records.filter(
-    (record) => record.kind === 'policies' && recordStatus(record) !== 'Cancelled',
-  );
-  const issued = policies.filter(
-    (record) =>
-      record.issuingDate &&
-      daysBetween(record.issuingDate, DEMO_DATE) >= 0 &&
-      daysBetween(record.issuingDate, DEMO_DATE) < 7,
-  );
-  const expiring = policies.filter(
-    (record) =>
-      record.issuingDate && record.expiryDate && daysBetween(DEMO_DATE, record.expiryDate) >= 0,
-  );
-  const within = (days: number) =>
-    expiring.filter((record) => daysBetween(DEMO_DATE, record.expiryDate!) <= days).length;
-  const pending = policies.filter(
-    (record) =>
-      recordStatus(record) === 'Created' &&
-      !record.issuingDate &&
-      record.createdDate &&
-      daysBetween(record.createdDate, DEMO_DATE) > 15,
-  );
-  const bands = [
-    { label: '0–7 days', value: within(7) },
-    { label: '8–30 days', value: within(30) - within(7) },
-    { label: '31–60 days', value: within(60) - within(30) },
+const renewalTypes = ['Renewable', 'Non-renewable'];
+
+function PolicyDashboard({ data }: { data: PrototypeData }) {
+  const [range, setRange] = useState<DateRange>(currentMonthRange);
+  const [period, setPeriod] = useState(30);
+  const [renewable, setRenewable] = useState(renewalTypes);
+  const month = currentMonthRange();
+  const from = range.from ?? month.from;
+  const to = range.to ?? month.to;
+  const filters = dashboardPolicyFilters(from, to, period, renewable);
+  const rows = (filter: RecordFilterState) => policyDashboardRows(data.records, filter);
+  const metrics = [
+    { label: 'Issued', filter: filters.issued },
+    { label: 'Expiring in 30 days', filter: filters.expiring },
+    { label: 'Effective policy', filter: filters.effective },
+    { label: 'Expired in 30 days', filter: filters.expired },
   ];
   return (
-    <section className="screen">
-      <h1 className="q-sr-only">Dashboard</h1>
-      {within(7) > 0 && (
-        <Banner
-          variant="warning"
-          title="Policies expiring soon"
-          subtext={
-            <>
-              <strong>{within(7)}</strong> {within(7) === 1 ? 'policy expires' : 'policies expire'}{' '}
-              in the next <em>7 days</em>.
-            </>
-          }
-          action={
-            <button className="q-link-button" type="button" onClick={onPolicies}>
-              Review policies
-            </button>
-          }
-        />
-      )}
+    <section className="screen dashboard-screen">
+      <div className="screen-heading">
+        <h1>Policy</h1>
+        <div className="dashboard-range" role="group" aria-label="Policy date range">
+          <span className="filter-label">Date range</span>
+          <DateRangePicker
+            value={range}
+            onChange={setRange}
+            today={DEMO_DATE}
+            quick={{ forward: true, backward: true, current: true }}
+          />
+        </div>
+      </div>
       <div className="kpi-grid">
-        <KpiCard
-          label="Issued in the last 7 days"
-          value={issued.length}
-          detail="Policy documents received"
-        />
-        <KpiCard label="Expiring in 7 days" value={within(7)} detail="Includes today" />
-        <KpiCard
-          label="Expiring in 30 / 60 days"
-          value={within(30) + ' / ' + within(60)}
-          detail="Cumulative counts"
-        />
-        <KpiCard
-          label="Awaiting issue over 15 days"
-          value={pending.length}
-          detail="Since creation"
-        />
+        {metrics.map(({ label, filter }) => (
+          <Link className="dashboard-metric" key={label} to={policyDashboardUrl(filter)}>
+            <KpiCard label={label} value={rows(filter).length} />
+          </Link>
+        ))}
       </div>
-      <div className="chart-grid">
-        <AnalyticsChart title="Policies issued by week" kind="line" points={data.weeklyIssues} />
-        <AnalyticsChart title="Expiry workload" kind="bar" points={bands} />
-      </div>
+      <DashboardWorkloadTable
+        title="Expiry workload"
+        rows={rows(filters.workload)}
+        records={data.records}
+        to={policyDashboardUrl(filters.workload)}
+        dateLabel="Expiry date"
+        dateOf={(record) => record.expiryDate}
+      >
+        <label className="dashboard-period">
+          Period
+          <select value={period} onChange={(event) => setPeriod(Number(event.target.value))}>
+            <option value={7}>Next 7 days</option>
+            <option value={30}>Next 30 days</option>
+            <option value={60}>Next 60 days</option>
+          </select>
+        </label>
+        <fieldset className="dashboard-renewal">
+          <legend className="q-sr-only">Renewability</legend>
+          {renewalTypes.map((type) => (
+            <label key={type}>
+              <input
+                type="checkbox"
+                checked={renewable.includes(type)}
+                onChange={(event) =>
+                  setRenewable((previous) =>
+                    event.target.checked
+                      ? [...previous, type]
+                      : previous.filter((item) => item !== type),
+                  )
+                }
+              />
+              {type}
+            </label>
+          ))}
+        </fieldset>
+      </DashboardWorkloadTable>
+      <DashboardWorkloadTable
+        title="Not issued 15 days after creation"
+        rows={rows(filters.pending)}
+        records={data.records}
+        to={policyDashboardUrl(filters.pending)}
+        dateLabel="Date since created"
+        dateOf={(record) => record.createdDate}
+        showAge
+      />
+      <AnalyticsChart
+        title="Policies issued by day"
+        titleContent={
+          <Link className="dashboard-title-link" to={policyDashboardUrl(filters.issued)}>
+            Policies issued by day
+          </Link>
+        }
+        kind="line"
+        points={dailyPolicyIssues(rows(filters.issued), from, to)}
+      />
     </section>
+  );
+}
+
+export function Dashboard({ data }: { data: PrototypeData }) {
+  const [params] = useSearchParams();
+  const section = params.get('section');
+  const active = section === 'quotes' || section === 'invoices' ? section : 'policies';
+  return (
+    <div className="settings-layout dashboard-layout">
+      <nav className="settings-nav" aria-label="Dashboard sections">
+        {(
+          [
+            ['policies', 'Policy'],
+            ['quotes', 'Quotes'],
+            ['invoices', 'Invoice'],
+          ] as const
+        ).map(([key, label]) => (
+          <Link
+            key={key}
+            to={key === 'policies' ? '/dashboard' : '/dashboard?section=' + key}
+            aria-current={active === key ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {active === 'policies' ? (
+        <PolicyDashboard data={data} />
+      ) : (
+        <ResourceDashboard kind={active} data={data} />
+      )}
+    </div>
   );
 }

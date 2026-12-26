@@ -155,6 +155,7 @@ export interface PrototypeData {
 
 export const DEMO_DATE = '2026-12-17';
 export const DEFAULT_POLICY_RENEWABILITY = 'Non-renewable';
+export const DELETED_STATUS = 'Deleted';
 
 export function policyRenewalStatus(
   policy: InsuranceRecord,
@@ -196,6 +197,7 @@ export function canCreateInvoice(record: InsuranceRecord, records: InsuranceReco
 }
 
 export function recordStatus(record: InsuranceRecord, records: InsuranceRecord[] = []): string {
+  if (record.status === DELETED_STATUS) return DELETED_STATUS;
   if (record.kind === 'customers') return '';
   if (record.kind === 'policies') {
     if (record.cancellationDate && record.cancellationDate <= DEMO_DATE) return 'Cancelled';
@@ -251,7 +253,7 @@ export function statusTone(status: string): 'neutral' | 'info' | 'success' | 'wa
   if (['Issued', 'Secured', 'Paid', 'Active', 'Effective', 'Renewed'].includes(status))
     return 'success';
   if (['Expiring soon', 'Open', 'Due'].includes(status)) return 'warning';
-  if (['Cancelled', 'Expired', 'Inactive'].includes(status)) return 'danger';
+  if (['Cancelled', 'Expired', 'Inactive', DELETED_STATUS].includes(status)) return 'danger';
   if (['Created', 'Awaiting issue', 'Draft', 'Renewable'].includes(status)) return 'info';
   return 'neutral';
 }

@@ -12,6 +12,23 @@ const policy: InsuranceRecord = {
   expiryDate: '2027-01-01',
 };
 
+it('reports Deleted for every resource kind before deriving other statuses', () => {
+  for (const kind of [
+    'users',
+    'customers',
+    'companies',
+    'suppliers',
+    'policies',
+    'quotes',
+    'invoices',
+    'endorsements',
+  ] as const) {
+    expect(
+      recordStatus({ ...policy, kind, status: 'Deleted', cancellationDate: '2026-12-01' }),
+    ).toBe('Deleted');
+  }
+});
+
 describe('derived policy status', () => {
   it('is Created before the effective date even when issued', () => {
     expect(recordStatus(policy)).toBe('Created');

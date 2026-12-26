@@ -1,4 +1,10 @@
-import { policyRenewalStatus, recordStatus, type EntityKind, type InsuranceRecord } from './model';
+import {
+  DELETED_STATUS,
+  policyRenewalStatus,
+  recordStatus,
+  type EntityKind,
+  type InsuranceRecord,
+} from './model';
 import type { DateRange } from '@qbe/ui';
 import type { OptionValues } from './optionValues';
 import { fieldsByKind } from './fields';
@@ -79,6 +85,7 @@ export interface RecordFilterState {
   createdBefore?: string;
   issued?: boolean;
   excludeRenewed?: boolean;
+  showDeleted?: boolean;
 }
 
 export function matchesRecordFilters(
@@ -86,6 +93,7 @@ export function matchesRecordFilters(
   records: InsuranceRecord[],
   filters: RecordFilterState,
 ): boolean {
+  if (!filters.showDeleted && recordStatus(record, records) === DELETED_STATUS) return false;
   const matchesSelections = Object.entries(filters.selections).every(([key, values]) => {
     if (!values.length) return true;
     const value = key === 'status' ? recordStatus(record, records) : record[key as MultiFilterKey];

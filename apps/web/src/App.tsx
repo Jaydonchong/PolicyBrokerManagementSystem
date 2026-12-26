@@ -4,6 +4,7 @@ import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-
 import {
   entityKinds,
   entityLabels,
+  DELETED_STATUS,
   type EntityKind,
   type InsuranceRecord,
   type Payment,
@@ -48,26 +49,6 @@ type Mode =
 type PendingDeletion =
   | { type: 'record'; record: InsuranceRecord }
   | { type: 'document'; ownerId: string; id: string; name: string };
-
-function isReferenced(record: InsuranceRecord, records: InsuranceRecord[]): boolean {
-  return records.some(
-    (other) =>
-      other.id !== record.id &&
-      ([
-        other.customerId,
-        other.companyId,
-        other.supplierId,
-        other.policyId,
-        other.rootPolicyId,
-        other.createdBy,
-        other.securedBy,
-      ].includes(record.id) ||
-        other.change?.customerId?.old === record.id ||
-        other.change?.customerId?.new === record.id ||
-        other.payments?.some((payment) => payment.createdBy === record.id) ||
-        other.items?.some((item) => item.type !== 'DISCOUNTS' && item.referenceId === record.id)),
-  );
-}
 
 export function App() {
   const [loginId, setLoginId] = useState(loadLogin);
@@ -219,22 +200,16 @@ export function App() {
       setNotice('A mock login user cannot be deleted.');
       return;
     }
-    if (isReferenced(record, dataRef.current.records)) {
-      setNotice('This record is linked to another record. Remove the link before deleting.');
-      return;
-    }
     setPendingDeletion({ type: 'record', record });
   }
 
   function deleteRecord(record: InsuranceRecord) {
-    if (isReferenced(record, dataRef.current.records)) {
-      setNotice('This record is linked to another record. Remove the link before deleting.');
-      return;
-    }
     if (
       commit((previous) => ({
         ...previous,
-        records: previous.records.filter((item) => item.id !== record.id),
+        records: previous.records.map((item) =>
+          item.id === record.id ? { ...item, status: DELETED_STATUS } : item,
+        ),
         auditEvents: [
           ...(previous.auditEvents ?? []),
           ...(loginId ? [auditEvent(record.id, loginId, 'Deleted')] : []),
@@ -783,7 +758,7 @@ export function App() {
           title={pendingDeletion?.type === 'record' ? 'Delete record?' : 'Remove document?'}
           description={
             pendingDeletion?.type === 'record'
-              ? `Delete ${pendingDeletion.record.name} and its documents${pendingDeletion.record.kind === 'invoices' ? ' and payments' : ''} from this browser?`
+              ? `Mark ${pendingDeletion.record.name} as Deleted? Record details and links will be retained.`
               : pendingDeletion?.type === 'document'
                 ? `Remove ${pendingDeletion.name} from this browser?`
                 : ''

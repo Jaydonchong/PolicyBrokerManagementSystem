@@ -1,5 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { canCreateInvoice, recordStatus, type InsuranceRecord } from '../data/model';
+import {
+  canCreateInvoice,
+  DELETED_STATUS,
+  recordStatus,
+  type InsuranceRecord,
+} from '../data/model';
 import { RecordLink } from './RecordLink';
 import './RecordActions.css';
 
@@ -36,9 +41,11 @@ export function RecordActions({
   onCreatePayment?: (record: InsuranceRecord) => void;
   onSecure?: (record: InsuranceRecord) => void;
 }) {
-  const showCreateInvoice = Boolean(onCreateInvoice) && canCreateInvoice(record, records);
-  const showCreatePayment = record.kind === 'invoices' && Boolean(onCreatePayment);
-  const showSecure = record.kind === 'quotes' && Boolean(onSecure);
+  const isDeleted = recordStatus(record, records) === DELETED_STATUS;
+  const showCreateInvoice =
+    !isDeleted && Boolean(onCreateInvoice) && canCreateInvoice(record, records);
+  const showCreatePayment = !isDeleted && record.kind === 'invoices' && Boolean(onCreatePayment);
+  const showSecure = !isDeleted && record.kind === 'quotes' && Boolean(onSecure);
   const extraActions = Number(showCreateInvoice) + Number(showCreatePayment) + Number(showSecure);
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);

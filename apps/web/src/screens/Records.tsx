@@ -35,6 +35,7 @@ import { SecureQuoteDialog } from './SecureQuoteDialog';
 import './Records.css';
 import {
   DEMO_DATE,
+  DELETED_STATUS,
   entityLabels,
   formatDate,
   policyRenewalStatus,
@@ -141,6 +142,9 @@ function RecordsContent({
         separateReferences ? (
           <RecordLink record={record} onView={onView}>
             <strong>{record.name}</strong>
+            {kind === 'customers' && record.status === DELETED_STATUS && (
+              <StatusBadge label={DELETED_STATUS} tone={statusTone(DELETED_STATUS)} />
+            )}
           </RecordLink>
         ) : (
           <RecordLink record={record} onView={onView}>
@@ -414,6 +418,7 @@ function RecordsContent({
       filters.createdBefore,
       filters.issued,
       filters.excludeRenewed,
+      filters.showDeleted,
     ].filter((value) => value !== undefined).length;
   function clear() {
     setFilters({ selections: {}, ranges: {} });
@@ -456,6 +461,17 @@ function RecordsContent({
           count: filterCount,
           content: (
             <>
+              <label className="policy-checkbox">
+                <input
+                  type="checkbox"
+                  checked={filters.showDeleted ?? false}
+                  onChange={(event) => {
+                    const showDeleted = event.target.checked;
+                    setFilters((previous) => ({ ...previous, showDeleted }));
+                  }}
+                />
+                <span>Show deleted</span>
+              </label>
               {definitions?.map((definition) => {
                 if (customerId !== undefined && definition.key === 'customerId') return null;
                 if (definition.type === 'multi') {

@@ -5,6 +5,23 @@ import { loadPrototypeData, savePrototypeData } from './storage';
 
 afterEach(() => vi.unstubAllGlobals());
 
+it('preserves deleted resource status and data when loading browser storage', () => {
+  const data = createSeedData();
+  const policy = data.records.find((record) => record.kind === 'policies')!;
+  policy.status = 'Deleted';
+  let stored = JSON.stringify(data);
+  vi.stubGlobal('localStorage', {
+    getItem: () => stored,
+    setItem: (_key: string, value: string) => {
+      stored = value;
+    },
+  });
+  expect(loadPrototypeData().records.find((record) => record.id === policy.id)).toMatchObject({
+    status: 'Deleted',
+    reference: policy.reference,
+  });
+});
+
 it('repairs missing creation metadata using existing users without replacing known values', () => {
   const data = createSeedData();
   const customer = data.records.find((record) => record.kind === 'customers')!;

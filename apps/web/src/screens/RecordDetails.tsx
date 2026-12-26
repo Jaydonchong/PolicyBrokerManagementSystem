@@ -23,6 +23,7 @@ import './RecordDetails.css';
 import './RecordDetailsActions.css';
 import './RecordActions.css';
 import {
+  DELETED_STATUS,
   entityLabels,
   canCreateInvoice,
   formatDate,
@@ -83,6 +84,7 @@ export function RecordDetails({
   const [copyNotice, setCopyNotice] = useState('');
   const [actionError, setActionError] = useState('');
   const status = recordStatus(record, records);
+  const isDeleted = status === DELETED_STATUS;
   const isSecured = Boolean(record.securedDate);
   const isCancelled = Boolean(record.cancellationDate);
   const onCancelRecord =
@@ -170,112 +172,114 @@ export function RecordDetails({
             </div>
             <h1>{record.name}</h1>
           </div>
-          <div className="heading-actions record-details-actions">
-            <button
-              className="q-button record-delete-button"
-              type="button"
-              aria-label={`Delete ${record.name}`}
-              aria-haspopup="dialog"
-              data-tooltip="Delete"
-              onClick={onDelete}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 6h18M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6" />
-              </svg>
-            </button>
-            {onCancelRecord && (
+          {!isDeleted && (
+            <div className="heading-actions record-details-actions">
               <button
-                className="q-button"
+                className="q-button record-delete-button"
                 type="button"
-                aria-label={`Cancel ${entityLabels[record.kind].singular.toLowerCase()}`}
+                aria-label={`Delete ${record.name}`}
                 aria-haspopup="dialog"
-                data-tooltip={`Cancel ${entityLabels[record.kind].singular.toLowerCase()}`}
-                disabled={isCancelled}
-                onClick={() => setCancelDialogOpen(true)}
+                data-tooltip="Delete"
+                onClick={onDelete}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="m6 6 12 12" />
+                  <path d="M3 6h18M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6" />
                 </svg>
               </button>
-            )}
-            {record.kind === 'quotes' && onSecure && (
-              <button
-                className="q-button record-secure-button"
-                type="button"
-                aria-label={isSecured && !isCancelled ? 'Unsecure quote' : 'Secure quote'}
-                aria-haspopup={isSecured ? undefined : 'dialog'}
-                data-tooltip={isSecured && !isCancelled ? 'Unsecure quote' : 'Secure quote'}
-                disabled={isCancelled || (!isSecured && status === 'Paid')}
-                onClick={isSecured ? unsecureQuote : () => setSecureDialogOpen(true)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="4" y="10" width="16" height="11" rx="2" />
-                  <path
-                    d={
-                      isSecured && !isCancelled
-                        ? 'M8 10V7a4 4 0 0 1 7.5-2m-3.5 10v2'
-                        : 'M8 10V7a4 4 0 0 1 8 0v3m-4 5v2'
-                    }
-                  />
-                </svg>
-              </button>
-            )}
-            {onCreateInvoice && canCreateInvoice(record, records) && (
-              <button
-                className="q-button q-primary record-invoice-button"
-                type="button"
-                aria-label="Create invoice"
-                data-tooltip="Create invoice"
-                onClick={() => onCreateInvoice(record)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M13 4H4v15m14-7v7a3 3 0 0 1-6 0v-2H1v2a3 3 0 0 0 3 3h11" />
-                  <path d="M7 9h4m-4 4h6" />
-                  <circle cx="18" cy="6" r="5" />
-                  <path d="M19.5 4.5c-.5-1-3-1-3 1 0 1.5 3 1 3 2.5 0 1.5-2.5 1.5-3 0M18 3v1m0 5v1" />
-                </svg>
-              </button>
-            )}
-            {record.kind === 'policies' && onCreateEndorsement && (
-              <button
-                className="q-button record-endorsement-button"
-                type="button"
-                aria-label="Create endorsement"
-                data-tooltip="Create endorsement"
-                onClick={onCreateEndorsement}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z" />
-                </svg>
-              </button>
-            )}
-            {record.kind === 'policies' &&
-              policyRenewalStatus(record, records) === 'Renewable' &&
-              onRenew && (
+              {onCancelRecord && (
                 <button
                   className="q-button"
                   type="button"
-                  aria-label="Renew"
-                  data-tooltip="Renew"
-                  onClick={onRenew}
+                  aria-label={`Cancel ${entityLabels[record.kind].singular.toLowerCase()}`}
+                  aria-haspopup="dialog"
+                  data-tooltip={`Cancel ${entityLabels[record.kind].singular.toLowerCase()}`}
+                  disabled={isCancelled}
+                  onClick={() => setCancelDialogOpen(true)}
                 >
-                  <PolicyRenewalArrows />
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m6 6 12 12" />
+                  </svg>
                 </button>
               )}
-            <button
-              className="q-button q-primary record-edit-button"
-              type="button"
-              aria-label={`Edit ${record.name}`}
-              data-tooltip="Edit"
-              onClick={onEdit}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
-                <path d="m10 14 1-4 8-8 4 4-8 8-5 1Z" fill="currentColor" stroke="none" />
-              </svg>
-            </button>
-          </div>
+              {record.kind === 'quotes' && onSecure && (
+                <button
+                  className="q-button record-secure-button"
+                  type="button"
+                  aria-label={isSecured && !isCancelled ? 'Unsecure quote' : 'Secure quote'}
+                  aria-haspopup={isSecured ? undefined : 'dialog'}
+                  data-tooltip={isSecured && !isCancelled ? 'Unsecure quote' : 'Secure quote'}
+                  disabled={isCancelled || (!isSecured && status === 'Paid')}
+                  onClick={isSecured ? unsecureQuote : () => setSecureDialogOpen(true)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                    <path
+                      d={
+                        isSecured && !isCancelled
+                          ? 'M8 10V7a4 4 0 0 1 7.5-2m-3.5 10v2'
+                          : 'M8 10V7a4 4 0 0 1 8 0v3m-4 5v2'
+                      }
+                    />
+                  </svg>
+                </button>
+              )}
+              {onCreateInvoice && canCreateInvoice(record, records) && (
+                <button
+                  className="q-button q-primary record-invoice-button"
+                  type="button"
+                  aria-label="Create invoice"
+                  data-tooltip="Create invoice"
+                  onClick={() => onCreateInvoice(record)}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M13 4H4v15m14-7v7a3 3 0 0 1-6 0v-2H1v2a3 3 0 0 0 3 3h11" />
+                    <path d="M7 9h4m-4 4h6" />
+                    <circle cx="18" cy="6" r="5" />
+                    <path d="M19.5 4.5c-.5-1-3-1-3 1 0 1.5 3 1 3 2.5 0 1.5-2.5 1.5-3 0M18 3v1m0 5v1" />
+                  </svg>
+                </button>
+              )}
+              {record.kind === 'policies' && onCreateEndorsement && (
+                <button
+                  className="q-button record-endorsement-button"
+                  type="button"
+                  aria-label="Create endorsement"
+                  data-tooltip="Create endorsement"
+                  onClick={onCreateEndorsement}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z" />
+                  </svg>
+                </button>
+              )}
+              {record.kind === 'policies' &&
+                policyRenewalStatus(record, records) === 'Renewable' &&
+                onRenew && (
+                  <button
+                    className="q-button"
+                    type="button"
+                    aria-label="Renew"
+                    data-tooltip="Renew"
+                    onClick={onRenew}
+                  >
+                    <PolicyRenewalArrows />
+                  </button>
+                )}
+              <button
+                className="q-button q-primary record-edit-button"
+                type="button"
+                aria-label={`Edit ${record.name}`}
+                data-tooltip="Edit"
+                onClick={onEdit}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+                  <path d="m10 14 1-4 8-8 4 4-8 8-5 1Z" fill="currentColor" stroke="none" />
+                </svg>
+              </button>
+            </div>
+          )}
         </div>
       </div>
       <span className={copyNotice ? 'record-copy-status' : 'q-sr-only'} role="status">
@@ -341,7 +345,7 @@ export function RecordDetails({
         <InvoicePayments
           invoice={record}
           records={records}
-          onCreate={onCreatePayment ? () => onCreatePayment(record) : undefined}
+          onCreate={!isDeleted && onCreatePayment ? () => onCreatePayment(record) : undefined}
         />
       )}
       {record.kind === 'policies' && (
@@ -349,7 +353,7 @@ export function RecordDetails({
           policyId={record.id}
           records={records}
           onViewRecord={onViewRecord}
-          onCreateInvoice={onCreateInvoice}
+          onCreateInvoice={isDeleted ? undefined : onCreateInvoice}
         />
       )}
       {record.kind === 'endorsements' && (
@@ -382,7 +386,7 @@ export function RecordDetails({
             headingLevel="h2"
             documents={record.documents ?? []}
             creators={records.filter((item) => item.kind === 'users')}
-            onAdd={onAddDocuments}
+            onAdd={isDeleted ? undefined : onAddDocuments}
             onRemove={onRemoveDocument}
             onDownload={onDownloadDocument}
             onDownloadAll={onDownloadAllDocuments}

@@ -75,6 +75,7 @@ export function recordFiltersFromParams(params: URLSearchParams): RecordFilterSt
   const issued = params.get('issued');
   if (issued === 'true' || issued === 'false') filters.issued = issued === 'true';
   if (params.get('excludeRenewed') === 'true') filters.excludeRenewed = true;
+  if (params.get('showDeleted') === 'true') filters.showDeleted = true;
   return filters;
 }
 
@@ -102,5 +103,7 @@ export function recordFiltersToParams(
   if (filters.issued !== undefined) params.set('issued', String(filters.issued));
   params.delete('excludeRenewed');
   if (filters.excludeRenewed) params.set('excludeRenewed', 'true');
+  params.delete('showDeleted');
+  if (filters.showDeleted) params.set('showDeleted', 'true');
   return params;
 }

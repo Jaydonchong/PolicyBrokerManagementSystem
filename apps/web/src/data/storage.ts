@@ -1,6 +1,7 @@
 import { isValid, ulid } from 'ulid';
 import {
   DEFAULT_POLICY_RENEWABILITY,
+  DELETED_STATUS,
   DEMO_DATE,
   invoiceItemKinds,
   type PrototypeData,
@@ -148,7 +149,8 @@ function migrateRecordStatuses(data: PrototypeData): PrototypeData {
   let changed = false;
   const records = data.records.map((record) => {
     const hasDerivedStatus = ['customers', 'policies', 'quotes', 'invoices'].includes(record.kind);
-    if (!hasDerivedStatus || record.status === undefined) return record;
+    if (!hasDerivedStatus || record.status === undefined || record.status === DELETED_STATUS)
+      return record;
     changed = true;
     const updated = { ...record };
     const legacyDate = record.issuingDate || record.createdDate || DEMO_DATE;

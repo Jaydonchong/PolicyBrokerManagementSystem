@@ -291,6 +291,24 @@ export function RecordDetails({
         </div>
       )}
       <dl className="q-surface detail-grid">
+        {isDeleted && (
+          <>
+            <div>
+              <dt>Deleted date</dt>
+              <dd>{formatDate(record.deletedDate)}</dd>
+            </div>
+            <div>
+              <dt>Deleted at</dt>
+              <dd>
+                {record.deletedAt ? (
+                  <time dateTime={record.deletedAt}>{record.deletedAt}</time>
+                ) : (
+                  '—'
+                )}
+              </dd>
+            </div>
+          </>
+        )}
         {fieldsByKind[record.kind]
           .filter((field) => {
             return !['status', 'name', 'reference', 'createdBy', 'securedBy'].includes(field.key);

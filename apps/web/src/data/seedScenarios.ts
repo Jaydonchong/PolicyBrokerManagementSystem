@@ -713,14 +713,17 @@ export function createExpandedSamples(): {
       ],
     },
   ];
+  const deletedDate = '2026-12-16';
   for (const record of deleted) {
     const item = add({
       ...record,
       status: 'Deleted',
+      deletedDate,
+      deletedAt: deletedDate + 'T04:00:00.000Z',
       createdDate: record.createdDate ?? '2026-12-14',
       createdBy: currentUser.id,
     });
-    event(item, '2026-12-16', 'Deleted');
+    event(item, deletedDate, 'Deleted');
   }
 
   auditEvents.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));

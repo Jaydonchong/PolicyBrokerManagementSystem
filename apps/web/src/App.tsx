@@ -13,6 +13,7 @@ import {
 import { downloadStoredDocument, downloadStoredDocuments, readDocuments } from './data/documents';
 import { createSeedData } from './data/seed';
 import { auditEvent, auditRecordUpdate } from './data/audit';
+import { deletionMetadata } from './data/deletionMetadata';
 import { CurrentUserContext } from './data/CurrentUserContext';
 import { isMockUserId } from './data/currentUser';
 import { insuranceClassColor, optionGroups, optionKeys } from './data/optionValues';
@@ -204,15 +205,18 @@ export function App() {
   }
 
   function deleteRecord(record: InsuranceRecord) {
+    const metadata = deletionMetadata(new Date());
     if (
       commit((previous) => ({
         ...previous,
         records: previous.records.map((item) =>
-          item.id === record.id ? { ...item, status: DELETED_STATUS } : item,
+          item.id === record.id ? { ...item, status: DELETED_STATUS, ...metadata } : item,
         ),
         auditEvents: [
           ...(previous.auditEvents ?? []),
-          ...(loginId ? [auditEvent(record.id, loginId, 'Deleted')] : []),
+          ...(loginId
+            ? [{ ...auditEvent(record.id, loginId, 'Deleted'), date: metadata.deletedAt }]
+            : []),
         ],
       }))
     ) {

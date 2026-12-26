@@ -124,6 +124,8 @@ export interface InsuranceRecord {
   insuranceClass?: string;
   insured?: string;
   createdDate?: string;
+  deletedAt?: string;
+  deletedDate?: string;
   effectiveDate?: string;
   expiryDate?: string;
   issuingDate?: string;
@@ -242,8 +244,7 @@ export function formatDate(value?: string): string {
   return day && month && year ? `${day}/${month}/${year}` : '—';
 }
 
-export function todayDate(): string {
-  const today = new Date();
+export function todayDate(today = new Date()): string {
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');

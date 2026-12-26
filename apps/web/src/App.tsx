@@ -245,21 +245,16 @@ export function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand">
+        <Link className="brand" to={pathForPage('dashboard')} onClick={handlePageLinkClick}>
           <span className="brand-mark" aria-hidden="true">
             Q
           </span>
           <strong>QBE Insurance</strong>
-        </div>
+        </Link>
         <nav aria-label="Main navigation">
-          <div className="nav-group" role="group" aria-label="Workspace">
-            <NavLink end caseSensitive to={pathForPage('dashboard')} onClick={handlePageLinkClick}>
-              Dashboard
-            </NavLink>
-          </div>
           <div className="nav-group" role="group" aria-label="Records">
             {entityKinds
-              .filter((kind) => !isSettingsSection(kind))
+              .filter((kind) => !isSettingsSection(kind) && kind !== 'customers')
               .map((kind) => (
                 <NavLink
                   caseSensitive
@@ -272,6 +267,9 @@ export function App() {
               ))}
           </div>
           <div className="nav-group nav-actions" role="group" aria-label="Configuration">
+            <NavLink caseSensitive to={pathForPage('customers')} onClick={handlePageLinkClick}>
+              Customers
+            </NavLink>
             <Link
               to={pathForPage('companies')}
               aria-current={isSettingsSection(page) ? 'page' : undefined}

@@ -121,7 +121,11 @@ export function App() {
     return true;
   }
 
-  function updateRecord(record: InsuranceRecord, customer?: InsuranceRecord): boolean {
+  function updateRecord(
+    record: InsuranceRecord,
+    customer?: InsuranceRecord,
+    related: InsuranceRecord[] = [],
+  ): boolean {
     return commit((previous) => ({
       ...previous,
       records: [
@@ -129,6 +133,7 @@ export function App() {
           ? previous.records.map((item) => (item.id === record.id ? record : item))
           : [...previous.records, record]),
         ...(customer ? [customer] : []),
+        ...related,
       ],
     }));
   }
@@ -148,8 +153,12 @@ export function App() {
     setMode({ type: 'invoice', id: record.id });
   }
 
-  function saveRecord(record: InsuranceRecord, customer?: InsuranceRecord) {
-    if (updateRecord(record, customer)) {
+  function saveRecord(
+    record: InsuranceRecord,
+    customer?: InsuranceRecord,
+    related?: InsuranceRecord[],
+  ) {
+    if (updateRecord(record, customer, related)) {
       setMode({ type: 'list' });
       navigateTo(pathForRecord(record));
     }

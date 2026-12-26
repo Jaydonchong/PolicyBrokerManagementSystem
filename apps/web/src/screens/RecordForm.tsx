@@ -1,7 +1,10 @@
-import { DatePicker, Select, SubmissionForm, type SelectOption } from '@qbe/ui';
+import { DatePicker, Dialog, Select, SubmissionForm, type SelectOption } from '@qbe/ui';
 import { Fragment, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ulid } from 'ulid';
 import { newCustomerValue, resolveCustomerLink } from '../data/customerDraft';
+import { linkedPendingRecords } from '../data/invoiceDraft';
+import { discountValue, invoiceTotal, isCompleteInvoiceItem } from '../data/invoiceAmounts';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
 import {
   DEMO_DATE,
@@ -11,10 +14,12 @@ import {
   type EntityKind,
   type InsuranceRecord,
   type InvoiceItem,
+  type ValueType,
 } from '../data/model';
 import type { OptionValues } from '../data/optionValues';
 import { validateQuoteDates } from '../data/validation';
 import { CustomerField, useCustomerDraft } from './CustomerField';
+import { NewEndorsement } from './EndorsementForm';
 import { relationshipOptions } from './relationshipOptions';
 import './PolicyForm.css';
 
@@ -26,7 +31,11 @@ interface RecordFormProps {
   records: InsuranceRecord[];
   optionValues: OptionValues;
   embedded?: boolean;
-  onSave: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
+  onSave: (
+    record: InsuranceRecord,
+    customer?: InsuranceRecord,
+    related?: InsuranceRecord[],
+  ) => void;
   onCancel: () => void;
 }
 
@@ -158,7 +167,17 @@ export function RecordForm({
 }: RecordFormProps) {
   const [values, setValues] = useState<InsuranceRecord>(() =>
     record
-      ? structuredClone(record)
+      ? {
+          ...structuredClone(record),
+          ...(record.items
+            ? {
+                items: record.items.map((item) => ({
+                  ...item,
+                  type: item.type === 'RENEWAL' ? 'POLICY' : item.type,
+                })),
+              }
+            : {}),
+        }
       : {
           ...newRecord(kind, records),
           ...(kind === 'policies' && renewalOf ? renewalFields(renewalOf) : {}),
@@ -166,6 +185,7 @@ export function RecordForm({
         },
   );
   const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
+  const [pendingRecords, setPendingRecords] = useState<InsuranceRecord[]>([]);
   const customer = useCustomerDraft();
   const isPolicyCreation = kind === 'policies' && !record;
   const fields = isPolicyCreation ? policyFormFields : fieldsByKind[kind];
@@ -236,6 +256,7 @@ export function RecordForm({
         ...(kind === 'invoices' ? { amount } : {}),
       },
       link.customer,
+      linkedPendingRecords(next.items ?? [], pendingRecords),
     );
   }
 
@@ -323,7 +344,12 @@ export function RecordForm({
       {kind === 'invoices' && (
         <InvoiceItems
           items={values.items ?? []}
-          records={records}
+          records={[...records, ...pendingRecords]}
+          pendingRecords={pendingRecords}
+          optionValues={optionValues}
+          onCreate={(record, customer) =>
+            setPendingRecords((previous) => [...previous, record, ...(customer ? [customer] : [])])
+          }
           error={errors.items}
           onChange={(items) => {
             setValues((previous) => ({ ...previous, items }));
@@ -335,27 +361,60 @@ export function RecordForm({
   );
 }
 
-const itemTypes: InvoiceItem['type'][] = ['QUOTE', 'POLICY', 'RENEWAL', 'ENDORSEMENT', 'DISCOUNTS'];
+const itemTypes: InvoiceItem['type'][] = ['QUOTE', 'POLICY', 'ENDORSEMENT', 'DISCOUNTS'];
+const valueTypes: ValueType[] = ['FLAT', 'PERCENTAGE'];
+const createResourceValue = 'create-new-resource';
+
+function InvoiceValueField({
+  label,
+  rowNumber,
+  type,
+  value,
+  onChange,
+}: {
+  label: 'Modifier' | 'Discount';
+  rowNumber: number;
+  type: ValueType;
+  value?: number;
+  onChange: (changes: { type?: ValueType; value?: number }) => void;
+}) {
+  return (
+    <div className="invoice-value-field">
+      <span>{label}</span>
+      <select
+        aria-label={label + ' type for item ' + rowNumber}
+        value={type}
+        onChange={(event) => onChange({ type: event.target.value as ValueType })}
+      >
+        {valueTypes.map((option) => (
+          <option key={option}>{option}</option>
+        ))}
+      </select>
+      <input
+        type="number"
+        step="any"
+        aria-label={label + ' value for item ' + rowNumber}
+        placeholder="Nominal value"
+        value={value ?? ''}
+        onChange={(event) =>
+          onChange({ value: event.target.value === '' ? undefined : Number(event.target.value) })
+        }
+      />
+    </div>
+  );
+}
 
 function formatInvoiceAmount(amount: number) {
   return amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function isCompleteInvoiceItem(item: InvoiceItem) {
-  return Boolean(item.referenceId.trim());
-}
-
-function invoiceTotal(items: InvoiceItem[]) {
-  return items.reduce(
-    (sum, item) => sum + (isCompleteInvoiceItem(item) ? item.quantity * item.unitPrice : 0),
-    0,
-  );
 }
 
 function InvoiceItemRow({
   item,
   index,
   records,
+  pendingRecords,
+  optionValues,
+  onCreate,
   autoFocus,
   onChange,
   onRemove,
@@ -363,11 +422,15 @@ function InvoiceItemRow({
   item: InvoiceItem;
   index: number;
   records: InsuranceRecord[];
+  pendingRecords: InsuranceRecord[];
+  optionValues: OptionValues;
+  onCreate: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   autoFocus: boolean;
   onChange: (changes: Partial<InvoiceItem>) => void;
   onRemove: () => void;
 }) {
   const [priceDraft, setPriceDraft] = useState<string | null>(null);
+  const [creating, setCreating] = useState<EntityKind | null>(null);
   const kind = invoiceItemKinds[item.type];
   const rowNumber = index + 1;
   return (
@@ -415,19 +478,39 @@ function InvoiceItemRow({
             <Select
               label={'Linked record for item ' + rowNumber}
               value={item.referenceId || null}
-              options={relationshipOptions(records, kind)}
+              options={[
+                { value: createResourceValue, label: 'Create new', alwaysVisible: true },
+                ...relationshipOptions(records, kind).map((option) =>
+                  pendingRecords.some((record) => record.id === option.value)
+                    ? { ...option, description: 'Unsaved' }
+                    : option,
+                ),
+              ]}
               searchable
               autoFocus={autoFocus}
-              onChange={(value) => onChange({ referenceId: value ?? '' })}
+              onChange={(value) => {
+                if (value === createResourceValue) setCreating(kind);
+                else onChange({ referenceId: value ?? '' });
+              }}
             />
           ) : (
-            <input
-              type="number"
-              aria-label={'Discount value for item ' + rowNumber}
-              placeholder="Discount value"
-              autoFocus={autoFocus}
-              value={item.referenceId}
-              onChange={(event) => onChange({ referenceId: event.target.value })}
+            <InvoiceValueField
+              label="Discount"
+              rowNumber={rowNumber}
+              type={item.discountType ?? 'FLAT'}
+              value={discountValue(item)}
+              onChange={({ type, value }) =>
+                onChange({
+                  referenceId: '',
+                  discountType: type ?? item.discountType ?? 'FLAT',
+                  discountValue:
+                    value ??
+                    (type
+                      ? (item.discountValue ??
+                        (item.referenceId ? Number(item.referenceId) : undefined))
+                      : undefined),
+                })
+              }
             />
           )}
           <input
@@ -437,55 +520,118 @@ function InvoiceItemRow({
             value={item.description}
             onChange={(event) => onChange({ description: event.target.value })}
           />
+          {kind && (
+            <InvoiceValueField
+              label="Modifier"
+              rowNumber={rowNumber}
+              type={item.modifierType ?? 'FLAT'}
+              value={item.modifierValue}
+              onChange={({ type, value }) =>
+                onChange({
+                  modifierType: type ?? item.modifierType ?? 'FLAT',
+                  modifierValue: type ? item.modifierValue : value,
+                })
+              }
+            />
+          )}
+          {creating &&
+            createPortal(
+              <div onSubmit={(event) => event.stopPropagation()}>
+                <Dialog
+                  open
+                  title={'New ' + entityLabels[creating].singular.toLowerCase()}
+                  onOpenChange={() => setCreating(null)}
+                >
+                  {creating === 'endorsements' ? (
+                    <NewEndorsement
+                      records={records}
+                      optionValues={optionValues}
+                      onCancel={() => setCreating(null)}
+                      onSave={finishCreate}
+                    />
+                  ) : (
+                    <RecordForm
+                      kind={creating}
+                      records={records}
+                      optionValues={optionValues}
+                      embedded
+                      onCancel={() => setCreating(null)}
+                      onSave={finishCreate}
+                    />
+                  )}
+                </Dialog>
+              </div>,
+              document.body,
+            )}
         </div>
       </td>
       <td className="invoice-numeric">
         <span className="invoice-cell-label" aria-hidden="true">
           Quantity
         </span>
-        <input
-          className="invoice-quantity"
-          type="number"
-          min="1"
-          step="1"
-          aria-label={'Quantity for item ' + rowNumber}
-          value={item.quantity}
-          onChange={(event) => onChange({ quantity: Math.max(1, Number(event.target.value)) })}
-        />
+        {item.type === 'DISCOUNTS' ? (
+          <span>—</span>
+        ) : (
+          <input
+            className="invoice-quantity"
+            type="number"
+            min="1"
+            step="1"
+            aria-label={'Quantity for item ' + rowNumber}
+            value={item.quantity}
+            onChange={(event) => onChange({ quantity: Math.max(1, Number(event.target.value)) })}
+          />
+        )}
       </td>
       <td className="invoice-numeric">
         <span className="invoice-cell-label" aria-hidden="true">
           Unit (MYR)
         </span>
-        <input
-          className="invoice-price"
-          type="text"
-          inputMode="decimal"
-          aria-label={'Unit price for item ' + rowNumber}
-          value={priceDraft ?? formatInvoiceAmount(item.unitPrice)}
-          onFocus={() => setPriceDraft(String(item.unitPrice))}
-          onBlur={() => setPriceDraft(null)}
-          onChange={(event) => {
-            const value = event.target.value;
-            if (!/^\d*(?:\.\d{0,2})?$/.test(value)) return;
-            setPriceDraft(value);
-            const amount = Number(value);
-            if (Number.isFinite(amount)) onChange({ unitPrice: amount });
-          }}
-        />
+        {item.type === 'DISCOUNTS' ? (
+          <span>—</span>
+        ) : (
+          <input
+            className="invoice-price"
+            type="text"
+            inputMode="decimal"
+            aria-label={'Unit price for item ' + rowNumber}
+            value={priceDraft ?? formatInvoiceAmount(item.unitPrice)}
+            onFocus={() => setPriceDraft(String(item.unitPrice))}
+            onBlur={() => setPriceDraft(null)}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (!/^\d*(?:\.\d{0,2})?$/.test(value)) return;
+              setPriceDraft(value);
+              const amount = Number(value);
+              if (Number.isFinite(amount)) onChange({ unitPrice: amount });
+            }}
+          />
+        )}
       </td>
     </tr>
   );
+
+  function finishCreate(record: InsuranceRecord, customer?: InsuranceRecord) {
+    onCreate(record, customer);
+    onChange({ referenceId: record.id });
+    setCreating(null);
+  }
 }
 
 function InvoiceItems({
   items,
   records,
+  pendingRecords,
+  optionValues,
+  onCreate,
   error,
   onChange,
 }: {
   items: InvoiceItem[];
   records: InsuranceRecord[];
+  pendingRecords: InsuranceRecord[];
+  optionValues: OptionValues;
+  onCreate: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   error?: string;
   onChange: (items: InvoiceItem[]) => void;
 }) {
@@ -536,6 +682,9 @@ function InvoiceItems({
                 item={item}
                 index={index}
                 records={records}
+                pendingRecords={pendingRecords}
+                optionValues={optionValues}
+                onCreate={onCreate}
                 autoFocus={item.id === newItemId}
                 onChange={(changes) => updateItem(item.id, changes)}
                 onRemove={() => onChange(items.filter((entry) => entry.id !== item.id))}

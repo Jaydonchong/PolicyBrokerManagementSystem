@@ -32,6 +32,7 @@ Components receive values and report changes through callbacks where applicable.
   Set `searchable` for type-to-search and use `description` for a user's alias.
   Supply `details` with an ID and optional reference ID to display and search record details.
   Set `details.showId` to `false` to hide the ID while keeping ID search available.
+  Set `alwaysVisible` on an option to keep an action available while searching.
 - `MultiSelect` toggles options on selection.
   Inputs show up to three chips and a remaining count.
   Type in the input to search option labels when `searchable` is enabled.

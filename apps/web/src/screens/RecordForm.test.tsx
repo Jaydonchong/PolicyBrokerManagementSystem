@@ -236,6 +236,110 @@ it('shows the inherited insurance class after its option is removed', () => {
 });
 
 describe('invoice items', () => {
+  it('applies percentage modifiers and discounts to invoice totals', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        record={{
+          id: 'invoice-1',
+          kind: 'invoices',
+          name: 'Cargo invoice',
+          reference: 'INV-001',
+          items: [
+            {
+              id: 'one',
+              type: 'POLICY',
+              referenceId: policy.id,
+              description: '',
+              quantity: 2,
+              unitPrice: 100,
+              modifierType: 'PERCENTAGE',
+              modifierValue: 10,
+            },
+            {
+              id: 'two',
+              type: 'DISCOUNTS',
+              referenceId: '',
+              description: '',
+              quantity: 1,
+              unitPrice: 0,
+              discountType: 'PERCENTAGE',
+              discountValue: 5,
+            },
+          ],
+        }}
+        records={[policy]}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+    expect(markup).toContain('<strong>MYR 209.00</strong>');
+  });
+
+  it('shows a modifier value type and nominal value below remarks', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        record={{
+          id: 'invoice-1',
+          kind: 'invoices',
+          name: 'Cargo invoice',
+          reference: 'INV-001',
+          items: [
+            {
+              id: 'one',
+              type: 'POLICY',
+              referenceId: policy.id,
+              description: '',
+              quantity: 1,
+              unitPrice: 0,
+            },
+          ],
+        }}
+        records={[policy]}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+    expect(markup).toContain('aria-label="Modifier type for item 1"');
+    expect(markup).toContain('aria-label="Modifier value for item 1"');
+    expect(markup).toContain('>PERCENTAGE</option>');
+  });
+
+  it('does not offer Renewal as an invoice item type', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        record={{
+          id: 'invoice-1',
+          kind: 'invoices',
+          name: 'Cargo invoice',
+          reference: 'INV-001',
+          items: [
+            {
+              id: 'one',
+              type: 'POLICY',
+              referenceId: policy.id,
+              description: '',
+              quantity: 1,
+              unitPrice: 0,
+            },
+          ],
+        }}
+        records={[policy]}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+    expect(markup).not.toContain('>RENEWAL</option>');
+  });
+
   it('shows the existing item description as remarks', () => {
     const data = createSeedData();
     const markup = renderToStaticMarkup(

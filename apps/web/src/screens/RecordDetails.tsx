@@ -1,6 +1,7 @@
 import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { useState } from 'react';
 import { fieldsByKind } from '../data/fields';
+import { discountValue, invoiceItemAmount, invoiceSubtotal } from '../data/invoiceAmounts';
 import { defaultOptionValues, type OptionValues } from '../data/optionValues';
 import { LinkedInvoices } from './LinkedInvoices';
 import { LinkedResource } from './LinkedResource';
@@ -184,8 +185,11 @@ function InvoiceItemTable({
     'type',
     'quantity',
     'unitPrice',
+    'modifier',
+    'discount',
     'total',
   ]);
+  const subtotal = invoiceSubtotal(items);
   const columns: TableColumn<InvoiceItem>[] = [
     {
       key: 'name',
@@ -221,13 +225,29 @@ function InvoiceItemTable({
       key: 'unitPrice',
       label: 'Unit price (MYR)',
       align: 'right',
-      render: (item) => item.unitPrice.toFixed(2),
+      render: (item) => (item.type === 'DISCOUNTS' ? '—' : item.unitPrice.toFixed(2)),
+    },
+    {
+      key: 'modifier',
+      label: 'Modifier',
+      render: (item) =>
+        item.type === 'DISCOUNTS' || item.modifierValue === undefined
+          ? '—'
+          : `${item.modifierType ?? 'FLAT'} ${item.modifierValue}`,
+    },
+    {
+      key: 'discount',
+      label: 'Discount',
+      render: (item) =>
+        item.type === 'DISCOUNTS'
+          ? `${item.discountType ?? 'FLAT'} ${discountValue(item) ?? '—'}`
+          : '—',
     },
     {
       key: 'total',
       label: 'Total (MYR)',
       align: 'right',
-      render: (item) => (item.quantity * item.unitPrice).toFixed(2),
+      render: (item) => invoiceItemAmount(item, subtotal).toFixed(2),
     },
   ];
   return (

@@ -366,6 +366,18 @@ a {
   gap: 4px;
   min-width: 0;
 }
+.invoice-value-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.invoice-value-field > span {
+  color: var(--q-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
 .invoice-table input,
 .invoice-table select {
   box-sizing: border-box;

@@ -24,6 +24,8 @@ export const entityLabels: Record<EntityKind, { singular: string; plural: string
   endorsements: { singular: 'Endorsement', plural: 'Endorsements' },
 };
 
+export type ValueType = 'FLAT' | 'PERCENTAGE';
+
 export interface InvoiceItem {
   id: string;
   type: 'QUOTE' | 'POLICY' | 'RENEWAL' | 'ENDORSEMENT' | 'DISCOUNTS';
@@ -31,6 +33,10 @@ export interface InvoiceItem {
   description: string;
   quantity: number;
   unitPrice: number;
+  modifierType?: ValueType;
+  modifierValue?: number;
+  discountType?: ValueType;
+  discountValue?: number;
 }
 
 export const invoiceItemKinds: Partial<Record<InvoiceItem['type'], EntityKind>> = {

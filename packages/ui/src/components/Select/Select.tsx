@@ -6,6 +6,7 @@ export interface SelectOption {
   label: string;
   description?: string;
   details?: { id: string; referenceId?: string; showId?: boolean };
+  alwaysVisible?: boolean;
 }
 
 export interface SelectProps {
@@ -76,10 +77,12 @@ export function Select({
   const [active, setActive] = useState(-1);
   const selected = options.find((option) => option.value === value);
   const search = query.trim().toLowerCase();
-  const filtered = options.filter((option) =>
-    [option.label, option.details?.id, option.details?.referenceId, option.description].some(
-      (field) => field?.toLowerCase().includes(search),
-    ),
+  const filtered = options.filter(
+    (option) =>
+      option.alwaysVisible ||
+      [option.label, option.details?.id, option.details?.referenceId, option.description].some(
+        (field) => field?.toLowerCase().includes(search),
+      ),
   );
   useLayoutEffect(() => {
     const menu = menuRef.current;

@@ -289,7 +289,18 @@ export function RecordForm({
                     : 'form-field'
                 }
               >
-                {field.key === 'customerId' ? (
+                {field.key === 'renewable' ? (
+                  <label className="policy-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={value === 'Renewable'}
+                      onChange={(event) =>
+                        updateField(field.key, event.target.checked ? 'Renewable' : 'Non-renewable')
+                      }
+                    />
+                    <span>Renewable</span>
+                  </label>
+                ) : field.key === 'customerId' ? (
                   <CustomerField
                     records={records}
                     value={value}

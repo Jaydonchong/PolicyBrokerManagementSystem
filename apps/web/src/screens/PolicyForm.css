@@ -23,3 +23,14 @@
 .policy-documents h3 {
   margin: 0;
 }
+
+.policy-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+}
+
+.policy-form-grid [data-field='renewable'] {
+  align-self: end;
+}

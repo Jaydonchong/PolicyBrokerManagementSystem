@@ -21,16 +21,9 @@ it('groups related fields and uses three description rows when creating a policy
   const labels = Array.from(markup.matchAll(/<label[^>]*>([^<]+)<\/label>/g), (match) => match[1]);
   expect(
     labels.filter((label) =>
-      /^(Customer|Company|Insurance class|Renewable|Effective date|Expiry date) \*$/.test(label),
+      /^(Customer|Company|Insurance class|Effective date|Expiry date) \*$/.test(label),
     ),
-  ).toEqual([
-    'Insurance class *',
-    'Renewable *',
-    'Customer *',
-    'Company *',
-    'Effective date *',
-    'Expiry date *',
-  ]);
+  ).toEqual(['Insurance class *', 'Customer *', 'Company *', 'Effective date *', 'Expiry date *']);
   expect(markup).toContain('<textarea rows="3"');
 });
 

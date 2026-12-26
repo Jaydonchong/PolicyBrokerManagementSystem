@@ -16,6 +16,7 @@ export function RecordActions({
 }) {
   const showCreateInvoice = Boolean(onCreateInvoice) && canCreateInvoice(record, records);
   const menuId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -27,18 +28,56 @@ export function RecordActions({
     return () => window.clearTimeout(timeout);
   }, [message]);
 
-  function positionMenu(button: HTMLButtonElement) {
-    setMessage('');
-    const rect = button.getBoundingClientRect();
+  useEffect(() => {
+    const button = trigger.current;
+    const row = button?.closest('tr');
+    if (!button || !row) return;
+
+    function openRowMenu(event: MouseEvent) {
+      const actionMenu = menu.current;
+      if (!actionMenu || !button) return;
+      event.preventDefault();
+      setMessage('');
+      const rect =
+        event.button === 0
+          ? button.getBoundingClientRect()
+          : {
+              left: event.clientX,
+              right: event.clientX,
+              top: event.clientY,
+              bottom: event.clientY,
+            };
+      setPosition(menuPosition(rect, showCreateInvoice, event.button !== 0));
+      actionMenu.showPopover();
+      actionMenu.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+    }
+
+    row.addEventListener('contextmenu', openRowMenu);
+    return () => row.removeEventListener('contextmenu', openRowMenu);
+  }, [showCreateInvoice]);
+
+  function menuPosition(
+    rect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>,
+    hasCreateInvoice: boolean,
+    atPointer = false,
+  ) {
     const width = 180;
-    const height = showCreateInvoice ? 132 : 94;
-    setPosition({
-      left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)),
+    const height = hasCreateInvoice ? 132 : 94;
+    return {
+      left: Math.max(
+        8,
+        Math.min(atPointer ? rect.left : rect.right - width, window.innerWidth - width - 8),
+      ),
       top:
         rect.bottom + height + 8 <= window.innerHeight
           ? rect.bottom + 4
           : Math.max(8, rect.top - height - 4),
-    });
+    };
+  }
+
+  function positionMenu(button: HTMLButtonElement) {
+    setMessage('');
+    setPosition(menuPosition(button.getBoundingClientRect(), showCreateInvoice));
   }
 
   async function copyReference() {
@@ -54,6 +93,7 @@ export function RecordActions({
   return (
     <>
       <button
+        ref={trigger}
         className="q-button record-actions-trigger"
         type="button"
         aria-label={'Actions for ' + record.reference}

@@ -92,7 +92,7 @@ export function TableList<T>({
   const hasFixedColumns = visible.some((column) => column.fixedWidth);
   const flexibleColumn = visible.find((column) => !column.fixedWidth);
   const tableMinWidth = hasFixedColumns
-    ? `calc(${rowDetails ? '4.5rem + ' : ''}${visible.map((column) => column.fixedWidth ?? column.minWidth ?? '8rem').join(' + ')})`
+    ? `calc(${rowDetails ? '2.75rem + ' : ''}${visible.map((column) => column.fixedWidth ?? column.minWidth ?? '8rem').join(' + ')})`
     : undefined;
   const sortValue = columns.find((column) => column.key === sort?.key)?.sortValue;
   const sortedRows =
@@ -252,7 +252,7 @@ export function TableList<T>({
         >
           {hasFixedColumns && (
             <colgroup>
-              {rowDetails && <col style={{ width: '4.5rem' }} />}
+              {rowDetails && <col style={{ width: '2.75rem' }} />}
               {visible.map((column) => (
                 <col
                   key={column.key}
@@ -267,7 +267,13 @@ export function TableList<T>({
           )}
           <thead>
             <tr>
-              {rowDetails && <th scope="col" aria-label={rowDetails.heading} />}
+              {rowDetails && (
+                <th
+                  scope="col"
+                  className="q-table-detail-toggle-cell"
+                  aria-label={rowDetails.heading}
+                />
+              )}
               {visible.map((column) => (
                 <th
                   scope="col"
@@ -337,7 +343,13 @@ export function TableList<T>({
                           aria-controls={detailId}
                           onClick={() => toggleRow(key)}
                         >
-                          <span aria-hidden="true">{isExpanded ? '▾' : '▸'}</span>
+                          <svg
+                            className="q-table-detail-caret"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path d="M4 8h16l-8 9z" />
+                          </svg>
                         </button>
                       </td>
                     )}

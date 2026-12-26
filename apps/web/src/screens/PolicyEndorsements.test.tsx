@@ -79,4 +79,5 @@ it('starts endorsement changes collapsed behind a named control in the first col
   expect(markup).toMatch(/<thead><tr><th[^>]*aria-label="Endorsement changes"/);
   expect(markup).toContain('aria-label="Show changes for Cargo limit update"');
   expect(markup).toContain('aria-expanded="false"');
+  expect(markup).toContain('class="q-table-detail-caret"');
 });

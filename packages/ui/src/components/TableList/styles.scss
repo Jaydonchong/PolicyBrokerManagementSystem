@@ -2,8 +2,10 @@
   min-width: 0;
 }
 
-.q-table-detail-toggle-cell {
-  width: 4.5rem;
+.q-table .q-table-detail-toggle-cell {
+  width: 2.75rem;
+  padding: 0;
+  text-align: center;
 }
 
 .q-table-detail-toggle {
@@ -12,7 +14,19 @@
   justify-content: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
+  padding: 0;
   text-decoration: none;
+}
+
+.q-table-detail-caret {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: currentColor;
+  transform: rotate(-90deg);
+}
+
+.q-table-detail-toggle[aria-expanded='true'] .q-table-detail-caret {
+  transform: none;
 }
 
 .q-column-picker {

@@ -34,6 +34,24 @@ it('groups related fields and uses three description rows when creating a policy
   expect(markup).toContain('<textarea rows="3"');
 });
 
+it('places Supplier and Root policy together when creating a policy', () => {
+  const data = createSeedData();
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+      embedded
+    />,
+  );
+  const labels = Array.from(markup.matchAll(/<label[^>]*>([^<]+)<\/label>/g), (match) => match[1]);
+  const supplierIndex = labels.indexOf('Supplier *');
+  expect(supplierIndex).toBeGreaterThanOrEqual(0);
+  expect(labels[supplierIndex + 1]).toBe('Root policy');
+});
+
 it('offers inline customer creation on a policy form', () => {
   const data = createSeedData();
   const markup = renderToStaticMarkup(

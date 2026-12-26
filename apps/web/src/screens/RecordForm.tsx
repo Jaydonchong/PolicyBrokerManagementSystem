@@ -36,6 +36,12 @@ const policyFormOrder: StringField[] = [
   'companyId',
   'insuranceClass',
   'renewable',
+  'supplierId',
+  'rootPolicyId',
+  'effectiveDate',
+  'expiryDate',
+  'issuingDate',
+  'cancellationDate',
 ];
 
 function policyFieldPosition(key: StringField) {

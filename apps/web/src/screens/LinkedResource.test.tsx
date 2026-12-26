@@ -90,6 +90,6 @@ describe('linked resources', () => {
     );
     expect(markup).toContain('<strong>customer-1</strong>');
     expect(markup).toContain('<small>CUST-001</small>');
-    expect(markup).toContain('<th scope="col">Root policy</th>');
+    expect(markup).toContain('>Root policy<span aria-hidden="true">');
   });
 });

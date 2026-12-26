@@ -46,6 +46,9 @@ Components receive values and report changes through callbacks where applicable.
 - The calendar shows one month on narrow screens and two months on wider screens.
 - `TableList` uses `TableColumn<T>` render functions.
   Set `align` on a column to align the column header and cells together.
+  Supply `sortValue` on a column to cycle between default, descending and ascending order.
+  Set `minWidth` on a column to reserve space for long values.
+  Set `stickyHeader` to keep the header visible while scrolling the table.
   Set `hideable: false` for columns that must remain visible.
   Supply `filters` with an applied count and content to display the filter control in the toolbar.
   Supply `searchFields` with row accessors to search the returned values.

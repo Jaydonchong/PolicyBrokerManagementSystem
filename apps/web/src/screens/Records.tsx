@@ -19,6 +19,7 @@ import {
 import { LinkedResource } from './LinkedResource';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
+import './Records.css';
 import {
   DEMO_DATE,
   entityLabels,
@@ -87,6 +88,8 @@ export function Records({
       key: 'name',
       label: 'Name / reference',
       hideable: false,
+      sortValue: (record) =>
+        kind === 'policies' ? record.policyNumber || 'Policy pending' : record.name,
       render: (record) => (
         <RecordLink record={record} onView={onView}>
           <strong>
@@ -96,11 +99,20 @@ export function Records({
         </RecordLink>
       ),
     },
+    {
+      key: 'id',
+      label: 'Primary key',
+      minWidth: '28ch',
+      sortValue: (record) => record.id,
+      render: (record) => <span className="resource-primary-key">{record.id}</span>,
+    },
     ...(kind === 'customers'
       ? [
           {
             key: 'address',
             label: 'Full address',
+            sortValue: (record: InsuranceRecord) =>
+              [record.address, record.state, record.postcode].filter(Boolean).join(', '),
             render: (record: InsuranceRecord) =>
               [record.address, record.state, record.postcode]
                 .filter((part) => part?.trim())
@@ -109,24 +121,37 @@ export function Records({
           {
             key: 'contact',
             label: 'Main contact',
+            sortValue: (record: InsuranceRecord) => record.contact,
             render: (record: InsuranceRecord) => record.contact || '—',
           },
           {
             key: 'state',
             label: 'State',
+            sortValue: (record: InsuranceRecord) => record.state,
             render: (record: InsuranceRecord) => record.state || '—',
           },
           {
             key: 'email',
             label: 'Primary email',
+            sortValue: (record: InsuranceRecord) => record.email,
             render: (record: InsuranceRecord) => record.email || '—',
           },
         ]
       : []),
     ...(kind === 'users'
       ? [
-          { key: 'alias', label: 'Alias', render: (record: InsuranceRecord) => '@' + record.alias },
-          { key: 'role', label: 'Access', render: (record: InsuranceRecord) => record.role },
+          {
+            key: 'alias',
+            label: 'Alias',
+            sortValue: (record: InsuranceRecord) => record.alias,
+            render: (record: InsuranceRecord) => '@' + record.alias,
+          },
+          {
+            key: 'role',
+            label: 'Access',
+            sortValue: (record: InsuranceRecord) => record.role,
+            render: (record: InsuranceRecord) => record.role,
+          },
         ]
       : []),
     ...fieldsByKind[kind].flatMap((field) => {
@@ -137,6 +162,10 @@ export function Records({
         {
           key: field.key,
           label: field.label,
+          minWidth: '28ch',
+          sortValue: (record: InsuranceRecord) =>
+            records.find((item) => item.id === record[field.key] && item.kind === relationship)
+              ?.name,
           render: (record: InsuranceRecord) => (
             <LinkedResource
               id={record[field.key]}
@@ -153,11 +182,13 @@ export function Records({
           {
             key: 'class',
             label: 'Class',
+            sortValue: (record: InsuranceRecord) => record.insuranceClass,
             render: (record: InsuranceRecord) => record.insuranceClass ?? '—',
           },
           {
             key: 'expiry',
             label: 'Expiry',
+            sortValue: (record: InsuranceRecord) => record.expiryDate,
             render: (record: InsuranceRecord) => formatDate(record.expiryDate),
           },
         ]
@@ -167,6 +198,7 @@ export function Records({
           {
             key: 'renewable',
             label: 'Renewable',
+            sortValue: (record: InsuranceRecord) => policyRenewalStatus(record, records),
             render: (record: InsuranceRecord) => {
               const status = policyRenewalStatus(record, records);
               return status === '-' ? (
@@ -179,11 +211,13 @@ export function Records({
           {
             key: 'issuingDate',
             label: 'Issuing date',
+            sortValue: (record: InsuranceRecord) => record.issuingDate,
             render: (record: InsuranceRecord) => formatDate(record.issuingDate),
           },
           {
             key: 'effectiveDate',
             label: 'Effective date',
+            sortValue: (record: InsuranceRecord) => record.effectiveDate,
             render: (record: InsuranceRecord) => formatDate(record.effectiveDate),
           },
         ]
@@ -193,6 +227,7 @@ export function Records({
           {
             key: 'amount',
             label: 'Total (MYR)',
+            sortValue: (record: InsuranceRecord) => record.amount,
             align: 'right' as const,
             render: (record: InsuranceRecord) => (record.amount ?? 0).toFixed(2),
           },
@@ -203,6 +238,7 @@ export function Records({
           {
             key: 'type',
             label: 'Type',
+            sortValue: (record: InsuranceRecord) => record.endorsementType,
             render: (record: InsuranceRecord) => record.endorsementType ?? '—',
           },
         ]
@@ -213,6 +249,7 @@ export function Records({
           {
             key: 'status',
             label: 'Status',
+            sortValue: (record: InsuranceRecord) => recordStatus(record, records),
             render: (record: InsuranceRecord) => {
               const status = recordStatus(record, records);
               return <StatusBadge label={status} tone={statusTone(status)} />;
@@ -263,6 +300,7 @@ export function Records({
         <h2>{entityLabels[kind].plural}</h2>
       )}
       <TableList
+        stickyHeader
         rows={rows}
         columns={columns}
         rowKey={(record) => record.id}

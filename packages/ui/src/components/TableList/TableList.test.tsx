@@ -3,6 +3,26 @@ import { describe, expect, it } from 'vitest';
 import { TableList } from './TableList';
 
 describe('TableList filters', () => {
+  it('exposes sortable headers in the default order without making actions sortable', () => {
+    const markup = renderToStaticMarkup(
+      <TableList
+        rows={[{ name: 'Marine' }]}
+        columns={[
+          { key: 'name', label: 'Name', render: (row) => row.name, sortValue: (row) => row.name },
+          { key: 'actions', label: 'Actions', render: () => 'View' },
+        ]}
+        rowKey={(row) => row.name}
+        visibleKeys={['name', 'actions']}
+        onVisibleKeysChange={() => {}}
+        emptyMessage="No records"
+      />,
+    );
+
+    expect(markup).toContain('aria-sort="none"');
+    expect(markup).toContain('type="button" class="q-table-sort"');
+    expect(markup).toContain('<th scope="col">Actions</th>');
+  });
+
   it('labels the visibility button without displaying the Fields text', () => {
     const markup = renderToStaticMarkup(
       <TableList

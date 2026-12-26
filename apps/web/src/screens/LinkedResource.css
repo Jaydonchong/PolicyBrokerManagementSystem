@@ -21,4 +21,5 @@
 .linked-resource strong {
   color: var(--q-muted);
   font-size: 11px;
+  white-space: nowrap;
 }

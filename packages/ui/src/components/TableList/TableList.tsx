@@ -8,6 +8,8 @@ export interface TableColumn<T> {
   render: (row: T) => ReactNode;
   hideable?: boolean;
   align?: 'left' | 'center' | 'right';
+  sortValue?: (row: T) => string | number | null | undefined;
+  minWidth?: string;
 }
 
 export interface TableListProps<T> {
@@ -19,7 +21,10 @@ export interface TableListProps<T> {
   emptyMessage: string;
   filters?: { count: number; content: ReactNode };
   searchFields?: ((row: T) => string | number | null | undefined)[];
+  stickyHeader?: boolean;
 }
+
+type SortDirection = 'descending' | 'ascending';
 
 export function TableList<T>({
   rows,
@@ -30,12 +35,14 @@ export function TableList<T>({
   emptyMessage,
   filters,
   searchFields,
+  stickyHeader = false,
 }: TableListProps<T>) {
   const filterPanelId = useId();
   const filterButton = useRef<HTMLButtonElement>(null);
   const [showColumns, setShowColumns] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<{ key: string; direction: SortDirection } | null>(null);
   const search = query.trim().toLowerCase();
   const matchingRows =
     search && searchFields?.length
@@ -50,7 +57,33 @@ export function TableList<T>({
   const visible = columns.filter(
     (column) => column.hideable === false || visibleKeys.includes(column.key),
   );
+  const sortValue = columns.find((column) => column.key === sort?.key)?.sortValue;
+  const sortedRows =
+    sort && sortValue
+      ? [...matchingRows].sort((first, second) => {
+          const a = sortValue(first);
+          const b = sortValue(second);
+          if (a == null || a === '') return b == null || b === '' ? 0 : 1;
+          if (b == null || b === '') return -1;
+          const comparison =
+            typeof a === 'number' && typeof b === 'number'
+              ? a - b
+              : String(a).localeCompare(String(b), undefined, {
+                  numeric: true,
+                  sensitivity: 'base',
+                });
+          return sort.direction === 'descending' ? -comparison : comparison;
+        })
+      : matchingRows;
+  function toggleSort(key: string) {
+    setSort((current) => {
+      if (current?.key !== key) return { key, direction: 'descending' };
+      if (current.direction === 'descending') return { key, direction: 'ascending' };
+      return null;
+    });
+  }
   function toggleColumn(key: string) {
+    if (sort?.key === key && visibleKeys.includes(key)) setSort(null);
     onVisibleKeysChange(
       visibleKeys.includes(key)
         ? visibleKeys.filter((item) => item !== key)
@@ -158,19 +191,47 @@ export function TableList<T>({
           </div>
         </div>
       </div>
-      <div className="q-table-scroll">
+      <div className={stickyHeader ? 'q-table-scroll q-table-sticky' : 'q-table-scroll'}>
         <table className="q-table">
           <thead>
             <tr>
               {visible.map((column) => (
-                <th scope="col" key={column.key} style={{ textAlign: column.align }}>
-                  {column.label}
+                <th
+                  scope="col"
+                  key={column.key}
+                  aria-sort={
+                    column.sortValue
+                      ? sort?.key === column.key
+                        ? sort.direction
+                        : 'none'
+                      : undefined
+                  }
+                  style={{ textAlign: column.align, minWidth: column.minWidth }}
+                >
+                  {column.sortValue ? (
+                    <button
+                      type="button"
+                      className="q-table-sort"
+                      onClick={() => toggleSort(column.key)}
+                    >
+                      {column.label}
+                      <span aria-hidden="true">
+                        {sort?.key === column.key
+                          ? sort.direction === 'descending'
+                            ? '↓'
+                            : '↑'
+                          : '↕'}
+                      </span>
+                    </button>
+                  ) : (
+                    column.label
+                  )}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {matchingRows.map((row) => (
+            {sortedRows.map((row) => (
               <tr key={rowKey(row)}>
                 {visible.map((column) => (
                   <td key={column.key} style={{ textAlign: column.align }}>

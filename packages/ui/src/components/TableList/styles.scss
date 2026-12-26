@@ -91,3 +91,38 @@
 .q-table-scroll {
   overflow-x: auto;
 }
+.q-table-sticky {
+  max-height: 70vh;
+  overflow: auto;
+}
+.q-table-sticky .q-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--q-paper);
+  box-shadow: 0 1px var(--q-line);
+}
+.q-table-sort {
+  display: block;
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.q-table-list .q-table th:has(.q-table-sort) {
+  padding: 0;
+}
+.q-table-sort span {
+  margin-left: 6px;
+}
+.q-table-sort:hover,
+.q-table-sort:focus-visible {
+  color: var(--q-accent);
+}

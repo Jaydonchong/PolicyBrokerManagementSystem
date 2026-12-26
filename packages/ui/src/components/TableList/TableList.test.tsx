@@ -20,6 +20,7 @@ describe('TableList filters', () => {
 
     expect(markup).toContain('aria-sort="none"');
     expect(markup).toContain('type="button" class="q-table-sort"');
+    expect(markup).not.toContain('↕');
     expect(markup).toContain('<th scope="col">Actions</th>');
   });
 

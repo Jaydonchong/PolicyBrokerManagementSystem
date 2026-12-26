@@ -22,7 +22,7 @@ function policyRows(records: InsuranceRecord[]): string[] {
 
 it('shows a Renewable column for policies that have not expired', () => {
   const rows = policyRows([{ ...policy, expiryDate: '2026-12-17' }]);
-  expect(rows[0]).toContain('>Renewable<span aria-hidden="true">');
+  expect(rows[0]).toContain('>Renewable</button>');
   expect(rows[1]).toContain('>Renewable</span>');
 });
 
@@ -108,12 +108,12 @@ describe('Records list', () => {
       />,
     );
 
-    expect(markup).toContain('>Full address<span aria-hidden="true">');
+    expect(markup).toContain('>Full address</button>');
     expect(markup).toContain('12 Port Klang Road, Selangor, 42000');
-    expect(markup).toContain('>Main contact<span aria-hidden="true">');
+    expect(markup).toContain('>Main contact</button>');
     expect(markup).toContain('Aina Rahman');
-    expect(markup).toContain('>State<span aria-hidden="true">');
-    expect(markup).toContain('>Primary email<span aria-hidden="true">');
+    expect(markup).toContain('>State</button>');
+    expect(markup).toContain('>Primary email</button>');
     expect(markup).toContain('aina@example.com');
   });
 
@@ -127,9 +127,9 @@ describe('Records list', () => {
       />,
     );
 
-    expect(markup).toContain('>Issuing date<span aria-hidden="true">');
+    expect(markup).toContain('>Issuing date</button>');
     expect(markup).toContain('<td>18/12/2025</td>');
-    expect(markup).toContain('>Effective date<span aria-hidden="true">');
+    expect(markup).toContain('>Effective date</button>');
     expect(markup).toContain('<td>23/12/2025</td>');
   });
 
@@ -143,7 +143,7 @@ describe('Records list', () => {
       />,
     );
 
-    expect(markup).toContain('>Created by<span aria-hidden="true">');
+    expect(markup).toContain('>Created by</button>');
     expect(markup).toContain('<span>Maya Tan</span>');
     expect(markup).toContain('<small>@mayatan</small>');
     expect(markup).not.toContain('<small>EMP-001</small>');

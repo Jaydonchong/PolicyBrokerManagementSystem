@@ -215,13 +215,11 @@ export function TableList<T>({
                       onClick={() => toggleSort(column.key)}
                     >
                       {column.label}
-                      <span aria-hidden="true">
-                        {sort?.key === column.key
-                          ? sort.direction === 'descending'
-                            ? '↓'
-                            : '↑'
-                          : '↕'}
-                      </span>
+                      {sort?.key === column.key && (
+                        <span aria-hidden="true">
+                          {sort.direction === 'descending' ? '↓' : '↑'}
+                        </span>
+                      )}
                     </button>
                   ) : (
                     column.label

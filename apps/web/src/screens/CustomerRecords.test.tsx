@@ -31,7 +31,7 @@ describe('Customer related records', () => {
       />,
     );
     const table = (heading: string) =>
-      markup.split(`<h2>${heading}</h2>`)[1]?.split('</section>')[0] ?? '';
+      markup.split(`<h3>${heading}</h3>`)[1]?.split('</section>')[0] ?? '';
 
     expect(table('Policies')).toContain('<table');
     expect(table('Policies')).toContain('MG-MAR-7001');

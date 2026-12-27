@@ -29,9 +29,9 @@ it('shows the creator and creation date in policy details', () => {
       onDownloadDocument={() => {}}
     />,
   );
-  expect(markup).toContain('<dt>Created</dt>');
-  expect(markup).toContain('<span class="q-value-chip-label">@mayatan</span>');
-  expect(markup).toContain('<small>03/11/2026</small>');
+  const created = markup.match(/<tr><th scope="row">Created<\/th>.*?<\/tr>/)?.[0] ?? '';
+  expect(created).toMatch(/03\/11\/2026.*@mayatan/);
+  expect(markup).not.toContain('<dt>Created by</dt>');
 });
 
 it('shows creation metadata in the policy table and hides it in forms', () => {
@@ -42,6 +42,8 @@ it('shows creation metadata in the policy table and hides it in forms', () => {
   expect(header).toContain('>Created</button>');
   expect(header).not.toContain('Created by');
   expect(header).not.toContain('Created date');
+  expect(header).not.toContain('Description');
+  expect(header).not.toContain('URL');
   for (const record of [undefined, policy]) {
     const form = renderToStaticMarkup(
       <RecordForm

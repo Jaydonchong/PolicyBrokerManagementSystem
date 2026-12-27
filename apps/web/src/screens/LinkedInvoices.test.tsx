@@ -52,7 +52,7 @@ describe('Linked invoices', () => {
           onDownloadDocument={() => {}}
         />,
       );
-      expect(markup).toContain('<h2>Invoices</h2>');
+      expect(markup).toContain('<h3>Invoices</h3>');
       expect(markup.match(/Linked premium invoice/g)).toHaveLength(1);
       expect(markup).toContain('INV-LINKED');
       expect(markup).not.toContain('Discount only invoice');

@@ -371,8 +371,39 @@ a {
 .policy-form-grid [data-field='renewable'] {
   width: min(290px, 100%);
 }
-.policy-form-grid [data-field='description'] {
+.policy-form-grid [data-field='description'],
+.policy-form-grid [data-field='description2'] {
   grid-column: 1 / -1;
+}
+
+.policy-url-fields {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.policy-url-fields legend,
+.policy-url-row .q-field > span {
+  color: var(--q-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.policy-url-row {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  width: 100%;
+}
+
+.policy-url-row .q-field {
+  flex: 1;
+  min-width: 0;
 }
 .form-field {
   min-width: 0;
@@ -396,7 +427,7 @@ a {
 }
 .detail-grid {
   margin: 0;
-  gap: 16px 24px;
+  gap: 8px 24px;
 }
 .detail-grid dt {
   font-size: 12px;

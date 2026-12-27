@@ -72,6 +72,8 @@ it('shows document creation details in a table with creator name and alias', () 
   expect(markup).toContain('Created date');
   expect(markup).toContain('18/12/2025');
   expect(markup).toContain('Created by');
+  expect(markup).not.toContain('>Type</button>');
+  expect(markup).not.toContain('>Size</button>');
   expect(markup).toContain('Ben Wong');
   expect(markup).toContain('@benwong');
   expect(markup).not.toContain('user-1');

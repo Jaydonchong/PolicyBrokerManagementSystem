@@ -27,12 +27,6 @@ export interface DocumentListProps {
   onRemove: (id: string) => void;
 }
 
-function formatSize(bytes: number) {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${bytes} B`;
-}
-
 function formatCreatedDate(value: string) {
   const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (dateOnly) return `${dateOnly[3]}/${dateOnly[2]}/${dateOnly[1]}`;
@@ -58,18 +52,6 @@ export function DocumentList({
       label: 'Document',
       sortValue: (document) => document.name,
       render: (document) => <strong>{document.name}</strong>,
-    },
-    {
-      key: 'kind',
-      label: 'Type',
-      sortValue: (document) => document.kind,
-      render: (document) => document.kind,
-    },
-    {
-      key: 'size',
-      label: 'Size',
-      sortValue: (document) => document.sizeBytes,
-      render: (document) => formatSize(document.sizeBytes),
     },
     {
       key: 'createdDate',

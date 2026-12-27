@@ -7,10 +7,12 @@ export function InvoicePayments({
   invoice,
   records,
   onCreate,
+  headingLevel: Heading = 'h2',
 }: {
   invoice: InsuranceRecord;
   records: InsuranceRecord[];
   onCreate?: () => void;
+  headingLevel?: 'h2' | 'h3';
 }) {
   const [visibleKeys, setVisibleKeys] = useState([
     'reference',
@@ -52,7 +54,7 @@ export function InvoicePayments({
   return (
     <section className="section-heading">
       <div className="screen-heading">
-        <h2>Payments</h2>
+        <Heading>Payments</Heading>
         {onCreate && (
           <button className="q-button q-primary" type="button" onClick={onCreate}>
             Create payment

@@ -108,6 +108,9 @@ export interface InsuranceRecord {
   description?: string;
   description2?: string;
   remarks?: string;
+  url1?: string;
+  url2?: string;
+  urls?: string[];
   address?: string;
   postcode?: string;
   state?: string;

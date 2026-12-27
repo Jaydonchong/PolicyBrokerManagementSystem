@@ -46,6 +46,7 @@ import {
 } from '../data/model';
 
 interface RecordsProps {
+  headingLevel?: 'h2' | 'h3';
   kind: EntityKind;
   records: InsuranceRecord[];
   optionValues?: OptionValues;
@@ -97,6 +98,7 @@ function LocalRecords(props: RecordsProps) {
 }
 
 function RecordsContent({
+  headingLevel: Heading = 'h2',
   kind,
   records,
   optionValues = defaultOptionValues(),
@@ -437,7 +439,7 @@ function RecordsContent({
           )}
         </div>
       ) : (
-        <h2>{entityLabels[kind].plural}</h2>
+        <Heading>{entityLabels[kind].plural}</Heading>
       )}
       <ResourceTable
         queryPrefix={customerId === undefined ? '' : kind + '.'}

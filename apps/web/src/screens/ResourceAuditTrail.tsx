@@ -13,10 +13,12 @@ export function ResourceAuditTrail({
   events,
   records,
   onViewRecord,
+  headingLevel: Heading = 'h2',
 }: {
   events: AuditEvent[];
   records: InsuranceRecord[];
   onViewRecord: (record: InsuranceRecord) => void;
+  headingLevel?: 'h2' | 'h3';
 }) {
   const [expanded, setExpanded] = useState<string[]>([]);
 
@@ -34,7 +36,7 @@ export function ResourceAuditTrail({
 
   return (
     <section className="section-heading resource-audit">
-      <h2>Audit trail</h2>
+      <Heading>Audit trail</Heading>
       <div className="q-table-scroll">
         <table className="q-table">
           <thead>

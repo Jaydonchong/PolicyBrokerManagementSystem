@@ -15,10 +15,12 @@ export function LinkedInvoices({
   record,
   records,
   onViewRecord,
+  headingLevel: Heading = 'h2',
 }: {
   record: InsuranceRecord;
   records: InsuranceRecord[];
   onViewRecord: (record: InsuranceRecord) => void;
+  headingLevel?: 'h2' | 'h3';
 }) {
   const [visibleKeys, setVisibleKeys] = useState([
     'name',
@@ -77,7 +79,7 @@ export function LinkedInvoices({
   ];
   return (
     <section className="section-heading">
-      <h2>Invoices</h2>
+      <Heading>Invoices</Heading>
       <ResourceTable
         queryPrefix="invoices."
         rows={invoices}

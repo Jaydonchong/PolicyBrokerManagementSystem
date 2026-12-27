@@ -9,6 +9,21 @@ const policy: InsuranceRecord = {
   reference: 'P-1',
 };
 
+it('records changes to the Policy URL list, including legacy URLs', () => {
+  const event = recordAudit(
+    { ...policy, url1: 'https://example.com/old' },
+    { ...policy, urls: ['https://example.com/new', 'https://example.com/terms'] },
+    'user-1',
+  );
+  expect(event?.changes).toEqual([
+    {
+      field: 'URLs',
+      old: 'https://example.com/old',
+      new: 'https://example.com/new\nhttps://example.com/terms',
+    },
+  ]);
+});
+
 describe('record audit', () => {
   it('records the previous and new values of edited fields', () => {
     const event = recordAudit(policy, { ...policy, name: 'Fleet' }, 'user-1');

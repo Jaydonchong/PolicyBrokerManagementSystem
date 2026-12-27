@@ -99,3 +99,139 @@
     gap: 2px;
   }
 }
+.resource-details-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.resource-detail-description {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.resource-detail-description dd {
+  white-space: pre-wrap;
+}
+
+.policy-detail-description {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.policy-detail-urls {
+  grid-column: 2;
+  grid-row: span 2;
+  min-width: 0;
+}
+
+.policy-detail-description dd,
+.policy-detail-urls dd {
+  white-space: pre-wrap;
+}
+
+.policy-url-list {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.resource-dates {
+  padding: 8px 16px;
+}
+
+.resource-dates table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.resource-dates th,
+.resource-dates td {
+  padding: 8px 0;
+  vertical-align: top;
+}
+
+.resource-dates th {
+  width: 32%;
+  padding-right: 8px;
+  color: var(--q-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.resource-date-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px 8px;
+}
+
+.resource-dates tr + tr {
+  border-top: 1px solid var(--q-line);
+}
+
+.resource-section {
+  min-width: 0;
+}
+
+.resource-section > summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.resource-section > summary:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resource-section > summary:focus-visible {
+  outline: 3px solid var(--q-focus);
+  outline-offset: 2px;
+}
+
+.resource-section > summary h2 {
+  display: inline;
+  margin: 0;
+}
+
+.resource-section-content {
+  display: grid;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.resource-appendix {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.resource-appendix > * {
+  min-width: 0;
+}
+
+.resource-appendix > :only-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .resource-appendix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1000px) {
+  .resource-details-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .policy-detail-description,
+  .policy-detail-urls {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}

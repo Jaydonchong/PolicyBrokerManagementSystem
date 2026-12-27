@@ -1,5 +1,6 @@
 import { ulid } from 'ulid';
 import { fieldsByKind } from './fields';
+import { policyUrls } from './policyUrls';
 import type { AuditChange, AuditEvent, AuditEventName, InsuranceRecord } from './model';
 
 export function auditEvent(
@@ -24,6 +25,11 @@ export function recordAudit(
     const old = previous[field.key] || null;
     const value = next[field.key] || null;
     if (old !== value) changes.push({ field: field.label, old, new: value });
+  }
+  if (next.kind === 'policies') {
+    const old = policyUrls(previous).join('\n') || null;
+    const value = policyUrls(next).join('\n') || null;
+    if (old !== value) changes.push({ field: 'URLs', old, new: value });
   }
   if (
     next.kind === 'invoices' &&

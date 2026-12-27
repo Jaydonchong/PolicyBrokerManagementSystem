@@ -25,11 +25,13 @@ export function PolicyEndorsements({
   records,
   onViewRecord,
   onCreateInvoice,
+  headingLevel: Heading = 'h2',
 }: {
   policyId: string;
   records: InsuranceRecord[];
   onViewRecord: (record: InsuranceRecord) => void;
   onCreateInvoice?: (record: InsuranceRecord) => void;
+  headingLevel?: 'h2' | 'h3';
 }) {
   const [visibleKeys, setVisibleKeys] = useState([
     'name',
@@ -89,7 +91,7 @@ export function PolicyEndorsements({
   ];
   return (
     <section className="section-heading">
-      <h2>Endorsements</h2>
+      <Heading>Endorsements</Heading>
       <ResourceTable
         queryPrefix="endorsements."
         rows={endorsements}

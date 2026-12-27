@@ -50,9 +50,9 @@ it('uses the shared reference and status header for policy details', () => {
   expect(details).not.toContain('<dt>Name</dt>');
   expect(details).not.toContain('<dt>Reference ID</dt>');
   expect(details).not.toContain('<dt>Status</dt>');
-  expect(details).toContain('<dt>Created</dt><dd>');
-  expect(details).toContain('<span class="q-value-chip-label">@mayatan</span>');
-  expect(details).toContain('<small>01/12/2026</small>');
+  expect(details).not.toContain('<dt>Created by</dt>');
+  const created = markup.match(/<tr><th scope="row">Created<\/th>.*?<\/tr>/)?.[0] ?? '';
+  expect(created).toMatch(/01\/12\/2026.*@mayatan/);
 });
 
 it.each(entityKinds)('uses the shared heading for %s details', (kind) => {
@@ -80,8 +80,34 @@ it.each(entityKinds)('uses the shared heading for %s details', (kind) => {
 it.each(entityKinds)('shows the creator chip and date in %s details', (kind) => {
   const markup = renderDetails({ ...policy, kind });
   const details = markup.split('<dl class="q-surface detail-grid">')[1].split('</dl>')[0];
-  expect(details).toContain('<dt>Created</dt><dd>');
-  expect(details).toContain('<span class="q-value-chip-label">@mayatan</span>');
-  expect(details).toContain('<small>01/12/2026</small>');
+  const created = markup.match(/<tr><th scope="row">Created<\/th>.*?<\/tr>/)?.[0] ?? '';
+  expect(created).toMatch(/01\/12\/2026.*@mayatan/);
   expect(details).not.toContain('<dt>Created by</dt>');
+});
+
+it.each([
+  ['customers', ['Description']],
+  ['companies', ['Description']],
+  ['suppliers', ['Description']],
+  ['quotes', ['Description']],
+  ['invoices', ['Description 1', 'Description 2']],
+] as const)('keeps the existing descriptions full width for %s', (kind, labels) => {
+  const markup = renderDetails({ ...policy, kind });
+  const details = markup.split('<dl class="q-surface detail-grid">')[1].split('</dl>')[0];
+  const descriptions = [
+    ...details.matchAll(/<div class="resource-detail-description"><dt>(.*?)<\/dt>/g),
+  ];
+  expect(descriptions.map((match) => match[1])).toEqual(labels);
+  expect(details).not.toContain('>URLs</dt>');
+});
+
+it('groups linked resources and appendix under expandable text headings', () => {
+  const markup = renderDetails({ ...policy, kind: 'quotes' });
+  expect(markup).toContain(
+    '<details class="resource-section" open=""><summary><h2>Linked Resource</h2></summary>',
+  );
+  expect(markup).toContain(
+    '<details class="resource-section" open=""><summary><h2>Appendix</h2></summary>',
+  );
+  expect(markup).toContain('class="resource-section-content resource-appendix"');
 });

@@ -1,6 +1,7 @@
 import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { Fragment, useEffect, useState } from 'react';
 import { fieldsByKind, type FieldDefinition } from '../data/fields';
+import { policyUrls } from '../data/policyUrls';
 import { discountValue, invoiceItemAmount, invoiceSubtotal } from '../data/invoiceAmounts';
 import {
   defaultOptionValues,
@@ -25,8 +26,8 @@ import './RecordActions.css';
 import {
   DELETED_STATUS,
   entityLabels,
-  canCreateInvoice,
   canCancelRecord,
+  canCreateInvoice,
   formatDate,
   policyRenewalStatus,
   recordStatus,
@@ -34,6 +35,32 @@ import {
   type InsuranceRecord,
   type InvoiceItem,
 } from '../data/model';
+
+function policyLink(value: string) {
+  const text = value.trim();
+  if (!text || /\s/.test(text)) return undefined;
+  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(text);
+  if (!hasScheme && !text.split('/')[0].includes('.')) return undefined;
+  try {
+    const url = new URL(hasScheme ? text : 'https://' + text);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const updateDate = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'Asia/Kuala_Lumpur',
+});
+
+const deletedTime = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Kuala_Lumpur',
+});
 
 export function RecordDetails({
   record,
@@ -88,6 +115,60 @@ export function RecordDetails({
   const isDeleted = status === DELETED_STATUS;
   const isSecured = Boolean(record.securedDate);
   const isCancelled = Boolean(record.cancellationDate);
+  const lastUpdate = auditEvents
+    .filter(
+      (event) =>
+        event.resourceId === record.id &&
+        event.event !== 'Created' &&
+        Number.isFinite(Date.parse(event.date)),
+    )
+    .reduce<AuditEvent | undefined>(
+      (latest, event) =>
+        !latest || Date.parse(event.date) > Date.parse(latest.date) ? event : latest,
+      undefined,
+    );
+  const deletionEvent = auditEvents.find(
+    (event) => event.resourceId === record.id && event.event === 'Deleted',
+  );
+  const dateOrder = [
+    'issuingDate',
+    'effectiveDate',
+    'expiryDate',
+    'securedDate',
+    'cancellationDate',
+  ];
+  const dateFields = dateOrder.flatMap((key) =>
+    fieldsByKind[record.kind].filter((field) => field.key === key && field.input === 'date'),
+  );
+  const dateRows: [string, string, string | undefined][] = [
+    ['Created', formatDate(record.createdDate), record.createdBy],
+    [
+      'Last Updated',
+      lastUpdate ? updateDate.format(new Date(lastUpdate.date)) : '—',
+      lastUpdate?.userId,
+    ],
+    ...dateFields.map((field): [string, string, string | undefined] => [
+      field.label.replace(/ date$/i, ''),
+      formatDate(record[field.key]),
+      field.key === 'securedDate'
+        ? record.securedBy
+        : field.key === 'cancellationDate'
+          ? record.cancelledBy
+          : undefined,
+    ]),
+  ];
+  if (['invoices', 'endorsements'].includes(record.kind) && record.cancellationDate) {
+    dateRows.push(['Cancellation', formatDate(record.cancellationDate), record.cancelledBy]);
+  }
+  if (record.deletedDate)
+    dateRows.push(['Deleted date', formatDate(record.deletedDate), undefined]);
+  const deletedAt = record.deletedAt ? new Date(record.deletedAt) : undefined;
+  const hasDeletedTime = deletedAt && Number.isFinite(deletedAt.getTime());
+  dateRows.push([
+    'Deleted at',
+    hasDeletedTime ? deletedTime.format(deletedAt) : '—',
+    deletionEvent?.userId,
+  ]);
   const onCancelRecord =
     record.kind === 'quotes'
       ? onCancelQuote
@@ -144,6 +225,31 @@ export function RecordDetails({
       </Fragment>
     );
   }
+
+  const documentsSection = ['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(
+    record.kind,
+  ) && (
+    <section className="section-heading">
+      <DocumentList
+        headingLevel="h3"
+        documents={record.documents ?? []}
+        creators={records.filter((item) => item.kind === 'users')}
+        onAdd={isDeleted ? undefined : onAddDocuments}
+        onRemove={onRemoveDocument}
+        onDownload={onDownloadDocument}
+        onDownloadAll={onDownloadAllDocuments}
+      />
+      <p>Files are stored in this browser.</p>
+    </section>
+  );
+  const auditTrail = (
+    <ResourceAuditTrail
+      headingLevel="h3"
+      events={auditEvents.filter((event) => event.resourceId === record.id)}
+      records={records}
+      onViewRecord={onViewRecord}
+    />
+  );
 
   return (
     <section className="screen record-details-screen">
@@ -291,101 +397,115 @@ export function RecordDetails({
           {actionError}
         </div>
       )}
-      <dl className="q-surface detail-grid">
-        {isDeleted && (
-          <>
-            <div>
-              <dt>Deleted date</dt>
-              <dd>{formatDate(record.deletedDate)}</dd>
-            </div>
-            <div>
-              <dt>Deleted at</dt>
-              <dd>
-                {record.deletedAt ? (
-                  <time dateTime={record.deletedAt}>{record.deletedAt}</time>
-                ) : (
-                  '—'
-                )}
-              </dd>
-            </div>
-          </>
-        )}
-        {fieldsByKind[record.kind]
-          .filter((field) => {
-            return !['status', 'name', 'reference', 'createdBy', 'securedBy'].includes(field.key);
-          })
-          .map((field) => {
-            const event =
-              field.key === 'createdDate'
-                ? { label: 'Created', userId: record.createdBy }
-                : record.kind === 'quotes' && field.key === 'securedDate'
-                  ? { label: 'Secured', userId: record.securedBy }
-                  : undefined;
-            if (event) {
-              const date = record[field.key];
-              const hasUser = records.some(
-                (item) => item.kind === 'users' && item.id === event.userId,
-              );
+      <div className="resource-details-layout">
+        <dl className="q-surface detail-grid">
+          {fieldsByKind[record.kind]
+            .filter(
+              (field) =>
+                !['status', 'name', 'reference', 'createdBy', 'securedBy'].includes(field.key) &&
+                field.input !== 'date',
+            )
+            .map((field) => {
+              const isDescription = ['description', 'description2'].includes(field.key);
+              const isPolicyDescription = record.kind === 'policies' && isDescription;
               return (
-                <div key={field.key}>
-                  <dt>{event.label}</dt>
-                  <dd>
-                    {hasUser ? (
-                      <LinkedResource
-                        id={event.userId}
-                        kind="users"
-                        records={records}
-                        onView={onViewRecord}
-                        descriptionSuffix={date ? formatDate(date) : undefined}
-                      />
-                    ) : (
-                      formatDate(date)
-                    )}
-                  </dd>
-                </div>
+                <Fragment key={field.key}>
+                  <div
+                    className={
+                      isPolicyDescription
+                        ? 'policy-detail-description'
+                        : isDescription
+                          ? 'resource-detail-description'
+                          : undefined
+                    }
+                  >
+                    {renderDetailField(field)}
+                  </div>
+                  {isPolicyDescription && field.key === 'description' && (
+                    <div className="policy-detail-urls">
+                      <dt>URLs</dt>
+                      <dd>
+                        {policyUrls(record).length ? (
+                          <ol className="policy-url-list">
+                            {policyUrls(record).map((url, index) => {
+                              const link = policyLink(url);
+                              return (
+                                <li key={index}>
+                                  {link ? (
+                                    <a href={link} target="_blank" rel="noreferrer">
+                                      {url}
+                                    </a>
+                                  ) : (
+                                    url
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        ) : (
+                          '—'
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                </Fragment>
               );
-            }
-            return <div key={field.key}>{renderDetailField(field)}</div>;
-          })}
-        {record.kind === 'invoices' && (
-          <div>
-            <dt>Total (MYR)</dt>
-            <dd>{(record.amount ?? 0).toFixed(2)}</dd>
-          </div>
-        )}
-        {['invoices', 'endorsements'].includes(record.kind) && record.cancellationDate && (
-          <>
+            })}
+          {record.kind === 'invoices' && (
             <div>
-              <dt>Cancellation date</dt>
-              <dd>{formatDate(record.cancellationDate)}</dd>
+              <dt>Total (MYR)</dt>
+              <dd>{(record.amount ?? 0).toFixed(2)}</dd>
             </div>
-            <div>
-              <dt>Cancellation remarks</dt>
-              <dd>{record.cancellationRemarks || '—'}</dd>
-            </div>
-          </>
-        )}
-      </dl>
+          )}
+          {['invoices', 'endorsements'].includes(record.kind) && record.cancellationDate && (
+            <>
+              <div>
+                <dt>Cancellation remarks</dt>
+                <dd>{record.cancellationRemarks || '—'}</dd>
+              </div>
+            </>
+          )}
+        </dl>
+        <div className="q-surface resource-dates">
+          <table aria-label={`${entityLabels[record.kind].singular} dates`}>
+            <tbody>
+              {dateRows.map(([label, date, userId]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>
+                    {date !== '—' &&
+                    userId &&
+                    records.some((item) => item.kind === 'users' && item.id === userId) ? (
+                      <div className="resource-date-value">
+                        {label === 'Deleted at' && hasDeletedTime ? (
+                          <time dateTime={record.deletedAt}>{date}</time>
+                        ) : (
+                          <span>{date}</span>
+                        )}
+                        <LinkedResource
+                          id={userId}
+                          kind="users"
+                          records={records}
+                          onView={onViewRecord}
+                        />
+                      </div>
+                    ) : label === 'Deleted at' && hasDeletedTime ? (
+                      <time dateTime={record.deletedAt}>{date}</time>
+                    ) : (
+                      date
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
       {record.items && (
         <section className="section-heading">
           <h2>Invoice items</h2>
           <InvoiceItemTable items={record.items} records={records} onViewRecord={onViewRecord} />
         </section>
-      )}
-      {record.kind === 'invoices' && (
-        <InvoicePayments
-          invoice={record}
-          records={records}
-          onCreate={!isDeleted && onCreatePayment ? () => onCreatePayment(record) : undefined}
-        />
-      )}
-      {record.kind === 'policies' && (
-        <PolicyEndorsements
-          policyId={record.id}
-          records={records}
-          onViewRecord={onViewRecord}
-          onCreateInvoice={isDeleted ? undefined : onCreateInvoice}
-        />
       )}
       {record.kind === 'endorsements' && (
         <section className="section-heading">
@@ -393,43 +513,65 @@ export function RecordDetails({
           <PolicyChangeDiff changes={record.change} records={records} />
         </section>
       )}
-      {['policies', 'quotes', 'endorsements'].includes(record.kind) && (
-        <LinkedInvoices record={record} records={records} onViewRecord={onViewRecord} />
+      {['policies', 'quotes', 'endorsements', 'customers', 'invoices'].includes(record.kind) && (
+        <details className="resource-section" open>
+          <summary>
+            <h2>Linked Resource</h2>
+          </summary>
+          <div className="resource-section-content">
+            {record.kind === 'policies' && (
+              <PolicyEndorsements
+                headingLevel="h3"
+                policyId={record.id}
+                records={records}
+                onViewRecord={onViewRecord}
+                onCreateInvoice={isDeleted ? undefined : onCreateInvoice}
+              />
+            )}
+            {['policies', 'quotes', 'endorsements'].includes(record.kind) && (
+              <LinkedInvoices
+                headingLevel="h3"
+                record={record}
+                records={records}
+                onViewRecord={onViewRecord}
+              />
+            )}
+            {record.kind === 'invoices' && (
+              <InvoicePayments
+                headingLevel="h3"
+                invoice={record}
+                records={records}
+                onCreate={!isDeleted && onCreatePayment ? () => onCreatePayment(record) : undefined}
+              />
+            )}
+            {record.kind === 'customers' &&
+              (['policies', 'quotes', 'invoices', 'endorsements'] as const).map((kind) => (
+                <Records
+                  key={kind}
+                  headingLevel="h3"
+                  kind={kind}
+                  records={records}
+                  optionValues={optionValues}
+                  insuranceClassColors={insuranceClassColors}
+                  customerId={record.id}
+                  onView={onViewRecord}
+                  onCreateInvoice={onCreateInvoice}
+                  onCreatePayment={onCreatePayment}
+                  onSecure={onSecure}
+                />
+              ))}
+          </div>
+        </details>
       )}
-      {record.kind === 'customers' &&
-        (['policies', 'quotes', 'invoices', 'endorsements'] as const).map((kind) => (
-          <Records
-            key={kind}
-            kind={kind}
-            records={records}
-            optionValues={optionValues}
-            insuranceClassColors={insuranceClassColors}
-            customerId={record.id}
-            onView={onViewRecord}
-            onCreateInvoice={onCreateInvoice}
-            onCreatePayment={onCreatePayment}
-            onSecure={onSecure}
-          />
-        ))}
-      {['customers', 'quotes', 'policies', 'invoices', 'endorsements'].includes(record.kind) && (
-        <section className="section-heading">
-          <DocumentList
-            headingLevel="h2"
-            documents={record.documents ?? []}
-            creators={records.filter((item) => item.kind === 'users')}
-            onAdd={isDeleted ? undefined : onAddDocuments}
-            onRemove={onRemoveDocument}
-            onDownload={onDownloadDocument}
-            onDownloadAll={onDownloadAllDocuments}
-          />
-          <p>Files are stored in this browser.</p>
-        </section>
-      )}
-      <ResourceAuditTrail
-        events={auditEvents.filter((event) => event.resourceId === record.id)}
-        records={records}
-        onViewRecord={onViewRecord}
-      />
+      <details className="resource-section" open>
+        <summary>
+          <h2>Appendix</h2>
+        </summary>
+        <div className="resource-section-content resource-appendix">
+          {documentsSection}
+          {auditTrail}
+        </div>
+      </details>
       {secureDialogOpen && onSecure && record.kind === 'quotes' && (
         <SecureQuoteDialog
           quote={record}

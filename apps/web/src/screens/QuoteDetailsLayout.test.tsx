@@ -76,20 +76,16 @@ it('shows the customer name and reference without the internal ID', () => {
 
 it('shows each event under one heading with the user alias and date', () => {
   const details = renderQuote().split('<dl class="q-surface detail-grid">')[1].split('</dl>')[0];
-  const boxes = details.split('</div>');
-  const created = boxes.find((box) => box.includes('<dt>Created</dt>'));
-  const secured = boxes.find((box) => box.includes('<dt>Secured</dt>'));
-  expect(created).toContain('<span class="q-value-chip-label">@mayatan</span>');
-  expect(created).toContain('<small>10/12/2026</small>');
-  expect(secured).toContain('<span class="q-value-chip-label">@mayatan</span>');
-  expect(secured).toContain('<small>15/12/2026</small>');
+  const markup = renderQuote();
+  const created = markup.match(/<tr><th scope="row">Created<\/th>.*?<\/tr>/)?.[0] ?? '';
+  const secured = markup.match(/<tr><th scope="row">Secured<\/th>.*?<\/tr>/)?.[0] ?? '';
+  expect(created).toMatch(/10\/12\/2026.*@mayatan/);
+  expect(secured).toMatch(/15\/12\/2026.*@mayatan/);
   expect(details).not.toContain('<dt>Created by</dt>');
   expect(details).not.toContain('<dt>Secured by</dt>');
 });
 
 it('shows the date when the responsible user is unavailable', () => {
-  const details = renderQuote({ ...quote, securedBy: 'missing-user' })
-    .split('<dl class="q-surface detail-grid">')[1]
-    .split('</dl>')[0];
-  expect(details).toContain('<dt>Secured</dt><dd>15/12/2026</dd>');
+  const markup = renderQuote({ ...quote, securedBy: 'missing-user' });
+  expect(markup).toContain('<th scope="row">Secured</th><td>15/12/2026</td>');
 });

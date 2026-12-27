@@ -17,6 +17,7 @@ import { DIRECTORY_REFERENCE_MAX_LENGTH, isDirectoryKind } from '../data/directo
 import { linkedPendingRecords } from '../data/invoiceDraft';
 import { discountValue, invoiceTotal, isCompleteInvoiceItem } from '../data/invoiceAmounts';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
+import { policyUrls } from '../data/policyUrls';
 import {
   DEMO_DATE,
   DEFAULT_POLICY_RENEWABILITY,
@@ -31,6 +32,7 @@ import {
 import type { OptionValues } from '../data/optionValues';
 import { CustomerField, useCustomerDraft } from './CustomerField';
 import { PolicyDocuments } from './PolicyDocuments';
+import { PolicyUrlFields } from './PolicyUrlFields';
 import { NewEndorsement } from './EndorsementForm';
 import { relationshipOptions } from './relationshipOptions';
 import './PolicyForm.css';
@@ -62,6 +64,7 @@ const policyFormOrder: StringField[] = [
   'supplierId',
   'rootPolicyId',
   'description',
+  'description2',
   'effectiveDate',
   'expiryDate',
   'issuingDate',
@@ -229,6 +232,7 @@ export function RecordForm({
                 renewable: record.renewable?.trim()
                   ? record.renewable
                   : DEFAULT_POLICY_RENEWABILITY,
+                urls: policyUrls(record),
               }
             : {}),
           ...(record.items
@@ -242,6 +246,7 @@ export function RecordForm({
         }
       : {
           ...newRecord(kind, currentUser.id),
+          ...(kind === 'policies' ? { urls: [''] } : {}),
           ...(kind === 'policies' && renewalOf ? renewalFields(renewalOf) : {}),
           ...(kind === 'invoices' && invoiceFor ? invoiceFields(invoiceFor, records) : {}),
         },
@@ -351,6 +356,15 @@ export function RecordForm({
         ...(link.customer ? { customerId: link.customerId } : {}),
         name: next.name.trim(),
         reference: next.reference.trim(),
+        ...(kind === 'policies'
+          ? {
+              urls: policyUrls(next)
+                .map((url) => url.trim())
+                .filter(Boolean),
+              url1: undefined,
+              url2: undefined,
+            }
+          : {}),
         ...(kind === 'invoices' ? { amount } : {}),
       },
       link.customer,
@@ -376,7 +390,9 @@ export function RecordForm({
               ? 'form-grid policy-form-grid invoice-form-grid'
               : hasSections
                 ? 'form-grid policy-form-grid'
-                : 'form-grid'
+                : kind === 'policies'
+                  ? 'form-grid policy-form-grid'
+                  : 'form-grid'
         }
       >
         {fields.map((field) => {
@@ -394,7 +410,7 @@ export function RecordForm({
             <Fragment key={field.key}>
               {heading && <h3 className="policy-form-heading">{heading}</h3>}
               <div
-                data-field={hasSections ? field.key : undefined}
+                data-field={hasSections || kind === 'policies' ? field.key : undefined}
                 className={
                   field.key === 'customerId' && customer.editing
                     ? 'form-field customer-field-open'
@@ -498,6 +514,12 @@ export function RecordForm({
                   </span>
                 )}
               </div>
+              {kind === 'policies' && field.key === 'description2' && (
+                <PolicyUrlFields
+                  urls={policyUrls(values)}
+                  onChange={(urls) => setValues((previous) => ({ ...previous, urls }))}
+                />
+              )}
             </Fragment>
           );
         })}

@@ -1,6 +1,7 @@
 import { DatePicker, DateRangePicker, MultiSelect, Select, type DateRange } from '@qbe/ui';
 import { useState } from 'react';
 import { DEMO_DATE, type InsuranceRecord } from '../data/model';
+import { selectionOptionRenderer } from './SelectionChip';
 
 export function SharedControls({ records }: { records: InsuranceRecord[] }) {
   const [date, setDate] = useState<string | null>(DEMO_DATE);
@@ -53,6 +54,7 @@ export function SharedControls({ records }: { records: InsuranceRecord[] }) {
             value={company}
             onChange={setCompany}
             display="chip"
+            renderOption={selectionOptionRenderer('companyId', records)}
           />
         </div>
         <div className="q-surface control-example">

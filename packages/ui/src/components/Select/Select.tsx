@@ -1,4 +1,11 @@
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import './styles.scss';
 
 export interface SelectOption {
@@ -19,6 +26,7 @@ export interface SelectProps {
   autoFocus?: boolean;
   linked?: boolean;
   disabled?: boolean;
+  renderOption?: (option: SelectOption) => ReactNode;
 }
 
 function OptionLabel({
@@ -73,6 +81,7 @@ export function Select({
   autoFocus = false,
   linked = false,
   disabled = false,
+  renderOption,
 }: SelectProps) {
   const id = useId();
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -151,7 +160,7 @@ export function Select({
   return (
     <div
       ref={pickerRef}
-      className="q-field q-picker"
+      className={renderOption ? 'q-field q-picker q-picker-custom' : 'q-field q-picker'}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setOpen(false);
@@ -163,19 +172,25 @@ export function Select({
       <label htmlFor={id}>{label}</label>
       {searchable ? (
         <div
-          className={`q-search-select${linked || options.some((option) => option.details) ? ' q-linked-select' : ''}${options.some((option) => option.details?.referenceId && option.description) ? ' q-linked-select-with-description' : ''}`}
+          className={`q-search-select${!renderOption && (linked || options.some((option) => option.details)) ? ' q-linked-select' : ''}${!renderOption && options.some((option) => option.details?.referenceId && option.description) ? ' q-linked-select-with-description' : ''}`}
         >
           <input
             id={id}
             autoFocus={autoFocus}
             disabled={disabled}
             role="combobox"
-            className={selected?.details && !open ? 'q-search-select-rendered' : undefined}
+            className={
+              selected && (selected.details || renderOption) && !open
+                ? 'q-search-select-rendered'
+                : undefined
+            }
             aria-expanded={open}
             aria-controls={`${id}-options`}
             aria-autocomplete="list"
             aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
-            value={open ? query : selected ? optionText(selected) : ''}
+            value={
+              open ? query : selected ? (renderOption ? selected.label : optionText(selected)) : ''
+            }
             placeholder={
               open ? 'Search options' : selected ? optionText(selected) : 'Search options'
             }
@@ -191,14 +206,20 @@ export function Select({
             }}
             onKeyDown={handleKey}
           />
-          {selected?.details && !open && (
+          {selected && (selected.details || renderOption) && !open && (
             <span className="q-search-select-value" aria-hidden="true">
-              <strong>{selected.label}</strong>
-              {selected.details.showId !== false && (
-                <small className="q-resource-id">{selected.details.id}</small>
+              {renderOption ? (
+                renderOption(selected)
+              ) : (
+                <>
+                  <strong>{selected.label}</strong>
+                  {selected.details?.showId !== false && selected.details && (
+                    <small className="q-resource-id">{selected.details.id}</small>
+                  )}
+                  {selected.details?.referenceId && <small>{selected.details.referenceId}</small>}
+                  {selected.description && <small>{selected.description}</small>}
+                </>
               )}
-              {selected.details.referenceId && <small>{selected.details.referenceId}</small>}
-              {selected.description && <small>{selected.description}</small>}
             </span>
           )}
         </div>
@@ -216,7 +237,11 @@ export function Select({
           onKeyDown={handleKey}
         >
           {selected ? (
-            <OptionLabel option={selected} display={display} />
+            renderOption ? (
+              renderOption(selected)
+            ) : (
+              <OptionLabel option={selected} display={display} />
+            )
           ) : (
             <span className="q-muted">Select an option</span>
           )}
@@ -248,7 +273,11 @@ export function Select({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => choose(option)}
             >
-              <OptionLabel option={option} display={display} />
+              {renderOption ? (
+                renderOption(option)
+              ) : (
+                <OptionLabel option={option} display={display} />
+              )}
             </div>
           ))}
         </div>

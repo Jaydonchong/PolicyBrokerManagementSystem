@@ -2,6 +2,23 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { Select } from './Select';
 
+it.each([false, true])(
+  'renders custom option content for the selected value (searchable: %s)',
+  (searchable) => {
+    const markup = renderToStaticMarkup(
+      <Select
+        label="Company"
+        searchable={searchable}
+        value="company-1"
+        options={[{ value: 'company-1', label: 'Harbor', details: { id: 'company-1' } }]}
+        renderOption={(option) => <span className="custom-chip">{option.label}</span>}
+        onChange={() => {}}
+      />,
+    );
+    expect(markup).toContain('<span class="custom-chip">Harbor</span>');
+  },
+);
+
 it('renders linked resource values on separate rows inside the input', () => {
   const markup = renderToStaticMarkup(
     <Select

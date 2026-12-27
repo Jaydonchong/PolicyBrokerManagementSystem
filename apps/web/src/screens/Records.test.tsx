@@ -20,6 +20,41 @@ function policyRows(records: InsuranceRecord[]): string[] {
   return markup.match(/<tr(?:\s[^>]*)?>.*?<\/tr>/g) ?? [];
 }
 
+it('shows the total of all payments in the invoice table', () => {
+  const invoice: InsuranceRecord = {
+    id: 'invoice',
+    kind: 'invoices',
+    name: 'Cargo invoice',
+    reference: 'INV-1',
+    amount: 100,
+    payments: [
+      {
+        id: 'p1',
+        reference: 'PAY-1',
+        amount: 25.1,
+        paidBy: 'Customer',
+        remarks: '',
+        createdDate: '2026-12-01',
+        createdBy: 'user',
+      },
+      {
+        id: 'p2',
+        reference: 'PAY-2',
+        amount: 14.9,
+        paidBy: 'Customer',
+        remarks: '',
+        createdDate: '2026-12-02',
+        createdBy: 'user',
+      },
+    ],
+  };
+  const markup = renderToStaticMarkup(
+    <Records kind="invoices" records={[invoice]} onView={() => {}} />,
+  );
+  expect(markup).toContain('>Paid (MYR)</button>');
+  expect(markup).toContain('>40.00</td>');
+});
+
 it('names the Renewable icon for renewable policies, including expired policies', () => {
   const rows = policyRows([{ ...policy, expiryDate: '2026-12-16' }]);
   expect(rows[1]).toContain('aria-label="Renewable" tabindex="0"');
@@ -186,7 +221,7 @@ describe('Records list', () => {
       'Supplier',
       'Class',
       'Renewable',
-      'Issuing date',
+      'Issued date',
       'Effective date',
       'Expiry',
       'Created',
@@ -243,7 +278,7 @@ describe('Records list', () => {
       />,
     );
 
-    expect(markup).toContain('>Issuing date</button>');
+    expect(markup).toContain('>Issued date</button>');
     expect(markup).toContain('<td data-tone="warning" style="text-align:right">18/12/2025</td>');
     expect(markup).toContain('>Effective date</button>');
     expect(markup).toContain('<td data-tone="success" style="text-align:right">23/12/2025</td>');

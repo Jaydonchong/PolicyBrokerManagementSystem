@@ -9,9 +9,9 @@ const policyFieldOrder: StringField[] = [
   'reference',
   'policyNumber',
   'coverNoteNumber',
-  'customerId',
-  'companyId',
   'supplierId',
+  'companyId',
+  'customerId',
   'rootPolicyId',
   'description',
   'description2',
@@ -24,7 +24,7 @@ const policyFieldOrder: StringField[] = [
 const sectionHeadings: Partial<Record<StringField, string>> = {
   insuranceClass: 'Insurance',
   name: 'Policy details',
-  customerId: 'Relationships',
+  supplierId: 'Relationships',
   effectiveDate: 'Dates',
 };
 

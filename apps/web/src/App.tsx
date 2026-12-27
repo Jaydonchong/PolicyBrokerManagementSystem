@@ -497,6 +497,7 @@ export function App() {
                       <NewEndorsement
                         records={data.records}
                         optionValues={data.optionValues}
+                        insuranceClassColors={data.insuranceClassColors}
                         onSave={saveRecord}
                         onCancel={() => {
                           setNotice('');
@@ -510,6 +511,7 @@ export function App() {
                         kind={entityPage}
                         records={data.records}
                         optionValues={data.optionValues}
+                        insuranceClassColors={data.insuranceClassColors}
                         onSave={saveRecord}
                         onCancel={() => {
                           setNotice('');
@@ -529,6 +531,7 @@ export function App() {
                     invoiceFor={invoiceSource}
                     records={data.records}
                     optionValues={data.optionValues}
+                    insuranceClassColors={data.insuranceClassColors}
                     onSave={saveRecord}
                     onCancel={() => {
                       setNotice('');
@@ -551,6 +554,7 @@ export function App() {
                       endorsement={current}
                       records={data.records}
                       optionValues={data.optionValues}
+                      insuranceClassColors={data.insuranceClassColors}
                       onSave={saveRecord}
                       onCancel={() => setMode({ type: 'list' })}
                     />
@@ -561,6 +565,7 @@ export function App() {
                       record={current}
                       records={data.records}
                       optionValues={data.optionValues}
+                      insuranceClassColors={data.insuranceClassColors}
                       onSave={saveRecord}
                       onCancel={() => setMode({ type: 'list' })}
                     />
@@ -573,6 +578,7 @@ export function App() {
                     policy={current}
                     records={data.records}
                     optionValues={data.optionValues}
+                    insuranceClassColors={data.insuranceClassColors}
                     onSave={saveRecord}
                     onCancel={() => {
                       setNotice('');
@@ -653,6 +659,7 @@ export function App() {
                     renewalOf={current}
                     records={data.records}
                     optionValues={data.optionValues}
+                    insuranceClassColors={data.insuranceClassColors}
                     onSave={saveRecord}
                     onCancel={() => {
                       setNotice('');

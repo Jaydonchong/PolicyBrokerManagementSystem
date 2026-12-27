@@ -22,9 +22,9 @@ it('groups quote creation fields and documents into sections', () => {
     'name',
     'reference',
     'description',
-    'customerId',
-    'companyId',
     'supplierId',
+    'companyId',
+    'customerId',
     'expiryDate',
   ]);
   expect(markup).not.toContain('Secured by');

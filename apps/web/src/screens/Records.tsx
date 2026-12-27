@@ -26,8 +26,9 @@ import {
   withScopedTableParams,
 } from '../data/recordFilterParams';
 import { ResourceTable } from './ResourceTable';
-import { DirectoryChip, LinkedResource } from './LinkedResource';
+import { LinkedResource } from './LinkedResource';
 import { InsuranceClassChip } from './InsuranceClassChip';
+import { selectionOptionRenderer } from './SelectionChip';
 import { PolicyRenewalIndicator } from './PolicyRenewalIndicator';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
@@ -38,6 +39,7 @@ import {
   DELETED_STATUS,
   entityLabels,
   formatDate,
+  invoicePaidAmount,
   policyRenewalStatus,
   recordStatus,
   statusTone,
@@ -301,7 +303,7 @@ function RecordsContent({
           },
           {
             key: 'issuingDate',
-            label: 'Issuing date',
+            label: 'Issued date',
             align: 'right' as const,
             tone: 'warning' as const,
             sortValue: (record: InsuranceRecord) => record.issuingDate,
@@ -333,6 +335,13 @@ function RecordsContent({
             sortValue: (record: InsuranceRecord) => record.amount,
             align: 'right' as const,
             render: (record: InsuranceRecord) => (record.amount ?? 0).toFixed(2),
+          },
+          {
+            key: 'paid',
+            label: 'Paid (MYR)',
+            sortValue: invoicePaidAmount,
+            align: 'right' as const,
+            render: (record: InsuranceRecord) => invoicePaidAmount(record).toFixed(2),
           },
         ]
       : []),
@@ -500,19 +509,9 @@ function RecordsContent({
                           : filterOptions
                       }
                       renderOption={
-                        isClass
-                          ? (option) => (
-                              <InsuranceClassChip
-                                value={option.label}
-                                colors={insuranceClassColors}
-                              />
-                            )
-                          : isCompany || isSupplier
-                            ? (option) => {
-                                const record = records.find((item) => item.id === option.value);
-                                return record ? <DirectoryChip record={record} /> : option.label;
-                              }
-                            : undefined
+                        isClass || isCompany || isSupplier
+                          ? selectionOptionRenderer(definition.key, records, insuranceClassColors)
+                          : undefined
                       }
                       value={filters.selections[definition.key] ?? []}
                       onChange={(values) =>
@@ -560,6 +559,7 @@ function RecordsContent({
                         }))
                       }
                       display="chip"
+                      renderOption={selectionOptionRenderer('companyId', records)}
                     />
                   )}
                   {kind !== 'customers' && (

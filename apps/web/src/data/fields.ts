@@ -17,6 +17,18 @@ export interface FieldDefinition {
   readOnly?: boolean;
 }
 
+export function pairDirectoryFields(fields: FieldDefinition[]): FieldDefinition[] {
+  const customerIndex = fields.findIndex((field) => field.key === 'customerId');
+  const supplierIndex = fields.findIndex((field) => field.key === 'supplierId');
+  const hasCompany = fields.some((field) => field.key === 'companyId');
+  if (!hasCompany || customerIndex < 0 || supplierIndex < 0) return fields;
+  return fields.map((field, index) => {
+    if (index === customerIndex) return fields[supplierIndex];
+    if (index === supplierIndex) return fields[customerIndex];
+    return field;
+  });
+}
+
 const name: FieldDefinition = { key: 'name', label: 'Name', required: true };
 const reference: FieldDefinition = { key: 'reference', label: 'Reference ID', required: true };
 const customer: FieldDefinition = {
@@ -155,7 +167,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     supplier,
     effective,
     { ...expiry, required: true },
-    { key: 'issuingDate', label: 'Issuing date', input: 'date' },
+    { key: 'issuingDate', label: 'Issued date', input: 'date' },
     { key: 'cancellationDate', label: 'Cancellation date', input: 'date' },
     {
       key: 'renewable',

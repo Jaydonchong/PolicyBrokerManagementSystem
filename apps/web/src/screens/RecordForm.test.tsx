@@ -60,11 +60,13 @@ it('groups related fields and uses three description rows when creating a policy
     labels.filter((label) =>
       /^(Customer|Company|Insurance class|Effective date|Expiry date) \*$/.test(label),
     ),
-  ).toEqual(['Insurance class *', 'Customer *', 'Company *', 'Effective date *', 'Expiry date *']);
+  ).toEqual(['Insurance class *', 'Company *', 'Customer *', 'Effective date *', 'Expiry date *']);
   expect(markup).toContain('<textarea rows="3"');
+  expect(markup).toContain('Issued date');
+  expect(markup).not.toContain('Cancellation date');
 });
 
-it('places Supplier and Root policy together when creating a policy', () => {
+it('places Supplier and Company together when creating a policy', () => {
   const data = createSeedData();
   const markup = renderToStaticMarkup(
     <RecordForm
@@ -79,7 +81,7 @@ it('places Supplier and Root policy together when creating a policy', () => {
   const labels = Array.from(markup.matchAll(/<label[^>]*>([^<]+)<\/label>/g), (match) => match[1]);
   const supplierIndex = labels.indexOf('Supplier *');
   expect(supplierIndex).toBeGreaterThanOrEqual(0);
-  expect(labels[supplierIndex + 1]).toBe('Root policy');
+  expect(labels[supplierIndex + 1]).toBe('Company *');
 });
 
 it('offers inline customer creation on a policy form', () => {
@@ -235,15 +237,15 @@ it('inherits the insurance class, customer, company and supplier for a renewal',
     />,
   );
 
-  expect(markup).toContain('<span>Marine</span>');
+  expect(markup).toContain('<span class="q-value-chip-label">Marine</span>');
   expect(markup).toContain(
     'value="Selat Marine Logistics Sdn. Bhd. · 01JGFJJZ02HX85VCVRG7NNGKYS · CUST-001"',
   );
   expect(markup).toContain(
-    '<strong>Harborline Brokers Sdn. Bhd.</strong><small class="q-resource-id">01JGFJJZ04Y9F4A38NBBM0GHA6</small><small>Harborline</small>',
+    '<span class="q-value-chip-label">Harborline</span></span><span class="directory-selection-name">Harborline Brokers Sdn. Bhd.</span>',
   );
   expect(markup).toContain(
-    '<strong>Meridian General Insurance</strong><small class="q-resource-id">01JGFJJZ06RZ9YSDBSA2D7J31P</small><small>MeridianGI</small>',
+    '<span class="q-value-chip-label">MeridianGI</span></span><span class="directory-selection-name">Meridian General Insurance</span>',
   );
 });
 
@@ -262,10 +264,55 @@ it('shows the inherited insurance class after its option is removed', () => {
     />,
   );
 
-  expect(markup).toContain('<span>Marine</span>');
+  expect(markup).toContain('<span class="q-value-chip-label">Marine</span>');
 });
 
 describe('invoice items', () => {
+  it('disables a second percentage discount while allowing flat discounts', () => {
+    const data = createSeedData();
+    const markup = renderToStaticMarkup(
+      <RecordForm
+        kind="invoices"
+        record={{
+          id: 'invoice-1',
+          kind: 'invoices',
+          name: 'Cargo invoice',
+          reference: 'INV-001',
+          items: [
+            {
+              id: 'one',
+              type: 'DISCOUNTS',
+              referenceId: '',
+              description: '',
+              quantity: 1,
+              unitPrice: 0,
+              discountType: 'PERCENTAGE',
+              discountValue: 5,
+            },
+            {
+              id: 'two',
+              type: 'DISCOUNTS',
+              referenceId: '',
+              description: '',
+              quantity: 1,
+              unitPrice: 0,
+              discountType: 'FLAT',
+              discountValue: 10,
+            },
+          ],
+        }}
+        records={[policy]}
+        optionValues={data.optionValues}
+        onSave={() => {}}
+        onCancel={() => {}}
+      />,
+    );
+    expect(markup).toContain(
+      '<select aria-label="Discount type for item 2"><option selected="">FLAT</option><option disabled="">PERCENTAGE</option></select>',
+    );
+    expect(markup).toContain('aria-label="Discount rules"');
+  });
+
   it('applies percentage modifiers and discounts to invoice totals', () => {
     const data = createSeedData();
     const markup = renderToStaticMarkup(
@@ -515,7 +562,7 @@ describe('record relationship selectors', () => {
     );
     for (const record of [company, supplier]) {
       expect(markup).toContain(
-        `<strong>${record.name}</strong><small class="q-resource-id">${record.id}</small><small>${record.reference}</small>`,
+        `<span class="q-value-chip-label">${record.reference}</span></span><span class="directory-selection-name">${record.name}</span>`,
       );
     }
     expect(markup).toContain(`<strong>${user.name}</strong><small>@${user.alias}</small>`);

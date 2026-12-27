@@ -11,7 +11,7 @@ import {
   type InsuranceRecord,
   type PolicyChanges,
 } from '../data/model';
-import type { OptionValues } from '../data/optionValues';
+import type { InsuranceClassColors, OptionValues } from '../data/optionValues';
 import { ChangeValue } from './ChangeValue';
 import {
   currentPolicySnapshot,
@@ -22,6 +22,7 @@ import { PolicyUrlFields } from './PolicyUrlFields';
 import { policyUrls } from '../data/policyUrls';
 import { CustomerField, useCustomerDraft } from './CustomerField';
 import { relationshipOptions } from './relationshipOptions';
+import { selectionOptionRenderer } from './SelectionChip';
 import './EndorsementForm.css';
 import './PolicyForm.css';
 
@@ -30,6 +31,7 @@ export function EndorsementForm({
   endorsement,
   records,
   optionValues,
+  insuranceClassColors,
   embedded = false,
   onSave,
   onCancel,
@@ -38,6 +40,7 @@ export function EndorsementForm({
   endorsement?: InsuranceRecord;
   records: InsuranceRecord[];
   optionValues: OptionValues;
+  insuranceClassColors?: InsuranceClassColors;
   embedded?: boolean;
   onSave: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   onCancel: () => void;
@@ -183,7 +186,17 @@ export function EndorsementForm({
               searchable
               linked
               disabled
+              renderOption={selectionOptionRenderer(field.key, records, insuranceClassColors)}
               onChange={(next) => update(next ?? '')}
+            />
+          ) : !editable && field.key === 'insuranceClass' ? (
+            <Select
+              label={field.label}
+              options={value ? [{ value, label: value }] : []}
+              value={value || null}
+              disabled
+              renderOption={selectionOptionRenderer(field.key, records, insuranceClassColors)}
+              onChange={() => {}}
             />
           ) : !editable && field.key === 'renewable' ? (
             <label className="policy-checkbox">
@@ -301,11 +314,13 @@ export function EndorsementForm({
 export function NewEndorsement({
   records,
   optionValues,
+  insuranceClassColors,
   onSave,
   onCancel,
 }: {
   records: InsuranceRecord[];
   optionValues: OptionValues;
+  insuranceClassColors?: InsuranceClassColors;
   onSave: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   onCancel: () => void;
 }) {
@@ -331,6 +346,7 @@ export function NewEndorsement({
           policy={policy}
           records={records}
           optionValues={optionValues}
+          insuranceClassColors={insuranceClassColors}
           onSave={onSave}
           onCancel={onCancel}
           embedded

@@ -21,7 +21,7 @@ Components receive values and report changes through callbacks where applicable.
 | [`Banner`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Banner/Banner.tsx)                                     | Display an informational, warning or error message.                 | `variant`, `title`, `subtext`, `action`                                                                            |
 | [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)                   | Display document metadata and add, download or remove documents.    | `documents`, `headingLevel`, `onAdd`, `onDownloadAll`, `onDownload`, `onRemove`                                    |
 | [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                                  | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                                                         |
-| [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)             | Display a line or bar chart with a data table.                      | `title`, `kind`, `points`                                                                                          |
+| [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)             | Display a line, bar or pie chart with a data table.                 | `title`, `titleContent`, `headerContent`, `kind`, `points`, `valuePrefix`                                          |
 | [`Dialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Dialog/Dialog.tsx)                                     | Display a modal or mobile bottom drawer.                            | `open`, `onOpenChange`, `title`, `description`, `children`, `footer`, `className`                                  |
 | [`ConfirmationDialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ConfirmationDialog/ConfirmationDialog.tsx) | Confirm a destructive action in a modal or mobile bottom drawer.    | `open`, `onOpenChange`, `title`, `description`, `confirmLabel`, `onConfirm`                                        |
 
@@ -32,6 +32,7 @@ Components receive values and report changes through callbacks where applicable.
   `maxItems` limits the number of entries.
   Set `disabled` to disable editing controls.
 - `Select` supports text, chip and user displays.
+  Supply `renderOption` for non-interactive content in the menu and selected value.
   Searchable linked options show the name, ID and reference ID on separate rows.
   Set `linked` to retain the linked input height when no options are available.
   Set `disabled` to display a read-only selector.
@@ -94,7 +95,9 @@ Components receive values and report changes through callbacks where applicable.
   Set `headingLevel` to display the Documents heading beside the upload button.
   Supply `onDownloadAll` to display the section download icon.
   Each document has download and remove icons.
-- `AnalyticsChart` accepts `line` or `bar` and exposes chart values in a table.
+- `AnalyticsChart` accepts `line`, `bar` or `pie` and exposes chart values in a table.
+  Supply `headerContent` to render a custom chart header with controls.
+  Set `valuePrefix` to display a unit before values in the data table and pie legend.
   Supply `titleContent` to render a custom chart heading while retaining the accessible title.
 - `Dialog` opens as a centered modal above 560px and a content-height bottom drawer at 560px and below.
   The caller owns `open` and handles dismissal through `onOpenChange`.

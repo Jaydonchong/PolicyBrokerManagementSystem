@@ -51,6 +51,18 @@
   grid-row: 1 / span 3;
 }
 
+.q-form
+  .policy-form-grid:has(> [data-field='supplierId']):has(> [data-field='companyId'])
+  > [data-field='supplierId'] {
+  grid-column: 1;
+}
+
+.q-form
+  .policy-form-grid:has(> [data-field='supplierId']):has(> [data-field='companyId'])
+  > [data-field='companyId'] {
+  grid-column: 2;
+}
+
 @media (max-width: 700px) {
   .policy-description-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -59,6 +71,16 @@
   .policy-description-layout > .q-string-list {
     grid-column: 1;
     grid-row: auto;
+  }
+
+  .q-form .policy-form-grid:has(> [data-field='supplierId']):has(> [data-field='companyId']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .q-form
+    .policy-form-grid:has(> [data-field='supplierId']):has(> [data-field='companyId'])
+    > :not([data-field='supplierId']):not([data-field='companyId']) {
+    grid-column: 1 / -1;
   }
 
   .q-form .policy-form-grid.quote-form-grid,

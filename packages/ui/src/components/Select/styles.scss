@@ -50,6 +50,15 @@
   text-overflow: ellipsis;
 }
 
+.q-picker-custom .q-search-select input,
+.q-picker-custom .q-select-trigger {
+  min-height: 48px;
+}
+
+.q-picker-custom .q-search-select-value {
+  inset-block: 0;
+}
+
 .q-search-select-value strong {
   font-size: 13px;
   line-height: 18px;
@@ -73,7 +82,7 @@
   background: var(--q-soft);
 }
 
-.q-linked-select input.q-search-select-rendered:disabled {
+.q-search-select input.q-search-select-rendered:disabled {
   color: transparent;
   -webkit-text-fill-color: transparent;
 }

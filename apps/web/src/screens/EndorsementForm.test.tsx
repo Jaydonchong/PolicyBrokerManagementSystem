@@ -22,10 +22,11 @@ it('prefills the selected policy and disables fields outside the endorsement sco
     /<input[^>]*value="VESSEL-055"[^>]*disabled|<input[^>]*disabled[^>]*value="VESSEL-055"/,
   );
   expect(markup).toMatch(
-    /<input[^>]*value="Marine"[^>]*disabled|<input[^>]*disabled[^>]*value="Marine"/,
+    /<button[^>]*disabled=""[^>]*><span class="q-value-chip [^"]*"><span class="q-value-chip-label">Marine<\/span>/,
   );
-  expect(markup).toContain('Open calendar for Issuing date');
+  expect(markup).toContain('Open calendar for Issued date');
   expect(markup).toContain('Open calendar for Effective date');
+  expect(markup).toContain('Open calendar for Endorsement effective date');
   expect(markup).not.toContain('Open calendar for Cancellation date');
   expect(markup).toContain('Open calendar for Expiry date');
   expect(markup).toContain('No policy changes recorded.');

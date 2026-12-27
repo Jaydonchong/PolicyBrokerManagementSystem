@@ -15,8 +15,20 @@ import { useCurrentUser } from '../data/CurrentUserContext';
 import { isMockUserId } from '../data/currentUser';
 import { DIRECTORY_REFERENCE_MAX_LENGTH, isDirectoryKind } from '../data/directoryReferences';
 import { linkedPendingRecords } from '../data/invoiceDraft';
-import { discountValue, invoiceTotal, isCompleteInvoiceItem } from '../data/invoiceAmounts';
-import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
+import {
+  discountValue,
+  hasMultiplePercentageDiscounts,
+  invoiceItemAmount,
+  invoiceSubtotal,
+  invoiceTotal,
+  isCompleteInvoiceItem,
+} from '../data/invoiceAmounts';
+import {
+  fieldsByKind,
+  pairDirectoryFields,
+  type FieldDefinition,
+  type StringField,
+} from '../data/fields';
 import { policyUrls } from '../data/policyUrls';
 import { referenceExists } from '../data/referenceValidation';
 import {
@@ -30,13 +42,15 @@ import {
   type InvoiceItem,
   type ValueType,
 } from '../data/model';
-import type { OptionValues } from '../data/optionValues';
+import type { InsuranceClassColors, OptionValues } from '../data/optionValues';
 import { CustomerField, useCustomerDraft } from './CustomerField';
+import { InvoiceDiscountTip } from './InvoiceDiscountTip';
 import { PolicyDocuments } from './PolicyDocuments';
 import { PolicyFormFields, policyFieldsInOrder } from './PolicyFormFields';
 import { PolicyUrlFields } from './PolicyUrlFields';
 import { NewEndorsement } from './EndorsementForm';
 import { relationshipOptions } from './relationshipOptions';
+import { selectionOptionRenderer } from './SelectionChip';
 import './PolicyForm.css';
 
 interface RecordFormProps {
@@ -46,6 +60,7 @@ interface RecordFormProps {
   invoiceFor?: InsuranceRecord;
   records: InsuranceRecord[];
   optionValues: OptionValues;
+  insuranceClassColors?: InsuranceClassColors;
   embedded?: boolean;
   onSave: (
     record: InsuranceRecord,
@@ -59,15 +74,15 @@ const quoteFormOrder: StringField[] = [
   'name',
   'reference',
   'description',
-  'customerId',
-  'companyId',
   'supplierId',
+  'companyId',
+  'customerId',
   'expiryDate',
 ];
 
 const quoteSectionHeadings: Partial<Record<StringField, string>> = {
   name: 'Quote details',
-  customerId: 'Relationships',
+  supplierId: 'Relationships',
   expiryDate: 'Dates',
 };
 
@@ -184,6 +199,7 @@ export function RecordForm({
   invoiceFor,
   records,
   optionValues,
+  insuranceClassColors,
   embedded = false,
   onSave,
   onCancel,
@@ -232,9 +248,12 @@ export function RecordForm({
         ? quoteFormFields
         : isInvoiceCreation
           ? invoiceFormFields
-          : fieldsByKind[kind];
+          : kind === 'quotes'
+            ? pairDirectoryFields(fieldsByKind[kind])
+            : fieldsByKind[kind];
   const fields = formFields.filter((field) => {
     if (field.readOnly) return false;
+    if (kind === 'policies' && field.key === 'cancellationDate') return false;
     if (['invoices', 'endorsements'].includes(kind) && field.key === 'cancellationDate')
       return false;
     if (kind === 'quotes' && ['securedDate', 'securedBy', 'cancellationDate'].includes(field.key)) {
@@ -303,6 +322,8 @@ export function RecordForm({
         nextErrors.issuingDate = 'Issuing date cannot be in the future.';
       if (next.items?.some((item) => !isCompleteInvoiceItem(item)))
         nextErrors.items = 'Complete the linked record or discount value for each invoice item.';
+      if (hasMultiplePercentageDiscounts(next.items ?? []))
+        nextErrors.items = 'Only one percentage discount is allowed per invoice.';
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
@@ -311,9 +332,6 @@ export function RecordForm({
     onSave(
       {
         ...next,
-        ...(next.cancellationDate !== record?.cancellationDate
-          ? { cancelledBy: next.cancellationDate ? currentUser.id : undefined }
-          : {}),
         ...(link.customer ? { customerId: link.customerId } : {}),
         name: next.name.trim(),
         reference: next.reference.trim(),
@@ -346,7 +364,7 @@ export function RecordForm({
       <Fragment key={field.key}>
         {heading && <h3 className="policy-form-heading">{heading}</h3>}
         <div
-          data-field={hasSections ? field.key : undefined}
+          data-field={hasSections || kind === 'quotes' ? field.key : undefined}
           className={
             field.key === 'customerId' && customer.editing
               ? 'form-field customer-field-open'
@@ -413,6 +431,7 @@ export function RecordForm({
               searchable={Boolean(field.relationship) || field.key === 'state'}
               linked={Boolean(field.relationship)}
               display={field.display}
+              renderOption={selectionOptionRenderer(field.key, records, insuranceClassColors)}
               onChange={(selected) => updateField(field.key, selected ?? '')}
             />
           ) : (
@@ -470,7 +489,9 @@ export function RecordForm({
               ? 'form-grid policy-form-grid invoice-form-grid'
               : hasSections
                 ? 'form-grid policy-form-grid'
-                : 'form-grid'
+                : kind === 'quotes'
+                  ? 'form-grid policy-form-grid quote-form-grid'
+                  : 'form-grid'
         }
       >
         {kind === 'policies' ? (
@@ -486,15 +507,6 @@ export function RecordForm({
           />
         ) : (
           fields.map(renderField)
-        )}
-        {values.cancellationDate && values.cancellationDate !== record?.cancellationDate && (
-          <label className="q-field">
-            Remarks
-            <textarea
-              value={values.cancellationRemarks ?? ''}
-              onChange={(event) => updateField('cancellationRemarks', event.target.value)}
-            />
-          </label>
         )}
         {(kind === 'policies' || isQuoteCreation) && (
           <PolicyDocuments
@@ -522,6 +534,7 @@ export function RecordForm({
           records={[...records, ...pendingRecords]}
           pendingRecords={pendingRecords}
           optionValues={optionValues}
+          insuranceClassColors={insuranceClassColors}
           onCreate={(record, customer) =>
             setPendingRecords((previous) => [...previous, record, ...(customer ? [customer] : [])])
           }
@@ -545,24 +558,31 @@ function InvoiceValueField({
   rowNumber,
   type,
   value,
+  disablePercentage = false,
   onChange,
 }: {
   label: 'Modifier' | 'Discount';
   rowNumber: number;
   type: ValueType;
   value?: number;
+  disablePercentage?: boolean;
   onChange: (changes: { type?: ValueType; value?: number }) => void;
 }) {
   return (
     <div className="invoice-value-field">
-      <span>{label}</span>
+      <span>
+        {label}
+        {label === 'Discount' && <InvoiceDiscountTip />}
+      </span>
       <select
         aria-label={label + ' type for item ' + rowNumber}
         value={type}
         onChange={(event) => onChange({ type: event.target.value as ValueType })}
       >
         {valueTypes.map((option) => (
-          <option key={option}>{option}</option>
+          <option key={option} disabled={option === 'PERCENTAGE' && disablePercentage}>
+            {option}
+          </option>
         ))}
       </select>
       <input
@@ -589,8 +609,11 @@ function InvoiceItemRow({
   records,
   pendingRecords,
   optionValues,
+  insuranceClassColors,
   onCreate,
   autoFocus,
+  subtotal,
+  disablePercentage,
   onChange,
   onRemove,
 }: {
@@ -599,8 +622,11 @@ function InvoiceItemRow({
   records: InsuranceRecord[];
   pendingRecords: InsuranceRecord[];
   optionValues: OptionValues;
+  insuranceClassColors?: InsuranceClassColors;
   onCreate: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   autoFocus: boolean;
+  subtotal: number;
+  disablePercentage: boolean;
   onChange: (changes: Partial<InvoiceItem>) => void;
   onRemove: () => void;
 }) {
@@ -635,7 +661,13 @@ function InvoiceItemRow({
           <select
             value={item.type}
             onChange={(event) =>
-              onChange({ type: event.target.value as InvoiceItem['type'], referenceId: '' })
+              onChange({
+                type: event.target.value as InvoiceItem['type'],
+                referenceId: '',
+                ...(event.target.value === 'DISCOUNTS'
+                  ? { quantity: 1, unitPrice: 0, discountType: 'FLAT' }
+                  : {}),
+              })
             }
           >
             {itemTypes.map((type) => (
@@ -667,6 +699,7 @@ function InvoiceItemRow({
           ) : (
             <InvoiceValueField
               label="Discount"
+              disablePercentage={disablePercentage}
               rowNumber={rowNumber}
               type={item.discountType ?? 'FLAT'}
               value={discountValue(item)}
@@ -717,6 +750,7 @@ function InvoiceItemRow({
                     <NewEndorsement
                       records={records}
                       optionValues={optionValues}
+                      insuranceClassColors={insuranceClassColors}
                       onCancel={() => setCreating(null)}
                       onSave={finishCreate}
                     />
@@ -725,6 +759,7 @@ function InvoiceItemRow({
                       kind={creating}
                       records={records}
                       optionValues={optionValues}
+                      insuranceClassColors={insuranceClassColors}
                       embedded
                       onCancel={() => setCreating(null)}
                       onSave={finishCreate}
@@ -741,7 +776,7 @@ function InvoiceItemRow({
           Quantity
         </span>
         {item.type === 'DISCOUNTS' ? (
-          <span>—</span>
+          <span>1</span>
         ) : (
           <input
             className="invoice-quantity"
@@ -759,7 +794,7 @@ function InvoiceItemRow({
           Unit (MYR)
         </span>
         {item.type === 'DISCOUNTS' ? (
-          <span>—</span>
+          <span>{formatInvoiceAmount(invoiceItemAmount(item, subtotal))}</span>
         ) : (
           <input
             className="invoice-price"
@@ -794,6 +829,7 @@ function InvoiceItems({
   records,
   pendingRecords,
   optionValues,
+  insuranceClassColors,
   onCreate,
   error,
   onChange,
@@ -802,6 +838,7 @@ function InvoiceItems({
   records: InsuranceRecord[];
   pendingRecords: InsuranceRecord[];
   optionValues: OptionValues;
+  insuranceClassColors?: InsuranceClassColors;
   onCreate: (record: InsuranceRecord, customer?: InsuranceRecord) => void;
   error?: string;
   onChange: (items: InvoiceItem[]) => void;
@@ -855,8 +892,16 @@ function InvoiceItems({
                 records={records}
                 pendingRecords={pendingRecords}
                 optionValues={optionValues}
+                insuranceClassColors={insuranceClassColors}
                 onCreate={onCreate}
                 autoFocus={item.id === newItemId}
+                subtotal={invoiceSubtotal(items)}
+                disablePercentage={items.some(
+                  (other) =>
+                    other.id !== item.id &&
+                    other.type === 'DISCOUNTS' &&
+                    other.discountType === 'PERCENTAGE',
+                )}
                 onChange={(changes) => updateItem(item.id, changes)}
                 onRemove={() => onChange(items.filter((entry) => entry.id !== item.id))}
               />

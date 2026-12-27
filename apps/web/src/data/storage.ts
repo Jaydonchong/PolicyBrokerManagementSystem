@@ -200,12 +200,18 @@ function migrateLegacyChanges(data: PrototypeData): PrototypeData {
   let changed = false;
   const records = data.records.map((record) => {
     const legacyChange: unknown = record.change;
-    if (record.kind !== 'endorsements' || typeof legacyChange !== 'string') return record;
+    if (record.kind !== 'endorsements') return record;
+    const description =
+      typeof legacyChange === 'string'
+        ? [record.description, legacyChange].filter(Boolean).join('\n')
+        : record.description;
+    const needsRemarks = record.remarks === undefined && Boolean(description);
+    if (typeof legacyChange !== 'string' && !needsRemarks) return record;
     changed = true;
     return {
       ...record,
-      change: {},
-      description: [record.description, legacyChange].filter(Boolean).join('\n'),
+      ...(typeof legacyChange === 'string' ? { change: {}, description } : {}),
+      ...(needsRemarks ? { remarks: description } : {}),
     };
   });
   return changed ? { ...data, records } : data;

@@ -1,7 +1,7 @@
 import { DatePicker, Dialog } from '@qbe/ui';
 import { useId, useState } from 'react';
 import { useCurrentUser } from '../data/CurrentUserContext';
-import { DEMO_DATE, todayDate, type InsuranceRecord } from '../data/model';
+import { canCancelRecord, DEMO_DATE, todayDate, type InsuranceRecord } from '../data/model';
 import './SecureQuoteDialog.css';
 
 export function CancelRecordDialog({
@@ -30,6 +30,10 @@ export function CancelRecordDialog({
   const [remarks, setRemarks] = useState('');
 
   function cancelRecord() {
+    if (!canCancelRecord(record)) {
+      setError(`This ${noun} cannot be cancelled.`);
+      return;
+    }
     if (!date) {
       setError('Select a cancellation date.');
       return;

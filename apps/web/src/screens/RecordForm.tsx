@@ -111,8 +111,8 @@ const invoiceFormOrder: StringField[] = [
   'name',
   'reference',
   'description',
+  'description2',
   'issuingDate',
-  'cancellationDate',
   'expiryDate',
 ];
 
@@ -133,7 +133,6 @@ function newRecord(kind: EntityKind, creatorId: string): InsuranceRecord {
     name: '',
     reference: '',
     ...(['users', 'companies', 'suppliers'].includes(kind) ? { status: 'Active' } : {}),
-    ...(kind === 'endorsements' ? { status: 'Effective' } : {}),
     createdDate: DEMO_DATE,
     createdBy: creatorId,
     ...(kind === 'policies' ? { renewable: DEFAULT_POLICY_RENEWABILITY } : {}),
@@ -264,6 +263,8 @@ export function RecordForm({
         : fieldsByKind[kind];
   const fields = formFields.filter((field) => {
     if (field.readOnly) return false;
+    if (['invoices', 'endorsements'].includes(kind) && field.key === 'cancellationDate')
+      return false;
     if (kind === 'quotes' && ['securedDate', 'securedBy', 'cancellationDate'].includes(field.key)) {
       return false;
     }

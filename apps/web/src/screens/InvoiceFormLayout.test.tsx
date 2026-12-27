@@ -29,8 +29,8 @@ it('groups invoice creation fields into relationships, details and dates', () =>
     'name',
     'reference',
     'description',
+    'description2',
     'issuingDate',
-    'cancellationDate',
     'expiryDate',
   ]);
   expect(markup).toContain('Invoice number');

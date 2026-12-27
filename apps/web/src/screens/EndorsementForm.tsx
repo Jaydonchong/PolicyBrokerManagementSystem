@@ -38,6 +38,7 @@ export function EndorsementForm({
     ...policy,
     id: ulid(),
     endorsementType: optionValues.endorsementType[0] ?? '',
+    remarks: '',
   }));
   const [reference, setReference] = useState(() => 'EN-' + values.id);
   const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
@@ -78,12 +79,12 @@ export function EndorsementForm({
         kind: 'endorsements',
         name: values.name.trim(),
         reference: reference.trim(),
-        status: 'Effective',
         policyId: policy.id,
         endorsementType: values.endorsementType,
         effectiveDate: values.effectiveDate,
         createdDate: DEMO_DATE,
         createdBy: currentUser.id,
+        remarks: values.remarks.trim() || undefined,
         change: changes.customerId
           ? { ...changes, customerId: { ...changes.customerId, new: link.customerId ?? null } }
           : changes,
@@ -129,79 +130,91 @@ export function EndorsementForm({
               </span>
             )}
           </div>
+          <label className="q-field">
+            <span>Remarks</span>
+            <textarea
+              rows={3}
+              value={values.remarks}
+              onChange={(event) =>
+                setValues((previous) => ({ ...previous, remarks: event.target.value }))
+              }
+            />
+          </label>
         </div>
       </section>
       <section className="endorsement-policy-fields">
         <h3>Policy fields</h3>
         <div className="form-grid">
-          {fieldsByKind.policies.map((field) => {
-            const editable = endorsablePolicyFields.some((key) => key === field.key);
-            const value = values[field.key] ?? '';
-            const label = field.label + (field.required ? ' *' : '');
-            const update = (next: string) =>
-              setValues((previous) => ({ ...previous, [field.key]: next }));
-            const display = field.relationship
-              ? (records.find((record) => record.id === value)?.name ?? value)
-              : field.input === 'date'
-                ? formatDate(value || undefined)
-                : value;
-            return (
-              <div
-                className={
-                  field.key === 'customerId' && customer.editing
-                    ? 'form-field customer-field-open'
-                    : 'form-field'
-                }
-                key={field.key}
-              >
-                {field.key === 'customerId' ? (
-                  <CustomerField
-                    records={records}
-                    value={value}
-                    state={customer}
-                    onChange={(id) => {
-                      setValues((previous) => ({ ...previous, customerId: id }));
-                      setErrors((previous) => ({ ...previous, customerId: undefined }));
-                    }}
-                  />
-                ) : !editable && field.relationship ? (
-                  <Select
-                    label={field.label}
-                    options={relationshipOptions(records, field.relationship)}
-                    value={value || null}
-                    searchable
-                    linked
-                    disabled
-                    onChange={(next) => update(next ?? '')}
-                  />
-                ) : !editable ? (
-                  <label className="q-field">
-                    <span>{field.label}</span>
-                    <input value={display} disabled />
-                  </label>
-                ) : field.input === 'date' ? (
-                  <DatePicker
-                    label={label}
-                    value={value || null}
-                    onChange={(date) => update(date ?? '')}
-                  />
-                ) : (
-                  <label className="q-field">
-                    <span>{label}</span>
-                    <input value={value} onChange={(event) => update(event.target.value)} />
-                  </label>
-                )}
-                {errors[field.key] && (
-                  <span className="field-error" role="alert">
-                    {errors[field.key]}
-                  </span>
-                )}
-              </div>
-            );
-          })}
+          {fieldsByKind.policies
+            .filter((field) => field.key !== 'cancellationDate')
+            .map((field) => {
+              const editable = endorsablePolicyFields.some((key) => key === field.key);
+              const value = values[field.key] ?? '';
+              const label = field.label + (field.required ? ' *' : '');
+              const update = (next: string) =>
+                setValues((previous) => ({ ...previous, [field.key]: next }));
+              const display = field.relationship
+                ? (records.find((record) => record.id === value)?.name ?? value)
+                : field.input === 'date'
+                  ? formatDate(value || undefined)
+                  : value;
+              return (
+                <div
+                  className={
+                    field.key === 'customerId' && customer.editing
+                      ? 'form-field customer-field-open'
+                      : 'form-field'
+                  }
+                  key={field.key}
+                >
+                  {field.key === 'customerId' ? (
+                    <CustomerField
+                      records={records}
+                      value={value}
+                      state={customer}
+                      onChange={(id) => {
+                        setValues((previous) => ({ ...previous, customerId: id }));
+                        setErrors((previous) => ({ ...previous, customerId: undefined }));
+                      }}
+                    />
+                  ) : !editable && field.relationship ? (
+                    <Select
+                      label={field.label}
+                      options={relationshipOptions(records, field.relationship)}
+                      value={value || null}
+                      searchable
+                      linked
+                      disabled
+                      onChange={(next) => update(next ?? '')}
+                    />
+                  ) : !editable ? (
+                    <label className="q-field">
+                      <span>{field.label}</span>
+                      <input value={display} disabled />
+                    </label>
+                  ) : field.input === 'date' ? (
+                    <DatePicker
+                      label={label}
+                      value={value || null}
+                      onChange={(date) => update(date ?? '')}
+                    />
+                  ) : (
+                    <label className="q-field">
+                      <span>{label}</span>
+                      <input value={value} onChange={(event) => update(event.target.value)} />
+                    </label>
+                  )}
+                  {errors[field.key] && (
+                    <span className="field-error" role="alert">
+                      {errors[field.key]}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           <label className="q-field">
             <span>Status</span>
-            <input value={recordStatus(values)} disabled />
+            <input value={recordStatus({ ...values, kind: 'endorsements' })} disabled />
           </label>
         </div>
       </section>

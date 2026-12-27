@@ -230,6 +230,7 @@ describe('option values in browser storage', () => {
     const record = loadPrototypeData().records[0];
     expect(record.change).toEqual({});
     expect(record.description).toBe('Correct vessel name');
+    expect(record.remarks).toBe('Correct vessel name');
     expect(loadPrototypeData().records[0]).toEqual(record);
   });
 

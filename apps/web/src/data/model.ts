@@ -106,6 +106,8 @@ export interface InsuranceRecord {
   policyNumber?: string;
   status?: string;
   description?: string;
+  description2?: string;
+  remarks?: string;
   address?: string;
   postcode?: string;
   state?: string;
@@ -215,7 +217,15 @@ export function recordStatus(record: InsuranceRecord, records: InsuranceRecord[]
     const paidCents = payments.reduce((sum, payment) => sum + Math.round(payment.amount * 100), 0);
     if (payments.length && paidCents >= Math.round((record.amount ?? 0) * 100)) return 'Paid';
     if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
+    if (record.status === 'Created' || (record.issuingDate && record.issuingDate > DEMO_DATE)) {
+      return 'Created';
+    }
     return 'Issued';
+  }
+  if (record.kind === 'endorsements') {
+    if (record.status === 'Cancelled' || record.cancellationDate) return 'Cancelled';
+    if (!record.effectiveDate) return record.status ?? 'Created';
+    return record.effectiveDate <= DEMO_DATE ? 'Effective' : 'Created';
   }
   if (record.kind === 'quotes') {
     if (record.cancellationDate) return 'Cancelled';
@@ -232,6 +242,14 @@ export function recordStatus(record: InsuranceRecord, records: InsuranceRecord[]
   }
   if (record.status === 'Cancelled' || record.cancellationDate) return 'Cancelled';
   return record.status ?? '';
+}
+
+export function canCancelRecord(record: InsuranceRecord): boolean {
+  const status = recordStatus(record);
+  if (status === DELETED_STATUS || status === 'Cancelled' || record.cancellationDate) return false;
+  if (record.kind === 'endorsements') return status !== 'Effective';
+  if (record.kind === 'invoices') return status !== 'Created';
+  return true;
 }
 
 export function daysBetween(from: string, to: string): number {

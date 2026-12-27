@@ -26,6 +26,7 @@ import {
   DELETED_STATUS,
   entityLabels,
   canCreateInvoice,
+  canCancelRecord,
   formatDate,
   policyRenewalStatus,
   recordStatus,
@@ -193,7 +194,7 @@ export function RecordDetails({
                   aria-label={`Cancel ${entityLabels[record.kind].singular.toLowerCase()}`}
                   aria-haspopup="dialog"
                   data-tooltip={`Cancel ${entityLabels[record.kind].singular.toLowerCase()}`}
-                  disabled={isCancelled}
+                  disabled={!canCancelRecord(record)}
                   onClick={() => setCancelDialogOpen(true)}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -351,6 +352,18 @@ export function RecordDetails({
             <dt>Total (MYR)</dt>
             <dd>{(record.amount ?? 0).toFixed(2)}</dd>
           </div>
+        )}
+        {['invoices', 'endorsements'].includes(record.kind) && record.cancellationDate && (
+          <>
+            <div>
+              <dt>Cancellation date</dt>
+              <dd>{formatDate(record.cancellationDate)}</dd>
+            </div>
+            <div>
+              <dt>Cancellation remarks</dt>
+              <dd>{record.cancellationRemarks || '—'}</dd>
+            </div>
+          </>
         )}
       </dl>
       {record.items && (

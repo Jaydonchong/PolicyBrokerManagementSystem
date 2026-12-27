@@ -175,9 +175,9 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     company,
     created,
     { key: 'issuingDate', label: 'Issuing date', input: 'date', required: true },
-    { key: 'cancellationDate', label: 'Cancellation date', input: 'date' },
     expiry,
-    description,
+    { ...description, label: 'Description 1' },
+    { key: 'description2', label: 'Description 2', input: 'textarea' },
     { ...creator, readOnly: true },
   ],
   endorsements: [
@@ -200,6 +200,6 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     created,
     effective,
     creator,
-    description,
+    { key: 'remarks', label: 'Remarks', input: 'textarea' },
   ],
 };

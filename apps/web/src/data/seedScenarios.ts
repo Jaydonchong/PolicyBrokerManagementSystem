@@ -431,6 +431,14 @@ export function createExpandedSamples(): {
       policyId: policy.id,
       status: 'Effective',
       endorsementType: type,
+      remarks: (
+        {
+          0: 'Transit cover added following the broker’s request.',
+          2: 'Policy number checked against the original schedule.',
+          4: 'Issuing date corrected to match the signed policy.',
+          8: 'Customer confirmed the revised policy details.',
+        } as Partial<Record<number, string>>
+      )[number],
       change,
       createdDate: date,
       effectiveDate: date,
@@ -639,6 +647,12 @@ export function createExpandedSamples(): {
       createdBy: users[index % users.length],
       amount,
       items,
+      ...(mode !== 3 && mode !== 4 ? { description: `Premium for ${source.name}.` } : {}),
+      ...(mode === 1 || mode === 5
+        ? { description2: 'Commercial adjustment included in the invoice total.' }
+        : mode === 0
+          ? { description2: 'Balance payable under the agreed payment terms.' }
+          : {}),
       ...(mode === 1 ? { payments: [payment(1, amount, '2026-12-16')] } : {}),
       ...(mode === 2
         ? { payments: [payment(1, amount / 2, '2026-12-15'), payment(2, amount / 2, '2026-12-17')] }

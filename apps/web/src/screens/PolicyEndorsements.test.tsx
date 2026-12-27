@@ -80,5 +80,5 @@ it('starts endorsement changes collapsed behind a named control in the first col
   expect(markup).toContain('aria-label="Show changes for Cargo limit update"');
   expect(markup).toContain('aria-expanded="false"');
   expect(markup).toContain('class="q-table-detail-caret"');
-  expect(markup).toContain('https://www.flaticon.com/free-icon/arrow-down_9053032');
+  expect(markup).not.toContain('Arrow Down icon by icon wind on Flaticon');
 });

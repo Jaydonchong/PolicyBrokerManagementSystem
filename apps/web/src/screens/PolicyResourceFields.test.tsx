@@ -53,7 +53,7 @@ it('shows Policy descriptions, links and dates in the detail layout', () => {
   expect(markup).toContain('href="https://example.com/schedule"');
   expect(markup).toContain('href="https://example.com/terms"');
   expect(markup).toContain('<th scope="row">Created</th><td>01/12/2026</td>');
-  expect(markup).toContain('<th scope="row">Issuing</th><td>02/12/2026</td>');
+  expect(markup).toContain('<th scope="row">Issued</th><td>02/12/2026</td>');
   expect(markup).toContain('<th scope="row">Effective</th><td>03/12/2026</td>');
   expect(markup).toContain('<th scope="row">Expiry</th><td>05/12/2026</td>');
   expect(markup).toMatch(/Effective<\/th>.*Expiry<\/th>.*Cancellation<\/th>/);
@@ -118,7 +118,7 @@ it('shows the latest Policy update and places associated user chips after dates'
   expect(row('Created')).toMatch(/01\/12\/2026.*@maya/);
   expect(row('Last Updated')).toMatch(/27\/12\/2026.*@jaydon/);
   expect(row('Cancellation')).toMatch(/20\/12\/2026.*@jaydon/);
-  expect(markup).toMatch(/Created<\/th>.*Last Updated<\/th>.*Issuing<\/th>/);
+  expect(markup).toMatch(/Created<\/th>.*Last Updated<\/th>.*Issued<\/th>/);
   expect(markup).not.toContain('<dt>Created by</dt>');
 });
 

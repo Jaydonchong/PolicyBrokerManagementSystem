@@ -22,13 +22,12 @@ export function LinkedInvoices({
   onViewRecord: (record: InsuranceRecord) => void;
   headingLevel?: 'h2' | 'h3';
 }) {
-  const [visibleKeys, setVisibleKeys] = useState([
-    'name',
-    'issuingDate',
-    'amount',
-    'status',
-    'actions',
-  ]);
+  const isPolicy = record.kind === 'policies';
+  const [visibleKeys, setVisibleKeys] = useState(
+    isPolicy
+      ? ['name', 'issuingDate', 'status']
+      : ['name', 'issuingDate', 'amount', 'status', 'actions'],
+  );
   const invoices = records.filter(
     (invoice) =>
       invoice.kind === 'invoices' &&
@@ -41,16 +40,21 @@ export function LinkedInvoices({
       key: 'name',
       label: 'Name / reference',
       hideable: false,
+      minWidth: isPolicy ? '12rem' : undefined,
       render: (invoice) => (
-        <RecordLink record={invoice} onView={onViewRecord}>
-          <strong>{invoice.name}</strong>
-          <small className="cell-sub">{invoice.reference}</small>
-        </RecordLink>
+        <>
+          <RecordLink record={invoice} onView={onViewRecord}>
+            <strong>{invoice.name}</strong>
+            <small className="cell-sub">{invoice.reference}</small>
+          </RecordLink>
+          {isPolicy && <RecordActions record={invoice} onView={onViewRecord} contextMenuOnly />}
+        </>
       ),
     },
     {
       key: 'issuingDate',
       label: 'Issuing date',
+      fixedWidth: isPolicy ? '8rem' : undefined,
       render: (invoice) => formatDate(invoice.issuingDate),
     },
     {
@@ -62,6 +66,7 @@ export function LinkedInvoices({
     {
       key: 'status',
       label: 'Status',
+      fixedWidth: isPolicy ? '6rem' : undefined,
       render: (invoice) => (
         <StatusBadge
           label={recordStatus(invoice, records)}
@@ -83,7 +88,11 @@ export function LinkedInvoices({
       <ResourceTable
         queryPrefix="invoices."
         rows={invoices}
-        columns={columns}
+        columns={
+          isPolicy
+            ? columns.filter((column) => !['amount', 'actions'].includes(column.key))
+            : columns
+        }
         rowKey={(invoice) => invoice.id}
         visibleKeys={visibleKeys}
         onVisibleKeysChange={setVisibleKeys}

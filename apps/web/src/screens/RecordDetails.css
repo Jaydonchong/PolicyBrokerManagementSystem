@@ -203,6 +203,33 @@
   margin-top: 8px;
 }
 
+.policy-linked-section {
+  container: policy-linked / inline-size;
+}
+
+.policy-linked-tables {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.policy-linked-tables > .section-heading {
+  min-width: 0;
+}
+
+.policy-linked-tables > .policy-renewal-history {
+  grid-column: 1 / -1;
+}
+
+.policy-linked-tables .q-table td {
+  overflow-wrap: anywhere;
+}
+
+@container policy-linked (min-width: 63rem) {
+  .policy-linked-tables {
+    grid-template-columns: minmax(36rem, 1.4fr) minmax(26rem, 1fr);
+  }
+}
+
 .resource-appendix {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;

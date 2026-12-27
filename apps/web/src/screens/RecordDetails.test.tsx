@@ -4,6 +4,61 @@ import { createSeedData } from '../data/seed';
 import { entityKinds, type InsuranceRecord } from '../data/model';
 import { RecordDetails } from './RecordDetails';
 
+it('shows discount rates in the modifier column and calculated prices in the invoice table', () => {
+  const invoice: InsuranceRecord = {
+    id: 'invoice',
+    kind: 'invoices',
+    name: 'Cargo invoice',
+    reference: 'INV-1',
+    items: [
+      {
+        id: 'line',
+        type: 'POLICY',
+        referenceId: 'policy',
+        description: '',
+        quantity: 2,
+        unitPrice: 100,
+      },
+      {
+        id: 'flat',
+        type: 'DISCOUNTS',
+        referenceId: '',
+        description: 'Flat',
+        quantity: 1,
+        unitPrice: 0,
+        discountType: 'FLAT',
+        discountValue: 10,
+      },
+      {
+        id: 'rate',
+        type: 'DISCOUNTS',
+        referenceId: '',
+        description: 'Rate',
+        quantity: 1,
+        unitPrice: 0,
+        discountType: 'PERCENTAGE',
+        discountValue: 5,
+      },
+    ],
+  };
+  const markup = renderToStaticMarkup(
+    <RecordDetails
+      record={invoice}
+      records={[invoice]}
+      onEdit={() => {}}
+      onDelete={() => {}}
+      onBack={() => {}}
+      onViewRecord={() => {}}
+      onRemoveDocument={() => {}}
+      onDownloadDocument={() => {}}
+    />,
+  );
+  expect(markup).toContain('5 %');
+  expect(markup).toContain('10 MYR');
+  expect(markup).toContain('-10.00');
+  expect(markup).not.toContain('>Discount</');
+});
+
 it('shows a primary invoice icon button for eligible records', () => {
   const record: InsuranceRecord = { id: 'quote', kind: 'quotes', name: 'Cover', reference: 'QT-1' };
   const markup = renderToStaticMarkup(

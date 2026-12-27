@@ -3,7 +3,12 @@ import { Fragment, useEffect, useState } from 'react';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
 import { policyLink, policyUrls } from '../data/policyUrls';
 import { policySnapshot } from '../data/policyEndorsements';
-import { discountValue, invoiceItemAmount, invoiceSubtotal } from '../data/invoiceAmounts';
+import {
+  discountValue,
+  formatModifier,
+  invoiceItemAmount,
+  invoiceSubtotal,
+} from '../data/invoiceAmounts';
 import {
   defaultOptionValues,
   type InsuranceClassColors,
@@ -11,6 +16,7 @@ import {
 } from '../data/optionValues';
 import { LinkedInvoices } from './LinkedInvoices';
 import { InvoicePayments } from './InvoicePayments';
+import { InvoiceDiscountTip } from './InvoiceDiscountTip';
 import { CancelRecordDialog } from './CancelRecordDialog';
 import { ResourceAuditTrail } from './ResourceAuditTrail';
 import type { AuditEvent } from '../data/model';
@@ -19,8 +25,9 @@ import { InsuranceClassChip } from './InsuranceClassChip';
 import { PolicyEndorsements } from './PolicyEndorsements';
 import { PolicyEndorsementWarning } from './PolicyEndorsementWarning';
 import { PolicyRenewalArrows } from './PolicyRenewalIndicator';
-import { PolicyEndorsementView } from './PolicyEndorsementView';
+import { PolicyRenewalHistory } from './PolicyRenewalHistory';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
+import { PolicyEndorsementView } from './PolicyEndorsementView';
 import { Records } from './Records';
 import { SecureQuoteDialog } from './SecureQuoteDialog';
 import './RecordDetails.css';
@@ -414,8 +421,9 @@ export function RecordDetails({
           {fieldsByKind[record.kind]
             .filter(
               (field) =>
-                !['status', 'name', 'reference', 'createdBy', 'securedBy'].includes(field.key) &&
-                field.input !== 'date',
+                !['status', 'name', 'reference', 'createdBy', 'securedBy', 'rootPolicyId'].includes(
+                  field.key,
+                ) && field.input !== 'date',
             )
             .map((field) => {
               const isDescription = ['description', 'description2'].includes(field.key);
@@ -542,11 +550,27 @@ export function RecordDetails({
         </section>
       )}
       {['policies', 'quotes', 'endorsements', 'customers', 'invoices'].includes(record.kind) && (
-        <details className="resource-section" open>
+        <details
+          className={
+            record.kind === 'policies'
+              ? 'resource-section policy-linked-section'
+              : 'resource-section'
+          }
+          open
+        >
           <summary>
             <h2>Linked Resource</h2>
           </summary>
-          <div className="resource-section-content">
+          <div
+            className={
+              record.kind === 'policies'
+                ? 'resource-section-content policy-linked-tables'
+                : 'resource-section-content'
+            }
+          >
+            {record.kind === 'policies' && (
+              <PolicyRenewalHistory policy={record} records={records} onViewRecord={onViewRecord} />
+            )}
             {record.kind === 'policies' && (
               <PolicyEndorsements
                 headingLevel="h3"
@@ -634,7 +658,6 @@ function InvoiceItemTable({
     'quantity',
     'unitPrice',
     'modifier',
-    'discount',
     'total',
   ]);
   const subtotal = invoiceSubtotal(items);
@@ -659,6 +682,7 @@ function InvoiceItemTable({
         return (
           <>
             <strong>{value(linked?.name || item.description || item.type)}</strong>
+            {item.type === 'DISCOUNTS' && <InvoiceDiscountTip />}
             {linked?.reference && <small className="cell-sub">{value(linked.reference)}</small>}
             <small className="cell-sub">
               <strong>{value(linked?.id ?? item.id)}</strong>
@@ -668,28 +692,27 @@ function InvoiceItemTable({
       },
     },
     { key: 'type', label: 'Type', render: (item) => item.type },
-    { key: 'quantity', label: 'Quantity', render: (item) => item.quantity },
+    {
+      key: 'quantity',
+      label: 'Quantity',
+      render: (item) => (item.type === 'DISCOUNTS' ? 1 : item.quantity),
+    },
     {
       key: 'unitPrice',
       label: 'Unit price (MYR)',
       align: 'right',
-      render: (item) => (item.type === 'DISCOUNTS' ? '—' : item.unitPrice.toFixed(2)),
+      render: (item) =>
+        item.type === 'DISCOUNTS'
+          ? invoiceItemAmount(item, subtotal).toFixed(2)
+          : item.unitPrice.toFixed(2),
     },
     {
       key: 'modifier',
       label: 'Modifier',
       render: (item) =>
-        item.type === 'DISCOUNTS' || item.modifierValue === undefined
-          ? '—'
-          : `${item.modifierType ?? 'FLAT'} ${item.modifierValue}`,
-    },
-    {
-      key: 'discount',
-      label: 'Discount',
-      render: (item) =>
         item.type === 'DISCOUNTS'
-          ? `${item.discountType ?? 'FLAT'} ${discountValue(item) ?? '—'}`
-          : '—',
+          ? formatModifier(item.discountType, discountValue(item))
+          : formatModifier(item.modifierType, item.modifierValue),
     },
     {
       key: 'total',

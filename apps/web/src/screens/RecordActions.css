@@ -16,6 +16,17 @@
   background: var(--q-soft);
 }
 
+.q-button.record-actions-keyboard-trigger:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .record-actions-trigger svg {
   fill: currentColor;
   stroke: none;

@@ -33,6 +33,7 @@ export function RecordActions({
   onCreateInvoice,
   onCreatePayment,
   onSecure,
+  contextMenuOnly = false,
 }: {
   record: InsuranceRecord;
   records?: InsuranceRecord[];
@@ -40,6 +41,7 @@ export function RecordActions({
   onCreateInvoice?: (record: InsuranceRecord) => void;
   onCreatePayment?: (record: InsuranceRecord) => void;
   onSecure?: (record: InsuranceRecord) => void;
+  contextMenuOnly?: boolean;
 }) {
   const isDeleted = recordStatus(record, records) === DELETED_STATUS;
   const showCreateInvoice =
@@ -107,7 +109,11 @@ export function RecordActions({
     <>
       <button
         ref={trigger}
-        className="q-button record-actions-trigger"
+        className={
+          contextMenuOnly
+            ? 'q-button record-actions-trigger record-actions-keyboard-trigger'
+            : 'q-button record-actions-trigger'
+        }
         type="button"
         aria-label={'Actions for ' + record.reference}
         aria-expanded={expanded}

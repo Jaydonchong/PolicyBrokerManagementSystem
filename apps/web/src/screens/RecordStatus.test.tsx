@@ -90,7 +90,7 @@ describe('resource status', () => {
     const details = markup.match(/<dl\b[^>]*>(.*?)<\/dl>/)?.[1] ?? '';
 
     const backRow = markup.split('<div class="record-back-row">')[1].split('</div>')[0];
-    expect(backRow).toContain('<span class="q-status q-status-success">Effective</span>');
+    expect(backRow).toContain('<span class="q-status q-status-success">Issued</span>');
     expect(details).not.toContain('<dt>Status</dt>');
   });
 

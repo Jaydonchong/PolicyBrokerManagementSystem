@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
 import { ResourceTable } from './ResourceTable';
+import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { PolicyEndorsementView } from './PolicyEndorsementView';
 import './PolicyEndorsements.css';
-import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { fieldsByKind } from '../data/fields';
 import {
   endorsablePolicyFields,
@@ -35,14 +35,7 @@ export function PolicyEndorsements({
   onCreateInvoice?: (record: InsuranceRecord) => void;
   headingLevel?: 'h2' | 'h3';
 }) {
-  const [visibleKeys, setVisibleKeys] = useState([
-    'name',
-    'type',
-    'change',
-    'effectiveDate',
-    'status',
-    'actions',
-  ]);
+  const [visibleKeys, setVisibleKeys] = useState(['name', 'type', 'effectiveDate', 'status']);
   const endorsements = records
     .filter((record) => record.kind === 'endorsements' && record.policyId === policyId)
     .sort((a, b) => (b.effectiveDate ?? '').localeCompare(a.effectiveDate ?? ''));
@@ -51,43 +44,41 @@ export function PolicyEndorsements({
       key: 'name',
       label: 'Name / reference',
       hideable: false,
+      minWidth: '12rem',
       render: (record) => (
-        <RecordLink record={record} onView={onViewRecord}>
-          <strong>{record.name}</strong>
-          <small className="cell-sub">{record.reference}</small>
-        </RecordLink>
+        <>
+          <RecordLink record={record} onView={onViewRecord}>
+            <strong>{record.name}</strong>
+            <small className="cell-sub">{record.reference}</small>
+          </RecordLink>
+          <RecordActions
+            record={record}
+            records={records}
+            onView={onViewRecord}
+            onCreateInvoice={onCreateInvoice}
+            contextMenuOnly
+          />
+        </>
       ),
     },
-    { key: 'type', label: 'Type', render: (record) => record.endorsementType || '—' },
     {
-      key: 'change',
-      label: 'Change',
-      render: (record) => changeLabels(record) || '—',
+      key: 'type',
+      label: 'Type',
+      fixedWidth: '7rem',
+      render: (record) => record.endorsementType || '—',
     },
     {
       key: 'effectiveDate',
       label: 'Effective date',
+      fixedWidth: '8rem',
       render: (record) => formatDate(record.effectiveDate),
     },
     {
       key: 'status',
       label: 'Status',
+      fixedWidth: '6rem',
       render: (record) => (
         <StatusBadge label={recordStatus(record)} tone={statusTone(recordStatus(record))} />
-      ),
-    },
-    {
-      key: 'actions',
-      label: 'Actions',
-      align: 'center',
-      hideable: false,
-      render: (record) => (
-        <RecordActions
-          record={record}
-          records={records}
-          onView={onViewRecord}
-          onCreateInvoice={onCreateInvoice}
-        />
       ),
     },
   ];
@@ -120,13 +111,6 @@ export function PolicyEndorsements({
         emptyMessage="No endorsements linked to this policy."
         searchFields={[(record) => record.name, (record) => record.reference, changeLabels]}
       />
-      {!!endorsements.length && (
-        <small className="q-muted">
-          <a href="https://www.flaticon.com/free-icon/arrow-down_9053032">
-            Arrow Down icon by icon wind on Flaticon
-          </a>
-        </small>
-      )}
     </section>
   );
 }

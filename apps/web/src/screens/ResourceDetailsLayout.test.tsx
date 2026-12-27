@@ -44,7 +44,7 @@ it('uses the shared reference and status header for policy details', () => {
     .split('<div class="screen-heading">')[1]
     .split('record-details-actions')[0];
   const details = markup.split('<dl class="q-surface detail-grid">')[1].split('</dl>')[0];
-  expect(backRow).toContain('>Effective</span>');
+  expect(backRow).toContain('>Issued</span>');
   expect(heading).toContain('<span class="eyebrow">POL-001</span>');
   expect(heading).toContain('aria-label="Copy reference ID"');
   expect(details).not.toContain('<dt>Name</dt>');

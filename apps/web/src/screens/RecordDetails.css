@@ -102,7 +102,7 @@
 .resource-details-layout {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-  align-items: start;
+  align-items: stretch;
   gap: 16px;
 }
 

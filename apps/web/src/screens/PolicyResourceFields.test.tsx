@@ -19,7 +19,7 @@ it('offers two descriptions and an editable URL list in the Policy form', () => 
   expect(markup).toContain('Description 2');
   expect(markup).toContain('URLs');
   expect(markup).toContain('Add URL');
-  expect(markup).toContain('Remove URL 1');
+  expect(markup).toContain('Remove selected URL');
 });
 
 it('shows Policy descriptions, links and dates in the detail layout', () => {

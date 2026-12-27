@@ -75,7 +75,6 @@ const policySectionHeadings: Partial<Record<StringField, string>> = {
   insuranceClass: 'Insurance',
   name: 'Policy details',
   customerId: 'Relationships',
-  description: 'Description',
   effectiveDate: 'Dates',
 };
 
@@ -246,7 +245,7 @@ export function RecordForm({
         }
       : {
           ...newRecord(kind, currentUser.id),
-          ...(kind === 'policies' ? { urls: [''] } : {}),
+          ...(kind === 'policies' ? { urls: [] } : {}),
           ...(kind === 'policies' && renewalOf ? renewalFields(renewalOf) : {}),
           ...(kind === 'invoices' && invoiceFor ? invoiceFields(invoiceFor, records) : {}),
         },
@@ -372,6 +371,127 @@ export function RecordForm({
     );
   }
 
+  function renderField(field: FieldDefinition) {
+    const fieldLabel = isQuoteCreation && field.key === 'companyId' ? 'Company' : field.label;
+    const label = fieldLabel + (field.required ? ' *' : '');
+    const value = values[field.key] ?? '';
+    const heading = isPolicyCreation
+      ? policySectionHeadings[field.key]
+      : isQuoteCreation
+        ? quoteSectionHeadings[field.key]
+        : isInvoiceCreation
+          ? invoiceSectionHeadings[field.key]
+          : undefined;
+    return (
+      <Fragment key={field.key}>
+        {heading && <h3 className="policy-form-heading">{heading}</h3>}
+        <div
+          data-field={hasSections || kind === 'policies' ? field.key : undefined}
+          className={
+            field.key === 'customerId' && customer.editing
+              ? 'form-field customer-field-open'
+              : 'form-field'
+          }
+        >
+          {(kind === 'companies' || kind === 'suppliers') && field.key === 'name' ? (
+            <div className="q-field">
+              <label htmlFor={nameId}>{label}</label>
+              <div className="directory-name-field">
+                <ChipColorSelect
+                  label="Chip color"
+                  variant={kind === 'companies' ? 'solid' : 'outline'}
+                  value={
+                    isChipColor(values.chipColor)
+                      ? values.chipColor
+                      : kind === 'companies'
+                        ? 'blue'
+                        : 'green'
+                  }
+                  onChange={(chipColor) => setValues((previous) => ({ ...previous, chipColor }))}
+                />
+                <input
+                  id={nameId}
+                  value={value}
+                  onChange={(event) => updateField(field.key, event.target.value)}
+                />
+              </div>
+            </div>
+          ) : field.key === 'renewable' ? (
+            <label className="policy-checkbox">
+              <input
+                type="checkbox"
+                checked={value === 'Renewable'}
+                onChange={(event) =>
+                  updateField(field.key, event.target.checked ? 'Renewable' : 'Non-renewable')
+                }
+              />
+              <span>Renewable</span>
+            </label>
+          ) : field.key === 'customerId' ? (
+            <CustomerField
+              records={records}
+              value={value}
+              state={customer}
+              onChange={(id, name) => updateField('customerId', id, name)}
+            />
+          ) : field.input === 'date' ? (
+            <DatePicker
+              label={label}
+              value={value || null}
+              onChange={(date) => updateField(field.key, date ?? '')}
+            />
+          ) : field.input === 'select' || field.input === 'relationship' ? (
+            <Select
+              label={label}
+              options={optionsFor(
+                field,
+                records,
+                optionValues,
+                record?.[field.key] ?? renewalOf?.[field.key],
+              )}
+              value={value || null}
+              searchable={Boolean(field.relationship)}
+              linked={Boolean(field.relationship)}
+              display={field.display}
+              onChange={(selected) => updateField(field.key, selected ?? '')}
+            />
+          ) : (
+            <label className="q-field">
+              <span>{label}</span>
+              {field.input === 'textarea' ? (
+                <textarea
+                  rows={3}
+                  value={value}
+                  onChange={(event) => updateField(field.key, event.target.value)}
+                />
+              ) : (
+                <input
+                  value={value}
+                  maxLength={
+                    field.key === 'reference' && isDirectoryKind(kind)
+                      ? DIRECTORY_REFERENCE_MAX_LENGTH
+                      : undefined
+                  }
+                  readOnly={
+                    !!record &&
+                    isMockUserId(record.id) &&
+                    (field.key === 'name' || field.key === 'alias')
+                  }
+                  onChange={(event) => updateField(field.key, event.target.value)}
+                />
+              )}
+            </label>
+          )}
+          {errors[field.key] && (
+            <span className="field-error" role="alert">
+              {errors[field.key]}
+            </span>
+          )}
+        </div>
+      </Fragment>
+    );
+  }
+
   return (
     <SubmissionForm
       title={(record ? 'Edit ' : 'New ') + entityLabels[kind].singular.toLowerCase()}
@@ -396,130 +516,22 @@ export function RecordForm({
         }
       >
         {fields.map((field) => {
-          const fieldLabel = isQuoteCreation && field.key === 'companyId' ? 'Company' : field.label;
-          const label = fieldLabel + (field.required ? ' *' : '');
-          const value = values[field.key] ?? '';
-          const heading = isPolicyCreation
-            ? policySectionHeadings[field.key]
-            : isQuoteCreation
-              ? quoteSectionHeadings[field.key]
-              : isInvoiceCreation
-                ? invoiceSectionHeadings[field.key]
-                : undefined;
+          if (kind !== 'policies') return renderField(field);
+          if (field.key === 'description' || field.key === 'description2') return null;
+          if (field.key !== 'rootPolicyId') return renderField(field);
+          const policyFields = fields.filter((item) =>
+            ['rootPolicyId', 'description', 'description2'].includes(item.key),
+          );
           return (
             <Fragment key={field.key}>
-              {heading && <h3 className="policy-form-heading">{heading}</h3>}
-              <div
-                data-field={hasSections || kind === 'policies' ? field.key : undefined}
-                className={
-                  field.key === 'customerId' && customer.editing
-                    ? 'form-field customer-field-open'
-                    : 'form-field'
-                }
-              >
-                {(kind === 'companies' || kind === 'suppliers') && field.key === 'name' ? (
-                  <div className="q-field">
-                    <label htmlFor={nameId}>{label}</label>
-                    <div className="directory-name-field">
-                      <ChipColorSelect
-                        label="Chip color"
-                        variant={kind === 'companies' ? 'solid' : 'outline'}
-                        value={
-                          isChipColor(values.chipColor)
-                            ? values.chipColor
-                            : kind === 'companies'
-                              ? 'blue'
-                              : 'green'
-                        }
-                        onChange={(chipColor) =>
-                          setValues((previous) => ({ ...previous, chipColor }))
-                        }
-                      />
-                      <input
-                        id={nameId}
-                        value={value}
-                        onChange={(event) => updateField(field.key, event.target.value)}
-                      />
-                    </div>
-                  </div>
-                ) : field.key === 'renewable' ? (
-                  <label className="policy-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={value === 'Renewable'}
-                      onChange={(event) =>
-                        updateField(field.key, event.target.checked ? 'Renewable' : 'Non-renewable')
-                      }
-                    />
-                    <span>Renewable</span>
-                  </label>
-                ) : field.key === 'customerId' ? (
-                  <CustomerField
-                    records={records}
-                    value={value}
-                    state={customer}
-                    onChange={(id, name) => updateField('customerId', id, name)}
-                  />
-                ) : field.input === 'date' ? (
-                  <DatePicker
-                    label={label}
-                    value={value || null}
-                    onChange={(date) => updateField(field.key, date ?? '')}
-                  />
-                ) : field.input === 'select' || field.input === 'relationship' ? (
-                  <Select
-                    label={label}
-                    options={optionsFor(
-                      field,
-                      records,
-                      optionValues,
-                      record?.[field.key] ?? renewalOf?.[field.key],
-                    )}
-                    value={value || null}
-                    searchable={Boolean(field.relationship)}
-                    linked={Boolean(field.relationship)}
-                    display={field.display}
-                    onChange={(selected) => updateField(field.key, selected ?? '')}
-                  />
-                ) : (
-                  <label className="q-field">
-                    <span>{label}</span>
-                    {field.input === 'textarea' ? (
-                      <textarea
-                        rows={3}
-                        value={value}
-                        onChange={(event) => updateField(field.key, event.target.value)}
-                      />
-                    ) : (
-                      <input
-                        value={value}
-                        maxLength={
-                          field.key === 'reference' && isDirectoryKind(kind)
-                            ? DIRECTORY_REFERENCE_MAX_LENGTH
-                            : undefined
-                        }
-                        readOnly={
-                          !!record &&
-                          isMockUserId(record.id) &&
-                          (field.key === 'name' || field.key === 'alias')
-                        }
-                        onChange={(event) => updateField(field.key, event.target.value)}
-                      />
-                    )}
-                  </label>
-                )}
-                {errors[field.key] && (
-                  <span className="field-error" role="alert">
-                    {errors[field.key]}
-                  </span>
-                )}
-              </div>
-              {kind === 'policies' && field.key === 'description2' && (
+              {isPolicyCreation && <h3 className="policy-form-heading">Description</h3>}
+              <div className="policy-description-layout">
+                {policyFields.map(renderField)}
                 <PolicyUrlFields
                   urls={policyUrls(values)}
                   onChange={(urls) => setValues((previous) => ({ ...previous, urls }))}
                 />
-              )}
+              </div>
             </Fragment>
           );
         })}

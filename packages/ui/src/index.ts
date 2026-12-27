@@ -1,6 +1,7 @@
 export * from './components/TextFilter/TextFilter';
 export * from './components/Select/Select';
 export * from './components/MultiSelect/MultiSelect';
+export * from './components/StringListInput/StringListInput';
 export * from './components/DatePicker/DatePicker';
 export * from './components/DateRangePicker/DateRangePicker';
 export * from './components/TableList/TableList';

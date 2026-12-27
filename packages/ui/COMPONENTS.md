@@ -9,6 +9,7 @@ Components receive values and report changes through callbacks where applicable.
 | [`TextFilter`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TextFilter/TextFilter.tsx)                         | Search input for filtering records.                                 | `label`, `value`, `onChange`, `variant`                                                                            |
 | [`Select`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Select/Select.tsx)                                     | Single selection for options or relationships.                      | `label`, `options`, `value`, `onChange`, `searchable`, `display`                                                   |
 | [`MultiSelect`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/MultiSelect/MultiSelect.tsx)                      | Select multiple options as chips.                                   | `label`, `options`, `value`, `onChange`, `searchable`                                                              |
+| [`StringListInput`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/StringListInput/StringListInput.tsx)          | Add, remove and clear a list of strings.                            | `label`, `itemLabel`, `value`, `maxItems`, `onChange`                                                              |
 | [`DatePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DatePicker/DatePicker.tsx)                         | Type a date or select a date from a calendar.                       | `label`, `value`, `onChange`, `renderFooter`                                                                       |
 | [`DateRangePicker`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DateRangePicker/DateRangePicker.tsx)          | Select a date range in a calendar popover with quick ranges.        | `value`, `onChange`, `quick`, `today`                                                                              |
 | [`TableList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/TableList/TableList.tsx)                            | Render records with field visibility and filters.                   | `rows`, `columns`, `rowKey`, `visibleKeys`, `onVisibleKeysChange`, `emptyMessage`, `searchValue`, `onSearchChange` |
@@ -26,6 +27,9 @@ Components receive values and report changes through callbacks where applicable.
 
 ## Component behavior
 
+- `StringListInput` adds trimmed strings with the add button or Enter.
+  Select an entry to remove it, or use Clear to remove all entries.
+  `maxItems` limits the number of entries.
 - `Select` supports text, chip and user displays.
   Searchable linked options show the name, ID and reference ID on separate rows.
   Set `linked` to retain the linked input height when no options are available.

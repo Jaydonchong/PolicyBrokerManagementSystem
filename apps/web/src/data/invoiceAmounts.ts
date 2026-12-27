@@ -8,6 +8,17 @@ export function discountValue(item: InvoiceItem) {
   return item.discountValue ?? (item.referenceId ? Number(item.referenceId) : undefined);
 }
 
+export function hasMultiplePercentageDiscounts(items: InvoiceItem[]) {
+  return (
+    items.filter((item) => item.type === 'DISCOUNTS' && item.discountType === 'PERCENTAGE').length >
+    1
+  );
+}
+
+export function formatModifier(type: InvoiceItem['modifierType'], value: number | undefined) {
+  return value === undefined ? '—' : `${value} ${type === 'PERCENTAGE' ? '%' : 'MYR'}`;
+}
+
 export function isCompleteInvoiceItem(item: InvoiceItem) {
   if (item.type === 'DISCOUNTS') {
     const value = discountValue(item);
@@ -40,11 +51,15 @@ export function invoiceSubtotal(items: InvoiceItem[]) {
 
 export function invoiceTotal(items: InvoiceItem[]) {
   const subtotal = invoiceSubtotal(items);
-  return roundAmount(
-    subtotal +
-      items.reduce(
-        (sum, item) => sum + (item.type === 'DISCOUNTS' ? invoiceItemAmount(item, subtotal) : 0),
-        0,
-      ),
+  const discounts = items.filter((item) => item.type === 'DISCOUNTS');
+  const percentage = discounts.filter((item) => item.discountType === 'PERCENTAGE');
+  const flat = discounts.filter((item) => item.discountType !== 'PERCENTAGE');
+  const afterPercentage = percentage.reduce(
+    (amount, item) => roundAmount(amount + invoiceItemAmount(item, subtotal)),
+    subtotal,
+  );
+  return flat.reduce(
+    (amount, item) => roundAmount(amount + invoiceItemAmount(item, afterPercentage)),
+    afterPercentage,
   );
 }

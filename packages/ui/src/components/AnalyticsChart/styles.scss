@@ -44,3 +44,44 @@
   padding: 5px;
   font-size: 11px;
 }
+.q-chart-pie {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.q-chart-pie svg {
+  width: clamp(140px, 35%, 320px);
+  max-width: 100%;
+  height: auto;
+}
+.q-chart-slice {
+  fill: var(--slice-color);
+}
+.q-chart-slice-0 {
+  --slice-color: var(--q-danger-text);
+}
+.q-chart-slice-1 {
+  --slice-color: var(--q-success-text);
+}
+.q-chart-slice-2 {
+  --slice-color: var(--q-focus);
+}
+.q-chart-legend {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.q-chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.q-chart-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--slice-color);
+}

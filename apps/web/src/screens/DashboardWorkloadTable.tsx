@@ -1,12 +1,31 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  daysBetween,
-  DEMO_DATE,
-  formatDate,
-  recordStatus,
-  type InsuranceRecord,
-} from '../data/model';
+import { daysBetween, DEMO_DATE, formatDate, type InsuranceRecord } from '../data/model';
+
+export function DashboardPanelHeading({
+  title,
+  to,
+  children,
+}: {
+  title: string;
+  to?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="dashboard-panel-heading">
+      <h2>
+        {to ? (
+          <Link className="dashboard-title-link" to={to}>
+            {title}
+          </Link>
+        ) : (
+          title
+        )}
+      </h2>
+      {children}
+    </div>
+  );
+}
 
 export function DashboardWorkloadTable({
   title,
@@ -16,7 +35,6 @@ export function DashboardWorkloadTable({
   dateLabel,
   dateOf,
   showAge = false,
-  showStatus = false,
   children,
 }: {
   title: string;
@@ -26,27 +44,20 @@ export function DashboardWorkloadTable({
   dateLabel: string;
   dateOf: (record: InsuranceRecord) => string | undefined;
   showAge?: boolean;
-  showStatus?: boolean;
   children?: ReactNode;
 }) {
   const sorted = [...rows].sort((a, b) => (dateOf(a) ?? '').localeCompare(dateOf(b) ?? ''));
   return (
     <section className="q-surface dashboard-panel">
-      <div className="dashboard-panel-heading">
-        <h2>
-          <Link className="dashboard-title-link" to={to}>
-            {title}
-          </Link>
-        </h2>
+      <DashboardPanelHeading title={title} to={to}>
         {children}
-      </div>
+      </DashboardPanelHeading>
       <div className="dashboard-table-scroll">
         <table className="q-table">
           <thead>
             <tr>
               <th scope="col">Reference ID</th>
               <th scope="col">Customer name</th>
-              {showStatus && <th scope="col">Status</th>}
               <th scope="col">{dateLabel}</th>
             </tr>
           </thead>
@@ -61,7 +72,6 @@ export function DashboardWorkloadTable({
                       (item) => item.kind === 'customers' && item.id === record.customerId,
                     )?.name ?? '—'}
                   </td>
-                  {showStatus && <td>{recordStatus(record, records)}</td>}
                   <td>
                     {date
                       ? formatDate(date) +
@@ -73,7 +83,7 @@ export function DashboardWorkloadTable({
             })}
             {!sorted.length && (
               <tr>
-                <td colSpan={showStatus ? 4 : 3}>No records match the selected filters.</td>
+                <td colSpan={3}>No records match the selected filters.</td>
               </tr>
             )}
           </tbody>

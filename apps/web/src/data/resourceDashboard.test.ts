@@ -10,26 +10,93 @@ import {
 } from './resourceDashboard';
 
 describe('resource dashboard filters', () => {
-  it('uses the status activity date for quote workloads', () => {
+  it('groups only unsecured, unexpired quotes by creation age', () => {
     const quotes: InsuranceRecord[] = [
-      { id: 'q1', kind: 'quotes', name: 'New', reference: 'Q1', createdDate: '2026-12-16' },
+      { id: 'recent', kind: 'quotes', name: 'Recent', reference: 'Q1', createdDate: '2026-11-18' },
+      { id: 'middle', kind: 'quotes', name: 'Middle', reference: 'Q2', createdDate: '2026-11-17' },
       {
-        id: 'q2',
+        id: 'boundary',
+        kind: 'quotes',
+        name: 'Boundary',
+        reference: 'Q3',
+        createdDate: '2026-10-18',
+      },
+      { id: 'older', kind: 'quotes', name: 'Older', reference: 'Q4', createdDate: '2026-10-17' },
+      {
+        id: 'secured',
         kind: 'quotes',
         name: 'Secured',
-        reference: 'Q2',
-        createdDate: '2026-10-01',
-        securedDate: '2026-12-15',
+        reference: 'Q5',
+        createdDate: '2026-12-01',
+        securedDate: '2026-12-02',
       },
-      { id: 'q3', kind: 'quotes', name: 'Older', reference: 'Q3', createdDate: '2026-11-01' },
+      {
+        id: 'cancelled',
+        kind: 'quotes',
+        name: 'Cancelled',
+        reference: 'Q6',
+        createdDate: '2026-12-01',
+        cancellationDate: '2026-12-03',
+      },
+      {
+        id: 'expired',
+        kind: 'quotes',
+        name: 'Expired',
+        reference: 'Q7',
+        createdDate: '2026-12-01',
+        expiryDate: '2026-12-10',
+      },
     ];
-    const filters = quoteWorkloadFilters(7, ['Created', 'Secured']);
-    expect(resourceDashboardRows(quotes, 'quotes', filters).map((q) => q.id)).toEqual(['q1', 'q2']);
-    const query = new URL(resourceDashboardUrl('quotes', filters), 'https://example.test')
-      .searchParams;
-    expect(
-      resourceDashboardRows(quotes, 'quotes', recordFiltersFromParams(query)).map((q) => q.id),
-    ).toEqual(['q1', 'q2']);
+    for (const [age, expected] of [
+      ['recent', ['recent']],
+      ['middle', ['middle', 'boundary']],
+      ['older', ['older']],
+    ] as const) {
+      const filters = quoteWorkloadFilters(age);
+      expect(resourceDashboardRows(quotes, 'quotes', filters).map((q) => q.id)).toEqual(expected);
+      const query = new URL(resourceDashboardUrl('quotes', filters), 'https://example.test')
+        .searchParams;
+      expect(
+        resourceDashboardRows(quotes, 'quotes', recordFiltersFromParams(query)).map((q) => q.id),
+      ).toEqual(expected);
+    }
+  });
+
+  it('counts expiry dates in the selected range and excludes paid invoices', () => {
+    const records: InsuranceRecord[] = [
+      { id: 'q1', kind: 'quotes', name: 'Quote', reference: 'Q1', expiryDate: '2026-12-01' },
+      { id: 'q2', kind: 'quotes', name: 'Other', reference: 'Q2', expiryDate: '2027-01-01' },
+      { id: 'i1', kind: 'invoices', name: 'Unpaid', reference: 'I1', expiryDate: '2026-12-31' },
+      {
+        id: 'i2',
+        kind: 'invoices',
+        name: 'Paid',
+        reference: 'I2',
+        expiryDate: '2026-12-31',
+        amount: 100,
+        payments: [
+          {
+            id: 'pay',
+            reference: 'PAY',
+            remarks: '',
+            amount: 100,
+            paidBy: 'Customer',
+            createdDate: '2026-12-02',
+            createdBy: 'u1',
+          },
+        ],
+      },
+    ];
+    const quote = resourceDashboardMetrics('quotes', '2026-12-01', '2026-12-31').find(
+      (m) => m.label === 'Expiring',
+    )!;
+    const invoice = resourceDashboardMetrics('invoices', '2026-12-01', '2026-12-31').find(
+      (m) => m.label === 'Expiring',
+    )!;
+    expect(resourceDashboardRows(records, 'quotes', quote.filter).map((r) => r.id)).toEqual(['q1']);
+    expect(resourceDashboardRows(records, 'invoices', invoice.filter).map((r) => r.id)).toEqual([
+      'i1',
+    ]);
   });
 
   it('includes unpaid invoices older than the selected period and excludes paid invoices', () => {

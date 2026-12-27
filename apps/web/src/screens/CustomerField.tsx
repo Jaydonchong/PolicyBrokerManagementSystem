@@ -4,6 +4,7 @@ import { newCustomerValue, type CustomerDraft } from '../data/customerDraft';
 import { DIRECTORY_REFERENCE_MAX_LENGTH } from '../data/directoryReferences';
 import { fieldsByKind } from '../data/fields';
 import type { InsuranceRecord } from '../data/model';
+import { referenceExists } from '../data/referenceValidation';
 import { relationshipOptions, unsavedLabel } from './relationshipOptions';
 import './CustomerField.css';
 
@@ -110,12 +111,7 @@ function CustomerDraftForm({
       setError('Reference ID must be at most ' + DIRECTORY_REFERENCE_MAX_LENGTH + ' characters.');
       return;
     }
-    if (
-      records.some(
-        (record) =>
-          record.kind === 'customers' && record.reference.toLowerCase() === reference.toLowerCase(),
-      )
-    ) {
+    if (referenceExists(records, { ...draft, id: newCustomerValue, kind: 'customers' })) {
       setError('Reference ID already exists for this record type.');
       return;
     }
@@ -146,6 +142,21 @@ function CustomerDraftForm({
       <div className="form-grid">
         {fieldsByKind.customers.map((field) => {
           const key = field.key as keyof CustomerDraft;
+          if (field.input === 'select') {
+            return (
+              <Select
+                key={key}
+                label={field.label + (field.required ? ' *' : '')}
+                options={(field.options ?? []).map((value) => ({ value, label: value }))}
+                value={draft[key] || null}
+                searchable
+                onChange={(value) => {
+                  setDraft((previous) => ({ ...previous, [key]: value ?? '' }));
+                  setError('');
+                }}
+              />
+            );
+          }
           const props = {
             value: draft[key] ?? '',
             onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

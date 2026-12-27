@@ -168,7 +168,7 @@ function optionsFor(
   }
   const values = field.optionKey ? optionValues[field.optionKey] : (field.options ?? []);
   const available =
-    !field.options && existingValue && !values.includes(existingValue)
+    (!field.options || field.key === 'state') && existingValue && !values.includes(existingValue)
       ? [...values, existingValue]
       : values;
   return available.map((value) => ({
@@ -410,7 +410,7 @@ export function RecordForm({
                 record?.[field.key] ?? renewalOf?.[field.key],
               )}
               value={value || null}
-              searchable={Boolean(field.relationship)}
+              searchable={Boolean(field.relationship) || field.key === 'state'}
               linked={Boolean(field.relationship)}
               display={field.display}
               onChange={(selected) => updateField(field.key, selected ?? '')}

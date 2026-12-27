@@ -77,7 +77,26 @@ const description: FieldDefinition = {
 const address: FieldDefinition[] = [
   { key: 'address', label: 'Address', required: true },
   { key: 'postcode', label: 'Postcode', required: true },
-  { key: 'state', label: 'State', required: true },
+];
+const state: FieldDefinition = { key: 'state', label: 'State', required: true };
+
+const malaysianStates = [
+  'Johor',
+  'Kedah',
+  'Kelantan',
+  'Melaka',
+  'Negeri Sembilan',
+  'Pahang',
+  'Perak',
+  'Perlis',
+  'Pulau Pinang',
+  'Sabah',
+  'Sarawak',
+  'Selangor',
+  'Terengganu',
+  'Kuala Lumpur',
+  'Labuan',
+  'Putrajaya',
 ];
 
 export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
@@ -99,6 +118,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     name,
     reference,
     ...address,
+    { ...state, input: 'select', options: malaysianStates },
     { key: 'contact', label: 'Main contact' },
     { key: 'email', label: 'Primary email' },
     description,
@@ -109,6 +129,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     name,
     reference,
     ...address,
+    state,
     description,
     { ...creator, readOnly: true },
     { ...created, readOnly: true },
@@ -118,6 +139,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     reference,
     { ...company, required: false },
     ...address,
+    state,
     description,
     { ...creator, readOnly: true },
     { ...created, readOnly: true },

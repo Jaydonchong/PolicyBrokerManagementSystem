@@ -28,3 +28,15 @@ it('allows an unchanged reference when editing a record', () => {
 it('allows the same reference on a different record type', () => {
   expect(referenceExists([policy], { ...policy, id: 'quote-1', kind: 'quotes' })).toBe(false);
 });
+
+it('rejects customer references that differ only in case or surrounding whitespace', () => {
+  const customer: InsuranceRecord = {
+    id: 'customer-1',
+    kind: 'customers',
+    name: 'Customer',
+    reference: ' CUS-001 ',
+  };
+  expect(referenceExists([customer], { ...customer, id: 'customer-2', reference: 'cus-001' })).toBe(
+    true,
+  );
+});

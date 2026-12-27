@@ -17,6 +17,10 @@
     10px system-ui,
     sans-serif;
 }
+.q-chart-svg .q-chart-bar-value {
+  fill: var(--q-ink);
+  font-weight: 600;
+}
 .q-gridline {
   stroke: var(--q-line);
   stroke-width: 1;

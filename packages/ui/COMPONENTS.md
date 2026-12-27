@@ -21,7 +21,7 @@ Components receive values and report changes through callbacks where applicable.
 | [`Banner`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Banner/Banner.tsx)                                     | Display an informational, warning or error message.                 | `variant`, `title`, `subtext`, `action`                                                                            |
 | [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)                   | Display document metadata and add, download or remove documents.    | `documents`, `headingLevel`, `onAdd`, `onDownloadAll`, `onDownload`, `onRemove`                                    |
 | [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                                  | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                                                         |
-| [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)             | Display a line, bar or pie chart with a data table.                 | `title`, `titleContent`, `headerContent`, `kind`, `points`, `valuePrefix`                                          |
+| [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)             | Display a line, bar or pie chart with a data table.                 | `title`, `titleContent`, `headerContent`, `kind`, `points`, `valuePrefix`, `yAxisStep`                             |
 | [`Dialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Dialog/Dialog.tsx)                                     | Display a modal or mobile bottom drawer.                            | `open`, `onOpenChange`, `title`, `description`, `children`, `footer`, `className`                                  |
 | [`ConfirmationDialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ConfirmationDialog/ConfirmationDialog.tsx) | Confirm a destructive action in a modal or mobile bottom drawer.    | `open`, `onOpenChange`, `title`, `description`, `confirmLabel`, `onConfirm`                                        |
 
@@ -96,6 +96,7 @@ Components receive values and report changes through callbacks where applicable.
   Supply `onDownloadAll` to display the section download icon.
   Each document has download and remove icons.
 - `AnalyticsChart` accepts `line`, `bar` or `pie` and exposes chart values in a table.
+  Set `yAxisStep` to space bar chart ticks at a fixed interval.
   Supply `headerContent` to render a custom chart header with controls.
   Set `valuePrefix` to display a unit before values in the data table and pie legend.
   Supply `titleContent` to render a custom chart heading while retaining the accessible title.

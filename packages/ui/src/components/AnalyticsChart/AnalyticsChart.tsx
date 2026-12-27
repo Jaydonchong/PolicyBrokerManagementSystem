@@ -13,6 +13,11 @@ export interface AnalyticsChartProps {
   kind: 'line' | 'bar' | 'pie';
   points: ChartPoint[];
   valuePrefix?: string;
+  yAxisStep?: number;
+}
+
+function formatChartValue(value: number) {
+  return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
 function pieSlicePath(start: number, end: number) {
@@ -33,6 +38,7 @@ export function AnalyticsChart({
   kind,
   points,
   valuePrefix = '',
+  yAxisStep,
 }: AnalyticsChartProps) {
   const id = useId();
   const chartRef = useRef<HTMLElement>(null);
@@ -46,12 +52,18 @@ export function AnalyticsChart({
     observer.observe(chart);
     return () => observer.disconnect();
   }, []);
-  const max = Math.max(1, ...points.map((point) => point.value));
+  const dataMax = Math.max(1, ...points.map((point) => point.value));
+  const step = kind === 'bar' && yAxisStep && yAxisStep > 0 ? yAxisStep : undefined;
+  const max = step ? Math.ceil(dataMax / step) * step : dataMax;
+  const ticks = step
+    ? Array.from({ length: Math.round(max / step) + 1 }, (_, index) => index * step)
+    : [0, max / 2, max];
   const width = Math.max(240, chartWidth);
   const height = Math.min(340, Math.max(180, Math.round(width * 0.42)));
-  const left = width < 500 ? 44 : 60;
-  const right = 16;
-  const top = 12;
+  const left = Math.max(width < 500 ? 44 : 60, formatChartValue(max).length * 6 + 8);
+  const right = kind === 'bar' ? 24 : 16;
+  const narrowBars = kind === 'bar' && (width - left - right) / Math.max(1, points.length) < 64;
+  const top = kind === 'bar' ? (narrowBars ? 40 : 26) : 12;
   const bottom = 35;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
@@ -112,17 +124,11 @@ export function AnalyticsChart({
           role="img"
           aria-label={`${title}, ${kind} chart. Values are available in the data table.`}
         >
-          {[0, 0.5, 1].map((fraction) => (
-            <g key={fraction}>
-              <line
-                x1={left}
-                x2={width - right}
-                y1={y(max * fraction)}
-                y2={y(max * fraction)}
-                className="q-gridline"
-              />
-              <text x={left - 5} y={y(max * fraction) + 3} textAnchor="end">
-                {Number((max * fraction).toFixed(1))}
+          {ticks.map((tick) => (
+            <g key={tick}>
+              <line x1={left} x2={width - right} y1={y(tick)} y2={y(tick)} className="q-gridline" />
+              <text x={left - 5} y={y(tick) + 3} textAnchor="end">
+                {formatChartValue(tick)}
               </text>
             </g>
           ))}
@@ -135,14 +141,25 @@ export function AnalyticsChart({
           {points.map((point, index) => (
             <g key={`${point.label}-${index}`}>
               {kind === 'bar' ? (
-                <rect
-                  className="q-chart-mark"
-                  x={x(index) - (plotWidth / Math.max(1, points.length)) * 0.3}
-                  y={y(point.value)}
-                  width={(plotWidth / Math.max(1, points.length)) * 0.6}
-                  height={Math.max(0, y(0) - y(point.value))}
-                  rx="2"
-                />
+                <>
+                  <rect
+                    className="q-chart-mark"
+                    x={x(index) - (plotWidth / Math.max(1, points.length)) * 0.3}
+                    y={y(point.value)}
+                    width={(plotWidth / Math.max(1, points.length)) * 0.6}
+                    height={Math.max(0, y(0) - y(point.value))}
+                    rx="2"
+                  />
+                  <text
+                    className="q-chart-bar-value"
+                    x={x(index)}
+                    y={y(point.value) - 6 - (narrowBars ? (index % 2) * 12 : 0)}
+                    textAnchor="middle"
+                  >
+                    {valuePrefix}
+                    {formatChartValue(point.value)}
+                  </text>
+                </>
               ) : (
                 <circle className="q-chart-mark" cx={x(index)} cy={y(point.value)} r="3" />
               )}

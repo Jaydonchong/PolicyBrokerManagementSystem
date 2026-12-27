@@ -50,6 +50,38 @@ describe('Quotes dashboard', () => {
 });
 
 describe('Invoice dashboard', () => {
+  it('shows 5,000-unit ticks and the collected amount above each bar', () => {
+    const data = createSeedData();
+    data.records = [
+      {
+        id: 'invoice',
+        kind: 'invoices',
+        name: 'Invoice',
+        reference: 'INV-1',
+        amount: 7500,
+        payments: [
+          {
+            id: 'payment',
+            reference: 'PAY-1',
+            remarks: '',
+            amount: 7500,
+            paidBy: 'Customer',
+            createdDate: '2026-12-15',
+            createdBy: 'user',
+          },
+        ],
+      },
+    ];
+    const markup = renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/dashboard?section=invoices']}>
+        <Dashboard data={data} />
+      </MemoryRouter>,
+    );
+    expect(markup).toContain('>5,000</text>');
+    expect(markup).toContain('>10,000</text>');
+    expect(markup).toContain('>RM 7,500</text>');
+  });
+
   it('shows collection and invoice status charts with period controls', () => {
     const markup = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/dashboard?section=invoices']}>

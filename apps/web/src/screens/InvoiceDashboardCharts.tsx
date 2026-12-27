@@ -51,6 +51,7 @@ export function InvoiceDashboardCharts({ records }: { records: InsuranceRecord[]
         }
         kind="bar"
         valuePrefix="RM "
+        yAxisStep={5000}
         points={collectedPaymentPoints(records, collectionPeriod)}
       />
       <AnalyticsChart

@@ -1,7 +1,7 @@
 import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { Fragment, useEffect, useState } from 'react';
 import { fieldsByKind, type FieldDefinition } from '../data/fields';
-import { policyUrls } from '../data/policyUrls';
+import { policyLink, policyUrls } from '../data/policyUrls';
 import { discountValue, invoiceItemAmount, invoiceSubtotal } from '../data/invoiceAmounts';
 import {
   defaultOptionValues,
@@ -17,6 +17,7 @@ import { LinkedResource } from './LinkedResource';
 import { InsuranceClassChip } from './InsuranceClassChip';
 import { PolicyEndorsements } from './PolicyEndorsements';
 import { PolicyRenewalArrows } from './PolicyRenewalIndicator';
+import { PolicyEndorsementView } from './PolicyEndorsementView';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { Records } from './Records';
 import { SecureQuoteDialog } from './SecureQuoteDialog';
@@ -35,19 +36,6 @@ import {
   type InsuranceRecord,
   type InvoiceItem,
 } from '../data/model';
-
-function policyLink(value: string) {
-  const text = value.trim();
-  if (!text || /\s/.test(text)) return undefined;
-  const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(text);
-  if (!hasScheme && !text.split('/')[0].includes('.')) return undefined;
-  try {
-    const url = new URL(hasScheme ? text : 'https://' + text);
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 const updateDate = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
@@ -509,8 +497,21 @@ export function RecordDetails({
       )}
       {record.kind === 'endorsements' && (
         <section className="section-heading">
-          <h2>Policy changes</h2>
-          <PolicyChangeDiff changes={record.change} records={records} />
+          <h2>Policy information</h2>
+          {records.find((item) => item.kind === 'policies' && item.id === record.policyId) ? (
+            <PolicyEndorsementView
+              policy={records.find(
+                (item) => item.kind === 'policies' && item.id === record.policyId,
+              )!}
+              endorsement={record}
+              records={records}
+            />
+          ) : (
+            <>
+              <p>Linked policy not found.</p>
+              <PolicyChangeDiff changes={record.change} records={records} />
+            </>
+          )}
         </section>
       )}
       {['policies', 'quotes', 'endorsements', 'customers', 'invoices'].includes(record.kind) && (

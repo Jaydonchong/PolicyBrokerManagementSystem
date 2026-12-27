@@ -20,3 +20,11 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.endorsement-change-input {
+  margin-top: 4px;
+}
+.endorsement-change-input :where(input, textarea, .q-control, .q-select-trigger) {
+  background: var(--q-success-background);
+  color: var(--q-success-text);
+}

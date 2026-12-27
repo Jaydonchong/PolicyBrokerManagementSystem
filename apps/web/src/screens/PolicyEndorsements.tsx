@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { RecordActions } from './RecordActions';
 import { RecordLink } from './RecordLink';
 import { ResourceTable } from './ResourceTable';
+import { PolicyEndorsementView } from './PolicyEndorsementView';
+import './PolicyEndorsements.css';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { fieldsByKind } from '../data/fields';
 import {
@@ -90,7 +92,7 @@ export function PolicyEndorsements({
     },
   ];
   return (
-    <section className="section-heading">
+    <section className="section-heading policy-endorsements">
       <Heading>Endorsements</Heading>
       <ResourceTable
         queryPrefix="endorsements."
@@ -100,7 +102,18 @@ export function PolicyEndorsements({
         rowDetails={{
           heading: 'Endorsement changes',
           label: (record) => `changes for ${record.name}`,
-          render: (record) => <PolicyChangeDiff changes={record.change} records={records} />,
+          render: (record) => {
+            const policy = records.find((item) => item.kind === 'policies' && item.id === policyId);
+            return (
+              <div className="endorsement-row-details">
+                {policy ? (
+                  <PolicyEndorsementView policy={policy} endorsement={record} records={records} />
+                ) : (
+                  <PolicyChangeDiff changes={record.change} records={records} />
+                )}
+              </div>
+            );
+          },
         }}
         visibleKeys={visibleKeys}
         onVisibleKeysChange={setVisibleKeys}

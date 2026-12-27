@@ -16,3 +16,19 @@
 .resource-audit .audit-expandable {
   cursor: pointer;
 }
+
+.audit-changes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.audit-changes dt {
+  color: var(--q-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.audit-changes dd {
+  margin: 3px 0 0;
+}

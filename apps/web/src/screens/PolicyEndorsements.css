@@ -1,0 +1,17 @@
+.policy-endorsements .q-table-scroll {
+  container-type: inline-size;
+}
+
+.endorsement-row-details {
+  position: sticky;
+  left: 0;
+  width: calc(100cqw - 26px);
+  max-width: 100%;
+  container: endorsement-details / inline-size;
+}
+
+@container endorsement-details (max-width: 520px) {
+  .endorsement-row-details .policy-change-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

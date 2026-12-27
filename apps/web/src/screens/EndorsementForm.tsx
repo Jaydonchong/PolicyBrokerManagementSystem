@@ -12,16 +12,22 @@ import {
   type PolicyChanges,
 } from '../data/model';
 import type { OptionValues } from '../data/optionValues';
-import { PolicyChangeDiff } from './PolicyChangeDiff';
+import { ChangeValue } from './ChangeValue';
+import {
+  currentPolicySnapshot,
+  endorsementPolicySnapshot,
+} from '../data/endorsementPolicySnapshot';
 import { PolicyFormFields, policyFieldsInOrder } from './PolicyFormFields';
 import { PolicyUrlFields } from './PolicyUrlFields';
 import { policyUrls } from '../data/policyUrls';
 import { CustomerField, useCustomerDraft } from './CustomerField';
 import { relationshipOptions } from './relationshipOptions';
 import './EndorsementForm.css';
+import './PolicyForm.css';
 
 export function EndorsementForm({
   policy,
+  endorsement,
   records,
   optionValues,
   embedded = false,
@@ -29,6 +35,7 @@ export function EndorsementForm({
   onCancel,
 }: {
   policy: InsuranceRecord;
+  endorsement?: InsuranceRecord;
   records: InsuranceRecord[];
   optionValues: OptionValues;
   embedded?: boolean;
@@ -36,24 +43,38 @@ export function EndorsementForm({
   onCancel: () => void;
 }) {
   const currentUser = useCurrentUser();
-  const [values, setValues] = useState(() => ({
-    ...policy,
-    id: ulid(),
-    endorsementType: optionValues.endorsementType[0] ?? '',
-    remarks: '',
-  }));
-  const [reference, setReference] = useState(() => 'EN-' + values.id);
-  const [errors, setErrors] = useState<Partial<Record<keyof InsuranceRecord, string>>>({});
+  const baseline = endorsement
+    ? endorsementPolicySnapshot(policy, endorsement, records, 'before')
+    : currentPolicySnapshot(policy, records);
+  const [values, setValues] = useState(() => {
+    let initial = { ...baseline };
+    for (const key of endorsablePolicyFields) {
+      const change = endorsement?.change?.[key];
+      if (change) initial = { ...initial, [key]: change.new ?? undefined };
+    }
+    return {
+      ...initial,
+      id: endorsement?.id ?? ulid(),
+      endorsementType: endorsement?.endorsementType ?? optionValues.endorsementType[0] ?? '',
+      remarks: endorsement?.remarks ?? '',
+    };
+  });
+  const [reference, setReference] = useState(() => endorsement?.reference ?? 'EN-' + values.id);
+  const [effectiveDate, setEffectiveDate] = useState(endorsement?.effectiveDate ?? DEMO_DATE);
+  const [errors, setErrors] = useState<
+    Partial<Record<keyof InsuranceRecord | 'endorsementEffectiveDate', string>>
+  >({});
   const customer = useCustomerDraft();
   const changes: PolicyChanges = {};
   for (const key of endorsablePolicyFields) {
-    const old = policy[key] || null;
+    const old = baseline[key] || null;
     const next = values[key]?.trim() || null;
     if (old !== next) changes[key] = { old, new: next };
   }
 
   function submit() {
-    const nextErrors: Partial<Record<keyof InsuranceRecord, string>> = {};
+    const nextErrors: Partial<Record<keyof InsuranceRecord | 'endorsementEffectiveDate', string>> =
+      {};
     if (customer.editing) nextErrors.customerId = 'Finish or close the customer form.';
     if (!values.customerId) nextErrors.customerId = 'Customer is required.';
     if (!reference.trim()) nextErrors.reference = 'Endorsement number is required.';
@@ -61,13 +82,16 @@ export function EndorsementForm({
       records.some(
         (record) =>
           record.kind === 'endorsements' &&
+          record.id !== endorsement?.id &&
           record.reference.toLowerCase() === reference.trim().toLowerCase(),
       )
     ) {
       nextErrors.reference = 'Endorsement number already exists.';
     }
     if (!values.name.trim()) nextErrors.name = 'Name is required.';
-    if (!values.effectiveDate) nextErrors.effectiveDate = 'Effective date is required.';
+    if (!effectiveDate)
+      nextErrors.endorsementEffectiveDate = 'Endorsement effective date is required.';
+    if (!values.effectiveDate) nextErrors.effectiveDate = 'Policy effective date is required.';
     if (!values.expiryDate) nextErrors.expiryDate = 'Expiry date is required.';
     if (!values.endorsementType) nextErrors.endorsementType = 'Type is required.';
     if (values.effectiveDate && values.expiryDate && values.effectiveDate > values.expiryDate)
@@ -78,15 +102,19 @@ export function EndorsementForm({
     const link = resolveCustomerLink(values.customerId, customer.draft, currentUser.id);
     onSave(
       {
+        ...endorsement,
         id: values.id,
         kind: 'endorsements',
-        name: values.name.trim(),
+        name:
+          endorsement && endorsement.name !== endorsement.change?.name?.new
+            ? endorsement.name
+            : values.name.trim(),
         reference: reference.trim(),
         policyId: policy.id,
         endorsementType: values.endorsementType,
-        effectiveDate: values.effectiveDate,
-        createdDate: DEMO_DATE,
-        createdBy: currentUser.id,
+        effectiveDate,
+        createdDate: endorsement?.createdDate ?? DEMO_DATE,
+        createdBy: endorsement?.createdBy ?? currentUser.id,
         remarks: values.remarks.trim() || undefined,
         change: changes.customerId
           ? { ...changes, customerId: { ...changes.customerId, new: link.customerId ?? null } }
@@ -97,7 +125,8 @@ export function EndorsementForm({
   }
 
   function renderPolicyField(field: FieldDefinition) {
-    const editable = endorsablePolicyFields.some((key) => key === field.key);
+    const editable =
+      field.key !== 'cancellationDate' && endorsablePolicyFields.some((key) => key === field.key);
     const value = values[field.key] ?? '';
     const label = field.label + (field.required ? ' *' : '');
     const update = (next: string) => setValues((previous) => ({ ...previous, [field.key]: next }));
@@ -106,6 +135,14 @@ export function EndorsementForm({
       : field.input === 'date'
         ? formatDate(value || undefined)
         : value;
+    const change = changes[field.key as keyof PolicyChanges];
+    const previous = change?.old
+      ? field.relationship
+        ? (records.find((record) => record.id === change.old)?.name ?? change.old)
+        : field.input === 'date'
+          ? formatDate(change.old)
+          : change.old
+      : null;
     return (
       <div
         data-field={field.key}
@@ -116,49 +153,61 @@ export function EndorsementForm({
         }
         key={field.key}
       >
-        {field.input === 'textarea' ? (
-          <div className="q-field endorsement-description">
-            <span className="q-muted">{field.label}</span>
-            <p>{value || '—'}</p>
-          </div>
-        ) : field.key === 'customerId' ? (
-          <CustomerField
-            records={records}
-            value={value}
-            state={customer}
-            onChange={(id) => {
-              setValues((previous) => ({ ...previous, customerId: id }));
-              setErrors((previous) => ({ ...previous, customerId: undefined }));
-            }}
-          />
-        ) : !editable && field.relationship ? (
-          <Select
-            label={field.label}
-            options={relationshipOptions(records, field.relationship)}
-            value={value || null}
-            searchable
-            linked
-            disabled
-            onChange={(next) => update(next ?? '')}
-          />
-        ) : !editable && field.key === 'renewable' ? (
-          <label className="policy-checkbox">
-            <input type="checkbox" checked={value === 'Renewable'} disabled />
-            <span>Renewable</span>
-          </label>
-        ) : !editable ? (
-          <label className="q-field">
-            <span>{field.label}</span>
-            <input value={display} disabled />
-          </label>
-        ) : field.input === 'date' ? (
-          <DatePicker label={label} value={value || null} onChange={(date) => update(date ?? '')} />
-        ) : (
-          <label className="q-field">
-            <span>{label}</span>
-            <input value={value} onChange={(event) => update(event.target.value)} />
-          </label>
-        )}
+        {change && previous && <ChangeValue previous={previous} next={null} />}
+        {change && <span className="change-input-label">{change.new ? 'Added' : 'New value'}</span>}
+        <div
+          className={
+            change?.new ? 'change-value change-value-added endorsement-change-input' : undefined
+          }
+        >
+          {field.input === 'textarea' ? (
+            <div className="q-field endorsement-description">
+              <span className="q-muted">{field.label}</span>
+              <p>{value || '—'}</p>
+            </div>
+          ) : field.key === 'customerId' ? (
+            <CustomerField
+              records={records}
+              value={value}
+              state={customer}
+              onChange={(id) => {
+                setValues((previous) => ({ ...previous, customerId: id }));
+                setErrors((previous) => ({ ...previous, customerId: undefined }));
+              }}
+            />
+          ) : !editable && field.relationship ? (
+            <Select
+              label={field.label}
+              options={relationshipOptions(records, field.relationship)}
+              value={value || null}
+              searchable
+              linked
+              disabled
+              onChange={(next) => update(next ?? '')}
+            />
+          ) : !editable && field.key === 'renewable' ? (
+            <label className="policy-checkbox">
+              <input type="checkbox" checked={value === 'Renewable'} disabled />
+              <span>Renewable</span>
+            </label>
+          ) : !editable ? (
+            <label className="q-field">
+              <span>{field.label}</span>
+              <input value={display} disabled />
+            </label>
+          ) : field.input === 'date' ? (
+            <DatePicker
+              label={label}
+              value={value || null}
+              onChange={(date) => update(date ?? '')}
+            />
+          ) : (
+            <label className="q-field">
+              <span>{label}</span>
+              <input value={value} onChange={(event) => update(event.target.value)} />
+            </label>
+          )}
+        </div>
         {errors[field.key] && (
           <span className="field-error" role="alert">
             {errors[field.key]}
@@ -170,7 +219,7 @@ export function EndorsementForm({
 
   return (
     <SubmissionForm
-      title="Create endorsement"
+      title={endorsement ? 'Edit endorsement' : 'Create endorsement'}
       embedded={embedded}
       values={values}
       errors={errors}
@@ -205,6 +254,18 @@ export function EndorsementForm({
               </span>
             )}
           </div>
+          <div className="form-field">
+            <DatePicker
+              label="Endorsement effective date"
+              value={effectiveDate || null}
+              onChange={(date) => setEffectiveDate(date ?? '')}
+            />
+            {errors.endorsementEffectiveDate && (
+              <span className="field-error" role="alert">
+                {errors.endorsementEffectiveDate}
+              </span>
+            )}
+          </div>
           <label className="q-field">
             <span>Remarks</span>
             <textarea
@@ -219,29 +280,20 @@ export function EndorsementForm({
       </section>
       <section className="endorsement-policy-fields">
         <h3>Policy fields</h3>
-        <div className="form-grid">
+        {!Object.keys(changes).length && <p>No policy changes recorded.</p>}
+        <div className="form-grid policy-form-grid">
           <PolicyFormFields
-            fields={policyFieldsInOrder().filter(
-              (field) => !['createdBy', 'createdDate', 'cancellationDate'].includes(field.key),
-            )}
+            fields={policyFieldsInOrder()}
             renderField={renderPolicyField}
             urls={<PolicyUrlFields urls={policyUrls(policy)} disabled onChange={() => {}} />}
           />
         </div>
       </section>
-      <section className="section-heading">
-        <h3>Policy changes</h3>
-        <PolicyChangeDiff
-          changes={changes}
-          records={records}
-          pendingCustomerName={customer.draft?.name}
-        />
-        {errors.change && (
-          <span className="field-error" role="alert">
-            {errors.change}
-          </span>
-        )}
-      </section>
+      {errors.change && (
+        <span className="field-error" role="alert">
+          {errors.change}
+        </span>
+      )}
     </SubmissionForm>
   );
 }

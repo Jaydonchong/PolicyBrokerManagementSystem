@@ -115,3 +115,26 @@ it('records a payment on the invoice', () => {
     }),
   ]);
 });
+
+it('records the policy values on endorsement creation and edits to the proposal', () => {
+  const endorsement: InsuranceRecord = {
+    id: 'e',
+    kind: 'endorsements',
+    name: 'Correction',
+    reference: 'E-1',
+    change: { policyNumber: { old: 'P-1', new: 'P-2' } },
+  };
+  expect(auditRecordUpdate(undefined, endorsement, 'user')[0].changes).toEqual([
+    { field: 'Policy number', old: 'P-1', new: 'P-2' },
+  ]);
+  expect(
+    recordAudit(
+      endorsement,
+      {
+        ...endorsement,
+        change: { policyNumber: { old: 'P-1', new: 'P-3' } },
+      },
+      'user',
+    )?.changes,
+  ).toEqual([{ field: 'Policy number', old: 'P-2', new: 'P-3' }]);
+});

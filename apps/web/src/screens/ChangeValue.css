@@ -1,0 +1,56 @@
+.change-values {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.change-value {
+  padding: 5px 8px;
+  border-radius: var(--q-radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.change-value > span,
+.change-input-label {
+  font-size: 12px;
+  font-weight: 650;
+}
+.change-value-removed {
+  background: var(--q-danger-background);
+  color: var(--q-danger-text);
+}
+.change-value-added {
+  background: var(--q-success-background);
+  color: var(--q-success-text);
+}
+.change-value-added ins {
+  text-decoration: none;
+}
+.policy-change-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  padding: 16px;
+  margin: 0;
+}
+.policy-change-grid > div,
+.policy-change-grid dd {
+  min-width: 0;
+}
+.policy-change-grid dt {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--q-muted);
+}
+.policy-change-grid dd {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.policy-change-grid .policy-change-wide {
+  grid-column: 1 / -1;
+}
+@media (max-width: 560px) {
+  .policy-change-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

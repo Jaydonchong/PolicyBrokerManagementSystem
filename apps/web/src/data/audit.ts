@@ -1,7 +1,13 @@
 import { ulid } from 'ulid';
 import { fieldsByKind } from './fields';
 import { policyUrls } from './policyUrls';
-import type { AuditChange, AuditEvent, AuditEventName, InsuranceRecord } from './model';
+import {
+  endorsablePolicyFields,
+  type AuditChange,
+  type AuditEvent,
+  type AuditEventName,
+  type InsuranceRecord,
+} from './model';
 
 export function auditEvent(
   resourceId: string,
@@ -12,12 +18,28 @@ export function auditEvent(
   return { id: ulid(), resourceId, userId, event, date: new Date().toISOString(), ...details };
 }
 
+export function endorsementAuditChanges(
+  previous: InsuranceRecord | undefined,
+  next: InsuranceRecord,
+): AuditChange[] {
+  if (next.kind !== 'endorsements') return [];
+  return endorsablePolicyFields.flatMap((key) => {
+    const before = previous?.change?.[key];
+    const after = next.change?.[key];
+    const old = before ? before.new : (after?.old ?? null);
+    const value = after ? after.new : (before?.old ?? null);
+    if (old === value) return [];
+    const field = fieldsByKind.policies.find((item) => item.key === key)!;
+    return [{ field: field.label, old, new: value }];
+  });
+}
+
 export function recordAudit(
   previous: InsuranceRecord,
   next: InsuranceRecord,
   userId: string,
 ): AuditEvent | undefined {
-  const changes: AuditChange[] = [];
+  const changes = endorsementAuditChanges(previous, next);
   const fields = fieldsByKind[next.kind].filter(
     (field) => !['createdBy', 'createdDate'].includes(field.key),
   );
@@ -51,7 +73,10 @@ export function auditRecordUpdate(
   userId: string,
 ): AuditEvent[] {
   if (!previous) {
-    const events = [auditEvent(next.id, userId, 'Created')];
+    const changes = endorsementAuditChanges(undefined, next);
+    const events = [
+      auditEvent(next.id, userId, 'Created', changes.length ? { changes } : undefined),
+    ];
     if (next.documents?.length) {
       events.push(
         auditEvent(next.id, userId, 'Documents uploaded', {

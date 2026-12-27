@@ -179,8 +179,9 @@ it('shows the old and new policy values on an endorsement', () => {
       onDownloadDocument={() => {}}
     />,
   );
-  expect(markup).toContain('Previous value');
-  expect(markup).toContain('New value');
+  expect(markup).toContain('Linked policy not found.');
+  expect(markup).toContain('<del>Marine cover</del>');
+  expect(markup).toContain('<ins>Cargo cover</ins>');
   expect(markup).toContain('Marine cover');
   expect(markup).toContain('Cargo cover');
 });

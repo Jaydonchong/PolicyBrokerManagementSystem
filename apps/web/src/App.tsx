@@ -518,15 +518,32 @@ export function App() {
               )}
               {entityPage && mode.type === 'edit' && current && (
                 <section className="screen">
-                  <RecordForm
-                    key={current?.id ?? 'new'}
-                    kind={entityPage}
-                    record={current}
-                    records={data.records}
-                    optionValues={data.optionValues}
-                    onSave={saveRecord}
-                    onCancel={() => setMode({ type: 'list' })}
-                  />
+                  {current.kind === 'endorsements' &&
+                  data.records.some(
+                    (item) => item.kind === 'policies' && item.id === current.policyId,
+                  ) ? (
+                    <EndorsementForm
+                      key={current.id}
+                      policy={data.records.find(
+                        (item) => item.kind === 'policies' && item.id === current.policyId,
+                      )!}
+                      endorsement={current}
+                      records={data.records}
+                      optionValues={data.optionValues}
+                      onSave={saveRecord}
+                      onCancel={() => setMode({ type: 'list' })}
+                    />
+                  ) : (
+                    <RecordForm
+                      key={current.id}
+                      kind={entityPage}
+                      record={current}
+                      records={data.records}
+                      optionValues={data.optionValues}
+                      onSave={saveRecord}
+                      onCancel={() => setMode({ type: 'list' })}
+                    />
+                  )}
                 </section>
               )}
               {entityPage === 'policies' && mode.type === 'endorse' && current && (

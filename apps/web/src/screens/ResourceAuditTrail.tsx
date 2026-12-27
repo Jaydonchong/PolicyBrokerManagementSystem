@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
-import type { AuditEvent, InsuranceRecord } from '../data/model';
+import { formatDate, type AuditEvent, type InsuranceRecord } from '../data/model';
+import { ChangeValue } from './ChangeValue';
 import { pathForRecord } from '../navigation';
 import './ResourceAuditTrail.css';
 
@@ -31,7 +32,7 @@ export function ResourceAuditTrail({
   function displayValue(value: string | null) {
     if (!value) return '—';
     const record = records.find((item) => item.id === value);
-    return record?.name ?? value;
+    return record?.name ?? (/^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value) : value);
   }
 
   return (
@@ -93,24 +94,19 @@ export function ResourceAuditTrail({
                     <tr id={'audit-' + event.id} hidden={!isOpen}>
                       <td colSpan={3} className="audit-detail">
                         {event.changes?.length ? (
-                          <table className="q-table">
-                            <thead>
-                              <tr>
-                                <th scope="col">Field</th>
-                                <th scope="col">Previous value</th>
-                                <th scope="col">New value</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {event.changes.map((change) => (
-                                <tr key={change.field}>
-                                  <th scope="row">{change.field}</th>
-                                  <td>{displayValue(change.old)}</td>
-                                  <td>{displayValue(change.new)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                          <dl className="audit-changes">
+                            {event.changes.map((change, index) => (
+                              <div key={change.field + '-' + index}>
+                                <dt>{change.field}</dt>
+                                <dd>
+                                  <ChangeValue
+                                    previous={change.old ? displayValue(change.old) : null}
+                                    next={change.new ? displayValue(change.new) : null}
+                                  />
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
                         ) : null}
                         {event.details && <p className="audit-text">{event.details}</p>}
                         {linked && (

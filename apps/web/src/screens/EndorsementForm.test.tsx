@@ -30,3 +30,62 @@ it('prefills the selected policy and disables fields outside the endorsement sco
   expect(markup).toContain('Open calendar for Expiry date');
   expect(markup).toContain('No policy changes recorded.');
 });
+
+it('prefills an existing endorsement with its recorded previous and proposed values', () => {
+  const data = createSeedData();
+  const policy = {
+    ...data.records.find((record) => record.kind === 'policies')!,
+    name: 'New cover',
+  };
+  const endorsement = {
+    id: 'e',
+    kind: 'endorsements' as const,
+    name: 'Name correction',
+    reference: 'EN-1',
+    policyId: policy.id,
+    effectiveDate: '2026-12-20',
+    change: { name: { old: 'Old cover', new: 'New cover' } },
+  };
+  const markup = renderToStaticMarkup(
+    <EndorsementForm
+      policy={policy}
+      endorsement={endorsement}
+      records={[policy, endorsement]}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+  expect(markup).toContain('<del>Old cover</del>');
+  expect(markup).toContain('value="New cover"');
+  expect(markup).toContain('value="EN-1"');
+});
+
+it('starts a new endorsement with the current policy before upcoming changes', () => {
+  const data = createSeedData();
+  const policy = {
+    id: 'p',
+    kind: 'policies' as const,
+    name: 'Future cover',
+    reference: 'P-1',
+  };
+  const future = {
+    id: 'e',
+    kind: 'endorsements' as const,
+    name: 'Future change',
+    reference: 'E-1',
+    policyId: 'p',
+    effectiveDate: '2027-01-01',
+    change: { name: { old: 'Current cover', new: 'Future cover' } },
+  };
+  const markup = renderToStaticMarkup(
+    <EndorsementForm
+      policy={policy}
+      records={[policy, future]}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+  expect(markup).toContain('value="Current cover"');
+});

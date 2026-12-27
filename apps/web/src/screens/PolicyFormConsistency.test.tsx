@@ -54,7 +54,6 @@ it('uses the same policy sections in the endorsement form and keeps URLs read-on
     'Relationships',
     'Description',
     'Dates',
-    'Policy changes',
   ]);
   expect(markup).toContain('policy-description-layout');
   expect(markup).toContain('https://example.com/policy');

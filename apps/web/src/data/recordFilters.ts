@@ -125,7 +125,7 @@ type RecordFilterDefinition =
 
 export const recordFiltersByKind: Partial<Record<EntityKind, RecordFilterDefinition[]>> = {
   policies: [
-    { type: 'date', key: 'issuingDate', label: 'Issuing date range' },
+    { type: 'date', key: 'issuingDate', label: 'Issued date range' },
     { type: 'multi', key: 'renewable', label: 'Renewable' },
     { type: 'multi', key: 'insuranceClass', label: 'Class' },
     { type: 'multi', key: 'supplierId', label: 'Supplier' },
@@ -159,7 +159,7 @@ const statusOptions: Partial<Record<EntityKind, string[]>> = {
   users: ['Active', 'Inactive'],
   companies: ['Active', 'Inactive', 'Cancelled'],
   suppliers: ['Active', 'Inactive', 'Cancelled'],
-  policies: ['Created', 'Effective', 'Expired', 'Cancelled'],
+  policies: ['Created', 'Issued', 'Expired', 'Cancelled'],
   quotes: ['Created', 'Secured', 'Paid', 'Expired', 'Cancelled'],
   invoices: ['Issued', 'Paid', 'Expired', 'Cancelled'],
   endorsements: ['Effective', 'Cancelled'],

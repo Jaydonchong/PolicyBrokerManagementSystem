@@ -80,6 +80,73 @@ it('adds expanded samples to an existing workspace once without replacing edits'
   vi.unstubAllGlobals();
 });
 
+it('adds policy lifecycle samples to an already seeded workspace once', () => {
+  const data = createSeedData();
+  data.records = data.records.filter(
+    (record) =>
+      ![
+        'POL-123',
+        'POL-124',
+        'POL-125',
+        'POL-126',
+        'QT-2026-123',
+        'QT-2026-124',
+        'QT-2026-125',
+        'QT-2026-126',
+        'INV-2026-123',
+        'INV-2026-124',
+        'INV-2026-125',
+        'INV-2026-126',
+      ].includes(record.reference),
+  );
+  delete data.policyLifecycleSamplesSeeded;
+  let stored = JSON.stringify(data);
+  vi.stubGlobal('localStorage', {
+    getItem: () => stored,
+    setItem: (_key: string, value: string) => {
+      stored = value;
+    },
+  });
+  const loaded = loadPrototypeData();
+  expect(
+    ['QBE-MAR-26040', 'QBE-CAR-26041', 'QBE-MOT-26042'].map((number) =>
+      recordStatus(loaded.records.find((record) => record.policyNumber === number)!),
+    ),
+  ).toEqual(['Issued', 'Expired', 'Cancelled']);
+  const pending = loaded.records.find((record) => record.reference === 'POL-126')!;
+  expect(recordStatus(pending)).toBe('Created');
+  pending.name = 'Edited pending policy';
+  stored = JSON.stringify(loaded);
+  expect(loadPrototypeData().records.find((record) => record.id === pending.id)?.name).toBe(
+    pending.name,
+  );
+  vi.unstubAllGlobals();
+});
+
+it('adds upcoming endorsement samples to existing workspaces without replacing edits', () => {
+  const data = createSeedData();
+  data.records = data.records.filter(
+    (record) => !['POL-127', 'POL-128', 'EN-151', 'EN-152', 'EN-153'].includes(record.reference),
+  );
+  delete data.upcomingEndorsementSamplesSeeded;
+  let stored = JSON.stringify(data);
+  vi.stubGlobal('localStorage', {
+    getItem: () => stored,
+    setItem: (_key: string, value: string) => {
+      stored = value;
+    },
+  });
+  const loaded = loadPrototypeData();
+  const policy = loaded.records.find((record) => record.reference === 'POL-128')!;
+  expect(policySnapshot(policy, loaded.records).upcomingByField.name).toHaveLength(2);
+  policy.name = 'Edited fleet cover';
+  stored = JSON.stringify(loaded);
+  expect(loadPrototypeData().records.find((record) => record.id === policy.id)?.name).toBe(
+    'Edited fleet cover',
+  );
+  vi.unstubAllGlobals();
+});
+
 it('covers policy, quote and invoice lifecycles with linked and balanced records', () => {
   const { records } = createSeedData();
   const samples = records.filter((record) => record.id.startsWith('01K000'));
@@ -92,7 +159,7 @@ it('covers policy, quote and invoice lifecycles with linked and balanced records
     );
 
   expect(statuses('policies')).toEqual(
-    new Set(['Effective', 'Created', 'Expired', 'Cancelled', 'Deleted']),
+    new Set(['Issued', 'Created', 'Expired', 'Cancelled', 'Deleted']),
   );
   expect(statuses('quotes')).toEqual(
     new Set(['Created', 'Secured', 'Paid', 'Expired', 'Cancelled', 'Deleted']),
@@ -125,28 +192,4 @@ it('covers policy, quote and invoice lifecycles with linked and balanced records
       if (kind) expect(byId.get(item.referenceId)?.kind, record.reference).toBe(kind);
     }
   }
-});
-
-it('adds upcoming endorsement samples to existing workspaces without replacing edits', () => {
-  const data = createSeedData();
-  data.records = data.records.filter(
-    (record) => !['POL-127', 'POL-128', 'EN-151', 'EN-152', 'EN-153'].includes(record.reference),
-  );
-  delete data.upcomingEndorsementSamplesSeeded;
-  let stored = JSON.stringify(data);
-  vi.stubGlobal('localStorage', {
-    getItem: () => stored,
-    setItem: (_key: string, value: string) => {
-      stored = value;
-    },
-  });
-  const loaded = loadPrototypeData();
-  const policy = loaded.records.find((record) => record.reference === 'POL-128')!;
-  expect(policySnapshot(policy, loaded.records).upcomingByField.name).toHaveLength(2);
-  policy.name = 'Edited fleet cover';
-  stored = JSON.stringify(loaded);
-  expect(loadPrototypeData().records.find((record) => record.id === policy.id)?.name).toBe(
-    'Edited fleet cover',
-  );
-  vi.unstubAllGlobals();
 });

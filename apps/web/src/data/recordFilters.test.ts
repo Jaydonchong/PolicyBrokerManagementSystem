@@ -41,7 +41,7 @@ describe('record filter options', () => {
   it('includes all policy statuses without requiring matching policies', () => {
     expect(
       recordFilterOptions('status', [], defaultOptionValues(), 'policies').map((o) => o.value),
-    ).toEqual(['Created', 'Effective', 'Expired', 'Cancelled']);
+    ).toEqual(['Created', 'Issued', 'Expired', 'Cancelled']);
   });
 
   it('lists relationship records even when no table rows reference them', () => {
@@ -87,7 +87,7 @@ describe('record filters', () => {
 
   it('combines selections with inclusive date ranges and derived status', () => {
     const filters = {
-      selections: { customerId: ['c1', 'c2'], status: ['Effective'] },
+      selections: { customerId: ['c1', 'c2'], status: ['Issued'] },
       ranges: { issuingDate: { from: '2026-12-01', to: '2026-12-01' } },
     };
     expect(matchesRecordFilters(policy, [policy], filters)).toBe(true);

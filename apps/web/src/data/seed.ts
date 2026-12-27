@@ -2,6 +2,7 @@ import { DEFAULT_POLICY_RENEWABILITY, type InsuranceRecord, type PrototypeData }
 import { defaultOptionValues } from './optionValues';
 import { currentUser, jaydonUser, mayaUser } from './currentUser';
 import { repairCreationMetadata } from './creationMetadata';
+import { backfillAuditHistory } from './auditBackfill';
 import { createExpandedSamples } from './seedScenarios';
 
 export const seedReferenceUpdates = [
@@ -549,10 +550,11 @@ const records: InsuranceRecord[] = [
 
 export function createSeedData(): PrototypeData {
   const expanded = createExpandedSamples();
-  return {
+  return backfillAuditHistory({
     records: [...repairCreationMetadata(structuredClone(records)), ...expanded.records],
     auditEvents: expanded.auditEvents,
     expandedSamplesSeeded: true,
+    policyLifecycleSamplesSeeded: true,
     upcomingEndorsementSamplesSeeded: true,
     additionalUsersSeeded: true,
     optionValues: defaultOptionValues(),
@@ -565,5 +567,5 @@ export function createSeedData(): PrototypeData {
       }),
       value,
     })),
-  };
+  });
 }

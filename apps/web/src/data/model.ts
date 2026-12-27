@@ -157,8 +157,9 @@ export interface PrototypeData {
   auditEvents?: AuditEvent[];
   additionalUsersSeeded?: boolean;
   expandedSamplesSeeded?: boolean;
-  endorsementStateMaterialized?: boolean;
+  policyLifecycleSamplesSeeded?: boolean;
   upcomingEndorsementSamplesSeeded?: boolean;
+  endorsementStateMaterialized?: boolean;
   optionValues: OptionValues;
   insuranceClassColors?: InsuranceClassColors;
   followUpOptions: string[];
@@ -208,21 +209,28 @@ export function canCreateInvoice(record: InsuranceRecord, records: InsuranceReco
   );
 }
 
+export function invoicePaidAmount(invoice: InsuranceRecord): number {
+  return (
+    (invoice.payments ?? []).reduce((sum, payment) => sum + Math.round(payment.amount * 100), 0) /
+    100
+  );
+}
+
 export function recordStatus(record: InsuranceRecord, records: InsuranceRecord[] = []): string {
   if (record.status === DELETED_STATUS) return DELETED_STATUS;
   if (record.kind === 'customers') return '';
   if (record.kind === 'policies') {
     if (record.cancellationDate && record.cancellationDate <= DEMO_DATE) return 'Cancelled';
-    if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
     const isIssued = !!record.issuingDate && record.issuingDate <= DEMO_DATE;
-    const hasStarted = !!record.effectiveDate && record.effectiveDate <= DEMO_DATE;
-    return isIssued && hasStarted ? 'Effective' : 'Created';
+    if (!isIssued) return 'Created';
+    if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
+    return 'Issued';
   }
   if (record.kind === 'invoices') {
     if (record.cancellationDate && record.cancellationDate <= DEMO_DATE) return 'Cancelled';
     const payments = record.payments ?? [];
-    const paidCents = payments.reduce((sum, payment) => sum + Math.round(payment.amount * 100), 0);
-    if (payments.length && paidCents >= Math.round((record.amount ?? 0) * 100)) return 'Paid';
+    const total = Math.round((record.amount ?? 0) * 100) / 100;
+    if (payments.length && invoicePaidAmount(record) >= total) return 'Paid';
     if (record.expiryDate && record.expiryDate < DEMO_DATE) return 'Expired';
     if (record.status === 'Created' || (record.issuingDate && record.issuingDate > DEMO_DATE)) {
       return 'Created';

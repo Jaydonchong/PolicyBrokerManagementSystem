@@ -46,6 +46,19 @@ describe('Policy dashboard workloads', () => {
     },
   ];
 
+  it('counts issued policies as effective only after their effective date', () => {
+    const filters = dashboardPolicyFilters('2026-12-01', '2026-12-31', 30, ['Renewable']);
+    expect(policyDashboardRows(policies, filters.effective).map((policy) => policy.id)).toEqual([
+      'p1',
+      'p5',
+    ]);
+    expect(policyDashboardRows(policies, filters.issued).map((policy) => policy.id)).toEqual([
+      'p1',
+      'p2',
+      'p5',
+    ]);
+  });
+
   it('excludes renewed policies and includes the 15-day creation boundary', () => {
     const filters = dashboardPolicyFilters('2026-12-01', '2026-12-31', 60, [
       'Renewable',

@@ -27,12 +27,13 @@ export function dashboardPolicyFilters(
 ) {
   const issued = policyFilters();
   issued.ranges.issuingDate = { from, to };
-  issued.selections.status = ['Created', 'Effective', 'Expired'];
+  issued.selections.status = ['Issued', 'Expired'];
   const effective = policyFilters();
-  effective.selections.status = ['Effective'];
+  effective.selections.status = ['Issued'];
+  effective.ranges.effectiveDate = { from: null, to: DEMO_DATE };
   const expiry = (period: number): RecordFilterState => ({
     selections: {
-      status: ['Created', 'Effective'],
+      status: ['Issued'],
       renewable: renewable.length ? renewable : ['__none__'],
     },
     ranges: {},

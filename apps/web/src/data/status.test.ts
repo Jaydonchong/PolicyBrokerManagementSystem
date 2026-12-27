@@ -30,18 +30,18 @@ it('reports Deleted for every resource kind before deriving other statuses', () 
 });
 
 describe('derived policy status', () => {
-  it('is Created before the effective date even when issued', () => {
-    expect(recordStatus(policy)).toBe('Created');
+  it('is Issued before the effective date once issued', () => {
+    expect(recordStatus(policy)).toBe('Issued');
   });
 
-  it('uses cancellation, expiry and effective dates in that order', () => {
-    expect(recordStatus({ ...policy, effectiveDate: '2026-12-17' })).toBe('Effective');
+  it('uses cancellation and expiry dates before issuance status', () => {
+    expect(recordStatus({ ...policy, effectiveDate: '2026-12-17' })).toBe('Issued');
     expect(recordStatus({ ...policy, expiryDate: '2026-12-16' })).toBe('Expired');
     expect(
       recordStatus({ ...policy, expiryDate: '2026-12-16', cancellationDate: '2026-12-17' }),
     ).toBe('Cancelled');
     expect(recordStatus({ ...policy, effectiveDate: '2026-12-17', expiryDate: '2026-12-17' })).toBe(
-      'Effective',
+      'Issued',
     );
     expect(recordStatus({ ...policy, issuingDate: undefined, effectiveDate: '2026-12-01' })).toBe(
       'Created',

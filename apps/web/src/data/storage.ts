@@ -12,6 +12,7 @@ import { currentUser, isMockUserId, mockLoginUsers } from './currentUser';
 import { invoiceTotal } from './invoiceAmounts';
 import { repairCreationMetadata } from './creationMetadata';
 import { repairDeletionMetadata } from './deletionMetadata';
+import { backfillAuditHistory } from './auditBackfill';
 import { addExpandedSamples } from './seedScenarios';
 import { materializeLegacyEndorsements } from './policyEndorsements';
 
@@ -48,12 +49,15 @@ export function loadPrototypeData(): PrototypeData {
       const records = repairCreationMetadata(migratedData.records);
       const migrated =
         records === migratedData.records ? migratedData : { ...migratedData, records };
-      const withExpandedSamples = addExpandedSamples(repairDeletionMetadata(migrated));
-      const current = withExpandedSamples.endorsementStateMaterialized
-        ? withExpandedSamples
+      const withAuditHistory = backfillAuditHistory(
+        addExpandedSamples(repairDeletionMetadata(migrated)),
+        new Set(createSeedData().records.map((record) => record.id)),
+      );
+      const current = withAuditHistory.endorsementStateMaterialized
+        ? withAuditHistory
         : {
-            ...withExpandedSamples,
-            records: materializeLegacyEndorsements(withExpandedSamples.records),
+            ...withAuditHistory,
+            records: materializeLegacyEndorsements(withAuditHistory.records),
             endorsementStateMaterialized: true,
           };
       if (current !== normalized) savePrototypeData(current);

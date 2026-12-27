@@ -257,6 +257,46 @@ const terms = [
     '2026-12-16',
     'Non-renewable',
   ],
+  [
+    'Warehouse transit cover',
+    'QBE-MAR-26040',
+    'Marine',
+    4,
+    '2026-12-15',
+    '2026-12-20',
+    '2027-12-19',
+    'Renewable',
+  ],
+  [
+    'Seasonal delivery cover',
+    'QBE-CAR-26041',
+    'Car',
+    10,
+    '2026-09-02',
+    '2026-09-03',
+    '2026-12-10',
+    'Non-renewable',
+  ],
+  [
+    'Tour operator fleet cover',
+    'QBE-MOT-26042',
+    'Motor',
+    11,
+    '2026-07-01',
+    '2026-07-02',
+    '2027-07-01',
+    'Renewable',
+  ],
+  [
+    'Coastal equipment cover pending issue',
+    'QBE-MAR-26043',
+    'Marine',
+    5,
+    '',
+    '2026-12-22',
+    '2027-12-21',
+    'Non-renewable',
+  ],
 ] as const;
 
 export function createExpandedSamples(): {
@@ -376,7 +416,7 @@ export function createExpandedSamples(): {
         kind: 'policies',
         name,
         reference: 'POL-' + String(101 + index),
-        policyNumber: number,
+        ...(issued ? { policyNumber: number } : {}),
         insuranceClass,
         customerId: customerRecords[customer].id,
         companyId:
@@ -391,15 +431,19 @@ export function createExpandedSamples(): {
             : isMarine
               ? '01JGFJJZ06RZ9YSDBSA2D7J31P'
               : '01JGFJJZ0750NVQWNHDY6D678B',
-        createdDate: issued || '2026-11-25',
+        createdDate:
+          index >= 22 && issued
+            ? new Date(Date.parse(issued + 'T00:00:00Z') - 2 * 86400000).toISOString().slice(0, 10)
+            : issued || '2026-11-25',
         createdBy: users[index % users.length],
         effectiveDate: effective,
         expiryDate: expiry,
         renewable,
         ...(issued ? { issuingDate: issued } : {}),
-        ...(index === 14 || index === 15
+        ...(index === 14 || index === 15 || index === 24
           ? {
-              cancellationDate: index === 14 ? '2026-08-10' : '2026-09-15',
+              cancellationDate:
+                index === 14 ? '2026-08-10' : index === 15 ? '2026-09-15' : '2026-10-12',
               cancelledBy: users[index % users.length],
               cancellationRemarks: 'Cancelled at the insured’s request.',
             }
@@ -823,19 +867,31 @@ export function addExpandedSamples(data: PrototypeData): PrototypeData {
       record.id === '01JGFJJZ08RJCVEQEES4536BWE' &&
       (record.policyNumber === 'MG-MAR-8104' || record.reference === 'VESSEL-014'),
   );
-  if ((data.expandedSamplesSeeded && data.upcomingEndorsementSamplesSeeded) || !hasOriginalPolicy)
+  if (
+    (data.expandedSamplesSeeded &&
+      data.policyLifecycleSamplesSeeded &&
+      data.upcomingEndorsementSamplesSeeded) ||
+    !hasOriginalPolicy
+  )
     return data;
   const expanded = createExpandedSamples();
   const existingIds = new Set(data.records.map((record) => record.id));
+  const lifecycleIds = new Set(
+    [222, 223, 224, 225, 622, 623, 624, 625, 822, 823, 824, 825].map(sampleId),
+  );
   const upcomingIds = new Set([226, 227, 450, 451, 452].map(sampleId));
   const additions = expanded.records.filter(
     (record) =>
-      !existingIds.has(record.id) && (!data.expandedSamplesSeeded || upcomingIds.has(record.id)),
+      !existingIds.has(record.id) &&
+      (!data.expandedSamplesSeeded ||
+        (!data.policyLifecycleSamplesSeeded && lifecycleIds.has(record.id)) ||
+        (!data.upcomingEndorsementSamplesSeeded && upcomingIds.has(record.id))),
   );
   const addedIds = new Set(additions.map((record) => record.id));
   return {
     ...data,
     expandedSamplesSeeded: true,
+    policyLifecycleSamplesSeeded: true,
     upcomingEndorsementSamplesSeeded: true,
     records: [...data.records, ...additions],
     auditEvents: [

@@ -64,19 +64,8 @@
 }
 
 .record-details-screen .screen-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 14px;
-}
-
-.record-details-screen .screen-heading > div:first-child {
+  display: block;
   min-width: 0;
-}
-
-.record-details-screen .record-details-actions {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: end;
 }
 
 .record-details-screen .screen-heading h1 {
@@ -89,16 +78,6 @@
   line-height: 1.2;
 }
 
-@media (max-width: 560px) {
-  .record-details-screen .screen-heading {
-    column-gap: 4px;
-  }
-
-  .record-details-screen .record-details-actions {
-    flex-wrap: nowrap;
-    gap: 2px;
-  }
-}
 .resource-details-layout {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
@@ -261,4 +240,8 @@
     grid-column: 1 / -1;
     grid-row: auto;
   }
+}
+
+.record-reference {
+  overflow-wrap: anywhere;
 }

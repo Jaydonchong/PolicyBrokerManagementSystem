@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useDialogDismiss } from '../Dialog/Dialog';
 import './styles.scss';
 
 export interface SubmissionFormProps<T> {
@@ -21,6 +22,7 @@ export function SubmissionForm<T>({
   embedded = false,
   children,
 }: SubmissionFormProps<T>) {
+  const dismissDialog = useDialogDismiss();
   const hasErrors = Object.values(errors).some(Boolean);
   return (
     <form
@@ -31,14 +33,14 @@ export function SubmissionForm<T>({
       }}
     >
       {!embedded && <h2>{title}</h2>}
-      {children}
+      <div className="q-form-fields">{children}</div>
       {hasErrors && (
         <div className="q-error" role="alert">
           Check the highlighted fields before saving.
         </div>
       )}
       <div className="q-form-actions">
-        <button className="q-button" type="button" onClick={onCancel}>
+        <button className="q-button" type="button" onClick={() => dismissDialog(onCancel)}>
           Cancel
         </button>
         <button className="q-button q-primary" type="submit">

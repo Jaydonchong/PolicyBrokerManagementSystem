@@ -241,7 +241,12 @@ export function TableList<T>({
           </div>
         </div>
       )}
-      <div className={stickyHeader ? 'q-table-scroll q-table-sticky' : 'q-table-scroll'}>
+      <div
+        className={stickyHeader ? 'q-table-scroll q-table-sticky' : 'q-table-scroll'}
+        role="region"
+        aria-label="Scrollable data table"
+        tabIndex={0}
+      >
         <table
           className={hasFixedColumns ? 'q-table q-table-fixed' : 'q-table'}
           style={

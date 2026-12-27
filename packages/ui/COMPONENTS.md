@@ -22,7 +22,7 @@ Components receive values and report changes through callbacks where applicable.
 | [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)                   | Display document metadata and add, download or remove documents.    | `documents`, `headingLevel`, `onAdd`, `onDownloadAll`, `onDownload`, `onRemove`                                    |
 | [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                                  | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                                                         |
 | [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)             | Display a line, bar or pie chart with a data table.                 | `title`, `titleContent`, `headerContent`, `kind`, `points`, `valuePrefix`, `yAxisStep`                             |
-| [`Dialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Dialog/Dialog.tsx)                                     | Display a modal or mobile bottom drawer.                            | `open`, `onOpenChange`, `title`, `description`, `children`, `footer`, `className`                                  |
+| [`Dialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Dialog/Dialog.tsx)                                     | Display a modal or mobile bottom drawer.                            | `open`, `onOpenChange`, `title`, `description`, `children`, `footer`, `className`, `variant`                       |
 | [`ConfirmationDialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ConfirmationDialog/ConfirmationDialog.tsx) | Confirm a destructive action in a modal or mobile bottom drawer.    | `open`, `onOpenChange`, `title`, `description`, `confirmLabel`, `onConfirm`                                        |
 
 ## Component behavior
@@ -101,9 +101,12 @@ Components receive values and report changes through callbacks where applicable.
   Set `valuePrefix` to display a unit before values in the data table and pie legend.
   Supply `titleContent` to render a custom chart heading while retaining the accessible title.
 - `Dialog` opens as a centered modal above 560px and a content-height bottom drawer at 560px and below.
+  Set `variant="form"` for a full-height phone drawer or `variant="action"` for a bottom action drawer at every width.
+  Phone drawers slide in and out unless reduced motion is requested.
   The caller owns `open` and handles dismissal through `onOpenChange`.
   Escape, the close button and the backdrop request dismissal.
   The body scrolls when content exceeds the available height.
+  Phone form drawers keep the header and form actions visible while fields scroll.
 
 - `ConfirmationDialog` focuses Cancel when opened and calls `onConfirm` when the confirmation button is selected.
   The caller controls `open` and closes the dialog after confirmation.

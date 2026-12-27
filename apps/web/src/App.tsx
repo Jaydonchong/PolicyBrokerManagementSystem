@@ -1,6 +1,8 @@
 import { ConfirmationDialog, Dialog, DocumentList, EnumEditor, Select } from '@qbe/ui';
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { AppNavigation } from './AppNavigation';
+import { useMediaQuery } from './useMediaQuery';
 import {
   entityKinds,
   entityLabels,
@@ -31,7 +33,6 @@ import {
   pathForPage,
   pathForRecord,
   recordFromPath,
-  settingsSections,
   type Page,
 } from './navigation';
 import { Dashboard } from './screens/Dashboard';
@@ -53,6 +54,7 @@ type PendingDeletion =
   | { type: 'document'; ownerId: string; id: string; name: string };
 
 export function App() {
+  const isPhone = useMediaQuery('(max-width: 560px)');
   const [loginId, setLoginId] = useState(loadLogin);
   const [data, setData] = useState(loadPrototypeData);
   const loggedInUser = data.records.find(
@@ -354,69 +356,13 @@ export function App() {
 
   return (
     <CurrentUserContext.Provider value={loggedInUser}>
-      <div className="app-shell">
-        <header className="app-header">
-          <Link className="brand" to={pathForPage('dashboard')} onClick={handlePageLinkClick}>
-            <span className="brand-mark" aria-hidden="true">
-              Q
-            </span>
-            <strong>QBE Insurance</strong>
-          </Link>
-          <nav aria-label="Main navigation">
-            <div className="nav-group" role="group" aria-label="Records">
-              {entityKinds
-                .filter((kind) => !isSettingsSection(kind) && kind !== 'customers')
-                .map((kind) => (
-                  <NavLink
-                    caseSensitive
-                    key={kind}
-                    to={pathForPage(kind)}
-                    onClick={handlePageLinkClick}
-                  >
-                    {entityLabels[kind].plural}
-                  </NavLink>
-                ))}
-            </div>
-            <div className="nav-group nav-actions" role="group" aria-label="Configuration">
-              <NavLink caseSensitive to={pathForPage('customers')} onClick={handlePageLinkClick}>
-                Customers
-              </NavLink>
-              <Link
-                to={pathForPage('companies')}
-                aria-current={isSettingsSection(page) ? 'page' : undefined}
-                onClick={handlePageLinkClick}
-              >
-                Settings
-              </Link>
-              <button className="reset-button" type="button" onClick={reset}>
-                Reset sample data
-              </button>
-            </div>
-          </nav>
-          <details
-            className="nav-user"
-            onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget))
-                event.currentTarget.open = false;
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.currentTarget.open = false;
-                event.currentTarget.querySelector('summary')?.focus();
-              }
-            }}
-          >
-            <summary>
-              <span>Logged in as</span>
-              <strong>{loggedInUser.name}</strong>
-            </summary>
-            <div className="nav-user-dropdown">
-              <button type="button" onClick={logOut}>
-                Log out
-              </button>
-            </div>
-          </details>
-        </header>
+      <AppNavigation
+        page={page}
+        userName={loggedInUser.name}
+        onPageLinkClick={handlePageLinkClick}
+        onReset={reset}
+        onLogOut={logOut}
+      >
         <main className="main-content">
           {notice && mode.type !== 'new' && (
             <div className="notice" role="status">
@@ -426,22 +372,7 @@ export function App() {
               </button>
             </div>
           )}
-          <div className={isSettingsSection(page) ? 'settings-layout' : undefined}>
-            {isSettingsSection(page) && (
-              <nav className="settings-nav" aria-label="Settings sections">
-                <span className="eyebrow">Sections</span>
-                {settingsSections.map((section) => (
-                  <NavLink
-                    caseSensitive
-                    key={section}
-                    to={pathForPage(section)}
-                    onClick={handlePageLinkClick}
-                  >
-                    {section === 'options' ? 'Option values' : entityLabels[section].plural}
-                  </NavLink>
-                ))}
-              </nav>
-            )}
+          <div>
             <div className={isSettingsSection(page) ? 'settings-content' : undefined}>
               {page === 'dashboard' && <Dashboard data={data} />}
               {page === null && (
@@ -459,76 +390,86 @@ export function App() {
                   </div>
                 </section>
               )}
-              {entityPage && !recordRoute && (mode.type === 'list' || mode.type === 'new') && (
-                <>
-                  <Records
-                    key={entityPage}
-                    kind={entityPage}
-                    records={data.records}
-                    optionValues={data.optionValues}
-                    insuranceClassColors={data.insuranceClassColors}
-                    onNew={() => {
-                      setNotice('');
-                      setMode({ type: 'new' });
-                    }}
-                    onView={viewRecord}
-                    onCreateInvoice={createInvoice}
-                    onCreatePayment={createPayment}
-                    onSecure={updateRecord}
-                  />
-                  <Dialog
-                    open={mode.type === 'new'}
-                    onOpenChange={(open) => {
-                      if (!open) {
+              {entityPage &&
+                !recordRoute &&
+                (mode.type === 'list' ||
+                  mode.type === 'new' ||
+                  (isPhone && mode.type === 'invoice')) && (
+                  <>
+                    <Records
+                      key={entityPage}
+                      kind={entityPage}
+                      records={data.records}
+                      optionValues={data.optionValues}
+                      insuranceClassColors={data.insuranceClassColors}
+                      onNew={() => {
                         setNotice('');
-                        setMode({ type: 'list' });
+                        setMode({ type: 'new' });
+                      }}
+                      onView={viewRecord}
+                      onCreateInvoice={createInvoice}
+                      onCreatePayment={createPayment}
+                      onSecure={updateRecord}
+                    />
+                    <Dialog
+                      open={mode.type === 'new'}
+                      onOpenChange={(open) => {
+                        if (!open) {
+                          setNotice('');
+                          setMode({ type: 'list' });
+                        }
+                      }}
+                      variant="form"
+                      title={'New ' + entityLabels[entityPage].singular.toLowerCase()}
+                      description={
+                        notice ? (
+                          <span className="q-error" role="alert">
+                            {notice}
+                          </span>
+                        ) : undefined
                       }
-                    }}
-                    title={'New ' + entityLabels[entityPage].singular.toLowerCase()}
-                    description={
-                      notice ? (
-                        <span className="q-error" role="alert">
-                          {notice}
-                        </span>
-                      ) : undefined
-                    }
-                  >
-                    {mode.type === 'new' && entityPage === 'endorsements' && (
-                      <NewEndorsement
-                        records={data.records}
-                        optionValues={data.optionValues}
-                        insuranceClassColors={data.insuranceClassColors}
-                        onSave={saveRecord}
-                        onCancel={() => {
-                          setNotice('');
-                          setMode({ type: 'list' });
-                        }}
-                      />
-                    )}
-                    {mode.type === 'new' && entityPage !== 'endorsements' && (
-                      <RecordForm
-                        key="new"
-                        kind={entityPage}
-                        records={data.records}
-                        optionValues={data.optionValues}
-                        insuranceClassColors={data.insuranceClassColors}
-                        onSave={saveRecord}
-                        onCancel={() => {
-                          setNotice('');
-                          setMode({ type: 'list' });
-                        }}
-                        embedded
-                      />
-                    )}
-                  </Dialog>
-                </>
-              )}
+                    >
+                      {mode.type === 'new' && entityPage === 'endorsements' && (
+                        <NewEndorsement
+                          records={data.records}
+                          optionValues={data.optionValues}
+                          insuranceClassColors={data.insuranceClassColors}
+                          onSave={saveRecord}
+                          onCancel={() => {
+                            setNotice('');
+                            setMode({ type: 'list' });
+                          }}
+                        />
+                      )}
+                      {mode.type === 'new' && entityPage !== 'endorsements' && (
+                        <RecordForm
+                          key="new"
+                          kind={entityPage}
+                          records={data.records}
+                          optionValues={data.optionValues}
+                          insuranceClassColors={data.insuranceClassColors}
+                          onSave={saveRecord}
+                          onCancel={() => {
+                            setNotice('');
+                            setMode({ type: 'list' });
+                          }}
+                          embedded
+                        />
+                      )}
+                    </Dialog>
+                  </>
+                )}
               {mode.type === 'invoice' && invoiceSource && (
-                <section className="screen">
+                <ResponsiveForm
+                  phone={isPhone}
+                  title="Create invoice"
+                  onClose={() => setMode({ type: 'list' })}
+                >
                   <RecordForm
                     key={invoiceSource.id}
                     kind="invoices"
                     invoiceFor={invoiceSource}
+                    embedded={isPhone}
                     records={data.records}
                     optionValues={data.optionValues}
                     insuranceClassColors={data.insuranceClassColors}
@@ -538,10 +479,14 @@ export function App() {
                       setMode({ type: 'list' });
                     }}
                   />
-                </section>
+                </ResponsiveForm>
               )}
               {entityPage && mode.type === 'edit' && current && (
-                <section className="screen">
+                <ResponsiveForm
+                  phone={isPhone}
+                  title={'Edit ' + entityLabels[entityPage].singular.toLowerCase()}
+                  onClose={() => setMode({ type: 'list' })}
+                >
                   {current.kind === 'endorsements' &&
                   data.records.some(
                     (item) => item.kind === 'policies' && item.id === current.policyId,
@@ -552,6 +497,7 @@ export function App() {
                         (item) => item.kind === 'policies' && item.id === current.policyId,
                       )!}
                       endorsement={current}
+                      embedded={isPhone}
                       records={data.records}
                       optionValues={data.optionValues}
                       insuranceClassColors={data.insuranceClassColors}
@@ -563,6 +509,7 @@ export function App() {
                       key={current.id}
                       kind={entityPage}
                       record={current}
+                      embedded={isPhone}
                       records={data.records}
                       optionValues={data.optionValues}
                       insuranceClassColors={data.insuranceClassColors}
@@ -570,12 +517,17 @@ export function App() {
                       onCancel={() => setMode({ type: 'list' })}
                     />
                   )}
-                </section>
+                </ResponsiveForm>
               )}
               {entityPage === 'policies' && mode.type === 'endorse' && current && (
-                <section className="screen">
+                <ResponsiveForm
+                  phone={isPhone}
+                  title="Create endorsement"
+                  onClose={() => setMode({ type: 'list' })}
+                >
                   <EndorsementForm
                     policy={current}
+                    embedded={isPhone}
                     records={data.records}
                     optionValues={data.optionValues}
                     insuranceClassColors={data.insuranceClassColors}
@@ -585,7 +537,7 @@ export function App() {
                       setMode({ type: 'list' });
                     }}
                   />
-                </section>
+                </ResponsiveForm>
               )}
               {recordRoute && !current && (
                 <section className="screen">
@@ -600,45 +552,50 @@ export function App() {
                   </Link>
                 </section>
               )}
-              {recordRoute && (mode.type === 'list' || mode.type === 'renew') && current && (
-                <RecordDetails
-                  record={current}
-                  records={data.records}
-                  optionValues={data.optionValues}
-                  insuranceClassColors={data.insuranceClassColors}
-                  onBack={() => {
-                    navigate(current.kind);
-                  }}
-                  onViewRecord={viewRecord}
-                  onCreateInvoice={createInvoice}
-                  onCreatePayment={createPayment}
-                  onCancelInvoice={updateRecord}
-                  onCancelQuote={updateRecord}
-                  onCancelResource={updateRecord}
-                  auditEvents={data.auditEvents}
-                  onSecure={updateRecord}
-                  onEdit={() => {
-                    setNotice('');
-                    setMode({ type: 'edit', id: current.id });
-                  }}
-                  onCreateEndorsement={() => {
-                    setNotice('');
-                    setMode({ type: 'endorse', id: current.id });
-                  }}
-                  onRenew={() => {
-                    setNotice('');
-                    setMode({ type: 'renew', id: current.id });
-                  }}
-                  onDelete={() => requestDeleteRecord(current)}
-                  onAddDocuments={(files) => void addDocuments(current.id, files)}
-                  onRemoveDocument={(id) => requestRemoveDocument(current.id, id)}
-                  onDownloadDocument={(id) => downloadDocument(current.id, id)}
-                  onDownloadAllDocuments={() => downloadAllDocuments(current.id)}
-                />
-              )}
+              {recordRoute &&
+                (mode.type === 'list' ||
+                  mode.type === 'renew' ||
+                  (isPhone && ['edit', 'endorse', 'invoice'].includes(mode.type))) &&
+                current && (
+                  <RecordDetails
+                    record={current}
+                    records={data.records}
+                    optionValues={data.optionValues}
+                    insuranceClassColors={data.insuranceClassColors}
+                    onBack={() => {
+                      navigate(current.kind);
+                    }}
+                    onViewRecord={viewRecord}
+                    onCreateInvoice={createInvoice}
+                    onCreatePayment={createPayment}
+                    onCancelInvoice={updateRecord}
+                    onCancelQuote={updateRecord}
+                    onCancelResource={updateRecord}
+                    auditEvents={data.auditEvents}
+                    onSecure={updateRecord}
+                    onEdit={() => {
+                      setNotice('');
+                      setMode({ type: 'edit', id: current.id });
+                    }}
+                    onCreateEndorsement={() => {
+                      setNotice('');
+                      setMode({ type: 'endorse', id: current.id });
+                    }}
+                    onRenew={() => {
+                      setNotice('');
+                      setMode({ type: 'renew', id: current.id });
+                    }}
+                    onDelete={() => requestDeleteRecord(current)}
+                    onAddDocuments={(files) => void addDocuments(current.id, files)}
+                    onRemoveDocument={(id) => requestRemoveDocument(current.id, id)}
+                    onDownloadDocument={(id) => downloadDocument(current.id, id)}
+                    onDownloadAllDocuments={() => downloadAllDocuments(current.id)}
+                  />
+                )}
               {mode.type === 'renew' && current?.kind === 'policies' && current.id === mode.id && (
                 <Dialog
                   open
+                  variant="form"
                   title="New policy"
                   onOpenChange={(open) => {
                     if (!open) {
@@ -774,6 +731,7 @@ export function App() {
         </main>
         <Dialog
           open={paymentInvoiceId !== null}
+          variant="form"
           title="Create payment"
           onOpenChange={(open) => {
             if (!open) {
@@ -827,7 +785,33 @@ export function App() {
             </button>
           </div>
         )}
-      </div>
+      </AppNavigation>
     </CurrentUserContext.Provider>
+  );
+}
+
+function ResponsiveForm({
+  phone,
+  title,
+  onClose,
+  children,
+}: {
+  phone: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  if (!phone) return <section className="screen">{children}</section>;
+  return (
+    <Dialog
+      open
+      title={title}
+      variant="form"
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      {children}
+    </Dialog>
   );
 }

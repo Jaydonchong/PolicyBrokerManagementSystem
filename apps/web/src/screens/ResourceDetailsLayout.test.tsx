@@ -40,9 +40,7 @@ function renderDetails(record: InsuranceRecord) {
 it('uses the shared reference and status header for policy details', () => {
   const markup = renderDetails(policy);
   const backRow = markup.split('<div class="record-back-row">')[1].split('</div>')[0];
-  const heading = markup
-    .split('<div class="screen-heading">')[1]
-    .split('record-details-actions')[0];
+  const heading = markup.split('<div class="screen-heading">')[1].split('<dialog')[0];
   const details = markup.split('<dl class="q-surface detail-grid">')[1].split('</dl>')[0];
   expect(backRow).toContain('>Issued</span>');
   expect(heading).toContain('<span class="eyebrow">POL-001</span>');
@@ -64,9 +62,7 @@ it.each(entityKinds)('uses the shared heading for %s details', (kind) => {
     status: 'Active',
   };
   const markup = renderDetails(record);
-  const heading = markup
-    .split('<div class="screen-heading">')[1]
-    .split('record-details-actions')[0];
+  const heading = markup.split('<div class="screen-heading">')[1].split('<dialog')[0];
   const backRow = markup.split('<div class="record-back-row">')[1].split('</div>')[0];
   const details = markup.split('<dl class="q-surface detail-grid">')[1].split('</dl>')[0];
   expect(heading).toContain('<span class="eyebrow">REF-001</span>');

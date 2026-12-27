@@ -109,6 +109,122 @@ body:has(.q-dialog[open]) {
   border-top: 1px solid var(--q-line);
 }
 
+.q-action-drawer {
+  inset: auto 0 0;
+  width: min(100%, 480px);
+  max-width: 100%;
+  max-height: 85dvh;
+  margin: 0 auto;
+  border-radius: 12px 12px 0 0;
+}
+
+.q-action-drawer .q-dialog-body {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 560px) {
+  .q-form-dialog[open] {
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .q-form-dialog .q-dialog-body {
+    flex: 1;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .q-form-dialog .q-form-embedded {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .q-form-dialog .q-form-fields {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 16px;
+  }
+
+  .q-form-dialog .q-form-actions {
+    flex: none;
+    margin: 0;
+    padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--q-line);
+  }
+
+  .q-form-dialog .q-form-actions .q-button {
+    min-height: 44px;
+  }
+
+  .q-dialog[open] {
+    animation: q-dialog-enter 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .q-dialog[open][data-closing] {
+    animation: q-dialog-exit 240ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+  }
+
+  .q-dialog[open]::backdrop {
+    animation: q-backdrop-enter 240ms ease-out;
+  }
+
+  .q-dialog[open][data-closing]::backdrop {
+    animation: q-backdrop-exit 240ms ease-out forwards;
+  }
+}
+
+@keyframes q-dialog-enter {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes q-dialog-exit {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes q-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes q-backdrop-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 560px) and (prefers-reduced-motion: reduce) {
+  .q-dialog[open],
+  .q-dialog[open][data-closing],
+  .q-dialog[open]::backdrop,
+  .q-dialog[open][data-closing]::backdrop {
+    animation: none;
+  }
+}
+
 @media (width > 560px) {
   .q-dialog {
     inset: 0;

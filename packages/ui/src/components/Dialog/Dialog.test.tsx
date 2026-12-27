@@ -36,3 +36,12 @@ it('names the dialog and close control when optional content is absent', () => {
   expect(markup).not.toContain('aria-describedby');
   expect(markup).not.toContain('<footer');
 });
+
+it('exposes a full-height phone form variant', () => {
+  const markup = renderToStaticMarkup(
+    <Dialog open={false} onOpenChange={() => {}} title="New policy" variant="form">
+      <p>Policy fields</p>
+    </Dialog>,
+  );
+  expect(markup).toContain('class="q-dialog q-form-dialog"');
+});

@@ -148,7 +148,7 @@ it('shows Renew only for renewable policies', () => {
 
   expect(details('Renewable')).toContain('aria-label="Renew"');
   expect(details('Renewable')).toMatch(
-    /<button[^>]*><span class="policy-renewal-arrows" aria-hidden="true"><\/span><\/button>/,
+    /<button[^>]*><span class="policy-renewal-arrows" aria-hidden="true"><\/span><span>Renew<\/span><\/button>/,
   );
   expect(details('Non-renewable')).not.toContain('aria-label="Renew"');
 });

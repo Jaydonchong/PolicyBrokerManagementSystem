@@ -743,6 +743,7 @@ function InvoiceItemRow({
               <div onSubmit={(event) => event.stopPropagation()}>
                 <Dialog
                   open
+                  variant="form"
                   title={'New ' + entityLabels[creating].singular.toLowerCase()}
                   onOpenChange={() => setCreating(null)}
                 >

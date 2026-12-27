@@ -114,7 +114,9 @@
   accent-color: var(--q-accent);
 }
 .q-table-scroll {
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 .q-table-fixed {
   table-layout: fixed;
@@ -176,4 +178,20 @@
 .q-table-sort:hover,
 .q-table-sort:focus-visible {
   color: var(--q-accent);
+}
+
+@media (max-width: 560px) {
+  .q-table-list .q-table th,
+  .q-table-list .q-table td {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .q-table-list .q-table th {
+    font-size: 11px;
+  }
+
+  .q-table-list .q-table-sort {
+    padding: 6px 10px;
+  }
 }

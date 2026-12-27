@@ -13,13 +13,14 @@ import { invoiceTotal } from './invoiceAmounts';
 import { repairCreationMetadata } from './creationMetadata';
 import { repairDeletionMetadata } from './deletionMetadata';
 import { addExpandedSamples } from './seedScenarios';
+import { materializeLegacyEndorsements } from './policyEndorsements';
 
 const STORAGE_KEY = 'qbe-insurance-prototype-v1';
 
 export function loadPrototypeData(): PrototypeData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createSeedData();
+    if (!raw) return { ...createSeedData(), endorsementStateMaterialized: true };
     const data: unknown = JSON.parse(raw);
     if (isPrototypeData(data)) {
       const defaults = defaultOptionValues();
@@ -48,8 +49,15 @@ export function loadPrototypeData(): PrototypeData {
       const migrated =
         records === migratedData.records ? migratedData : { ...migratedData, records };
       const withExpandedSamples = addExpandedSamples(repairDeletionMetadata(migrated));
-      if (withExpandedSamples !== normalized) savePrototypeData(withExpandedSamples);
-      return withExpandedSamples;
+      const current = withExpandedSamples.endorsementStateMaterialized
+        ? withExpandedSamples
+        : {
+            ...withExpandedSamples,
+            records: materializeLegacyEndorsements(withExpandedSamples.records),
+            endorsementStateMaterialized: true,
+          };
+      if (current !== normalized) savePrototypeData(current);
+      return current;
     }
   } catch {
     // Storage may be unavailable or contain an invalid value.

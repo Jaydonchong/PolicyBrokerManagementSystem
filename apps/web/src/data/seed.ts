@@ -553,6 +553,7 @@ export function createSeedData(): PrototypeData {
     records: [...repairCreationMetadata(structuredClone(records)), ...expanded.records],
     auditEvents: expanded.auditEvents,
     expandedSamplesSeeded: true,
+    upcomingEndorsementSamplesSeeded: true,
     additionalUsersSeeded: true,
     optionValues: defaultOptionValues(),
     followUpOptions: ['Follow up next year', 'Waiting for client', 'Not proceeding'],

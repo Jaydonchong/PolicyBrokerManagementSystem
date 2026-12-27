@@ -1,7 +1,8 @@
 import { DocumentList, StatusBadge, TableList, type TableColumn } from '@qbe/ui';
 import { Fragment, useEffect, useState } from 'react';
-import { fieldsByKind, type FieldDefinition } from '../data/fields';
+import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
 import { policyLink, policyUrls } from '../data/policyUrls';
+import { policySnapshot } from '../data/policyEndorsements';
 import { discountValue, invoiceItemAmount, invoiceSubtotal } from '../data/invoiceAmounts';
 import {
   defaultOptionValues,
@@ -16,6 +17,7 @@ import type { AuditEvent } from '../data/model';
 import { LinkedResource } from './LinkedResource';
 import { InsuranceClassChip } from './InsuranceClassChip';
 import { PolicyEndorsements } from './PolicyEndorsements';
+import { PolicyEndorsementWarning } from './PolicyEndorsementWarning';
 import { PolicyRenewalArrows } from './PolicyRenewalIndicator';
 import { PolicyEndorsementView } from './PolicyEndorsementView';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
@@ -26,6 +28,7 @@ import './RecordDetailsActions.css';
 import './RecordActions.css';
 import {
   DELETED_STATUS,
+  endorsablePolicyFields,
   entityLabels,
   canCancelRecord,
   canCreateInvoice,
@@ -51,7 +54,7 @@ const deletedTime = new Intl.DateTimeFormat('en-GB', {
 });
 
 export function RecordDetails({
-  record,
+  record: storedRecord,
   records,
   optionValues = defaultOptionValues(),
   insuranceClassColors,
@@ -95,6 +98,9 @@ export function RecordDetails({
   onDownloadDocument: (id: string) => void;
   onDownloadAllDocuments?: () => void;
 }) {
+  const snapshot =
+    storedRecord.kind === 'policies' ? policySnapshot(storedRecord, records) : undefined;
+  const record = snapshot?.policy ?? storedRecord;
   const [secureDialogOpen, setSecureDialogOpen] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [copyNotice, setCopyNotice] = useState('');
@@ -128,14 +134,14 @@ export function RecordDetails({
   const dateFields = dateOrder.flatMap((key) =>
     fieldsByKind[record.kind].filter((field) => field.key === key && field.input === 'date'),
   );
-  const dateRows: [string, string, string | undefined][] = [
+  const dateRows: [string, string, string | undefined, StringField?][] = [
     ['Created', formatDate(record.createdDate), record.createdBy],
     [
       'Last Updated',
       lastUpdate ? updateDate.format(new Date(lastUpdate.date)) : '—',
       lastUpdate?.userId,
     ],
-    ...dateFields.map((field): [string, string, string | undefined] => [
+    ...dateFields.map((field): [string, string, string | undefined, StringField] => [
       field.label.replace(/ date$/i, ''),
       formatDate(record[field.key]),
       field.key === 'securedDate'
@@ -143,6 +149,7 @@ export function RecordDetails({
         : field.key === 'cancellationDate'
           ? record.cancelledBy
           : undefined,
+      field.key,
     ]),
   ];
   if (['invoices', 'endorsements'].includes(record.kind) && record.cancellationDate) {
@@ -189,6 +196,17 @@ export function RecordDetails({
     }
   }
 
+  function fieldWarning(key: StringField, label: string) {
+    const field = endorsablePolicyFields.find((item) => item === key);
+    return field ? (
+      <PolicyEndorsementWarning
+        label={label}
+        endorsements={snapshot?.upcomingByField[field]}
+        records={records}
+      />
+    ) : null;
+  }
+
   function renderDetailField(field: FieldDefinition) {
     const value = record[field.key];
     const display = field.relationship ? (
@@ -208,7 +226,10 @@ export function RecordDetails({
     );
     return (
       <Fragment key={field.key}>
-        <dt>{field.label}</dt>
+        <dt>
+          {field.label}
+          {fieldWarning(field.key, field.label)}
+        </dt>
         <dd>{display}</dd>
       </Fragment>
     );
@@ -265,7 +286,10 @@ export function RecordDetails({
                 </svg>
               </button>
             </div>
-            <h1>{record.name}</h1>
+            <div className="policy-detail-field-heading">
+              <h1>{record.name}</h1>
+              {fieldWarning('name', 'Name')}
+            </div>
           </div>
           {!isDeleted && (
             <div className="heading-actions record-details-actions">
@@ -457,9 +481,12 @@ export function RecordDetails({
         <div className="q-surface resource-dates">
           <table aria-label={`${entityLabels[record.kind].singular} dates`}>
             <tbody>
-              {dateRows.map(([label, date, userId]) => (
+              {dateRows.map(([label, date, userId, field]) => (
                 <tr key={label}>
-                  <th scope="row">{label}</th>
+                  <th scope="row">
+                    {label}
+                    {field && fieldWarning(field, label)}
+                  </th>
                   <td>
                     {date !== '—' &&
                     userId &&

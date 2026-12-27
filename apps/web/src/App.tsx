@@ -13,6 +13,7 @@ import {
 import { downloadStoredDocument, downloadStoredDocuments, readDocuments } from './data/documents';
 import { createSeedData } from './data/seed';
 import { auditEvent, auditRecordUpdate } from './data/audit';
+import { reconcileEndorsement } from './data/policyEndorsements';
 import { deletionMetadata } from './data/deletionMetadata';
 import { CurrentUserContext } from './data/CurrentUserContext';
 import { isMockUserId } from './data/currentUser';
@@ -121,21 +122,24 @@ export function App() {
     if (!loginId) return false;
     return commit((previous) => {
       const updates = [record, ...(customer ? [customer] : []), ...related];
-      const events = updates.flatMap((updated) =>
-        auditRecordUpdate(
-          previous.records.find((item) => item.id === updated.id),
-          updated,
-          loginId,
-        ),
-      );
       const byId = new Map(updates.map((item) => [item.id, item]));
       const existingIds = new Set(previous.records.map((item) => item.id));
-      return {
-        ...previous,
-        records: [
+      const records = reconcileEndorsement(
+        previous.records,
+        [
           ...previous.records.map((item) => byId.get(item.id) ?? item),
           ...updates.filter((item) => !existingIds.has(item.id)),
         ],
+        record.id,
+      );
+      const previousById = new Map(previous.records.map((item) => [item.id, item]));
+      const events = records.flatMap((updated) => {
+        const old = previousById.get(updated.id);
+        return old === updated ? [] : auditRecordUpdate(old, updated, loginId);
+      });
+      return {
+        ...previous,
+        records,
         auditEvents: [
           ...(previous.auditEvents ?? []),
           ...events,
@@ -207,18 +211,35 @@ export function App() {
   function deleteRecord(record: InsuranceRecord) {
     const metadata = deletionMetadata(new Date());
     if (
-      commit((previous) => ({
-        ...previous,
-        records: previous.records.map((item) =>
-          item.id === record.id ? { ...item, status: DELETED_STATUS, ...metadata } : item,
-        ),
-        auditEvents: [
-          ...(previous.auditEvents ?? []),
-          ...(loginId
-            ? [{ ...auditEvent(record.id, loginId, 'Deleted'), date: metadata.deletedAt }]
-            : []),
-        ],
-      }))
+      commit((previous) => {
+        const records = reconcileEndorsement(
+          previous.records,
+          previous.records.map((item) =>
+            item.id === record.id ? { ...item, status: DELETED_STATUS, ...metadata } : item,
+          ),
+          record.id,
+        );
+        const previousById = new Map(previous.records.map((item) => [item.id, item]));
+        const relatedEvents = loginId
+          ? records.flatMap((updated) => {
+              const old = previousById.get(updated.id);
+              return old === updated || updated.id === record.id
+                ? []
+                : auditRecordUpdate(old, updated, loginId);
+            })
+          : [];
+        return {
+          ...previous,
+          records,
+          auditEvents: [
+            ...(previous.auditEvents ?? []),
+            ...relatedEvents,
+            ...(loginId
+              ? [{ ...auditEvent(record.id, loginId, 'Deleted'), date: metadata.deletedAt }]
+              : []),
+          ],
+        };
+      })
     ) {
       setMode({ type: 'list' });
       navigateTo(pathForPage(record.kind));

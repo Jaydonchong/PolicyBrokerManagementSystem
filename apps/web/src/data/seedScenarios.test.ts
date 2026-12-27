@@ -3,6 +3,24 @@ import { createSeedData } from './seed';
 import { invoiceTotal } from './invoiceAmounts';
 import { invoiceItemKinds, policyRenewalStatus, recordStatus, type InsuranceRecord } from './model';
 import { loadPrototypeData } from './storage';
+import { policySnapshot } from './policyEndorsements';
+
+it('includes policies with one and multiple upcoming endorsements', () => {
+  const { records } = createSeedData();
+  const single = records.find((record) => record.reference === 'POL-127')!;
+  const multiple = records.find((record) => record.reference === 'POL-128')!;
+  expect(single).toBeDefined();
+  expect(multiple).toBeDefined();
+  expect(
+    policySnapshot(single, records).upcomingByField.name?.map((record) => record.reference),
+  ).toEqual(['EN-151']);
+  const upcoming = policySnapshot(multiple, records).upcomingByField;
+  expect(upcoming.name?.map((record) => record.reference)).toEqual(['EN-152', 'EN-153']);
+  expect(upcoming.policyNumber?.map((record) => record.reference)).toEqual(['EN-153']);
+  expect(policySnapshot(single, records).policy.name).toBe('Peninsula warehouse cover');
+  expect(policySnapshot(multiple, records).policy.name).toBe('Eastport fleet cover');
+  expect(policySnapshot(multiple, records).policy.policyNumber).toBe('QBE-MOT-26045');
+});
 
 describe('insurance sample lifecycles', () => {
   it('shows a policy with successive endorsements and direct edits', () => {
@@ -107,4 +125,28 @@ it('covers policy, quote and invoice lifecycles with linked and balanced records
       if (kind) expect(byId.get(item.referenceId)?.kind, record.reference).toBe(kind);
     }
   }
+});
+
+it('adds upcoming endorsement samples to existing workspaces without replacing edits', () => {
+  const data = createSeedData();
+  data.records = data.records.filter(
+    (record) => !['POL-127', 'POL-128', 'EN-151', 'EN-152', 'EN-153'].includes(record.reference),
+  );
+  delete data.upcomingEndorsementSamplesSeeded;
+  let stored = JSON.stringify(data);
+  vi.stubGlobal('localStorage', {
+    getItem: () => stored,
+    setItem: (_key: string, value: string) => {
+      stored = value;
+    },
+  });
+  const loaded = loadPrototypeData();
+  const policy = loaded.records.find((record) => record.reference === 'POL-128')!;
+  expect(policySnapshot(policy, loaded.records).upcomingByField.name).toHaveLength(2);
+  policy.name = 'Edited fleet cover';
+  stored = JSON.stringify(loaded);
+  expect(loadPrototypeData().records.find((record) => record.id === policy.id)?.name).toBe(
+    'Edited fleet cover',
+  );
+  vi.unstubAllGlobals();
 });

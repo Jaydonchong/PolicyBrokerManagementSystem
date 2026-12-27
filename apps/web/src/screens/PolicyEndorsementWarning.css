@@ -1,0 +1,112 @@
+.policy-endorsement-warning {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--q-radius);
+  background: transparent;
+  color: var(--q-warning-text);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.policy-endorsement-warning:hover,
+.policy-endorsement-warning[aria-expanded='true'] {
+  background: var(--q-warning-background);
+}
+
+.policy-endorsement-warning:focus-visible,
+.policy-endorsement-popover:focus-visible {
+  outline: 3px solid var(--q-focus);
+  outline-offset: 2px;
+}
+
+.policy-endorsement-warning svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--q-warning-background);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.policy-endorsement-popover {
+  position: fixed;
+  z-index: 100;
+  display: grid;
+  gap: 8px;
+  width: min(300px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--q-line);
+  border-radius: var(--q-radius);
+  background: var(--q-paper);
+  color: var(--q-ink);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 14%);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.policy-endorsement-entry {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--q-line);
+}
+
+.policy-endorsement-entry dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.policy-endorsement-entry dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.policy-endorsement-entry dt {
+  color: var(--q-muted);
+}
+
+.policy-endorsement-entry dd {
+  margin: 0;
+  text-align: right;
+}
+
+.policy-endorsement-entry dl > .policy-endorsement-change {
+  display: grid;
+  gap: 4px;
+}
+
+.policy-endorsement-change dd {
+  text-align: left;
+}
+
+.policy-endorsement-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.policy-endorsement-comparison del {
+  color: var(--q-danger-text);
+  text-decoration: none;
+}
+
+.policy-endorsement-comparison ins {
+  color: var(--q-success-text);
+  text-decoration: none;
+}
+.policy-detail-field-heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

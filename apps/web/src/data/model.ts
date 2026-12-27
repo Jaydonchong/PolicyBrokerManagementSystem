@@ -157,6 +157,8 @@ export interface PrototypeData {
   auditEvents?: AuditEvent[];
   additionalUsersSeeded?: boolean;
   expandedSamplesSeeded?: boolean;
+  endorsementStateMaterialized?: boolean;
+  upcomingEndorsementSamplesSeeded?: boolean;
   optionValues: OptionValues;
   insuranceClassColors?: InsuranceClassColors;
   followUpOptions: string[];

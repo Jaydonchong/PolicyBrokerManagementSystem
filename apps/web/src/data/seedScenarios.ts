@@ -740,6 +740,79 @@ export function createExpandedSamples(): {
     event(item, deletedDate, 'Deleted');
   }
 
+  const upcomingPolicies = [
+    add({
+      id: sampleId(226),
+      kind: 'policies',
+      name: 'Peninsula warehouse transit cover',
+      reference: 'POL-127',
+      policyNumber: 'QBE-MAR-26044',
+      insuranceClass: 'Marine',
+      customerId: customerRecords[0].id,
+      companyId: companies[0].id,
+      supplierId: supplierRecords[0].id,
+      createdDate: '2026-12-10',
+      createdBy: users[0],
+      issuingDate: '2026-12-12',
+      effectiveDate: '2026-12-13',
+      expiryDate: '2027-12-12',
+      renewable: 'Renewable',
+    }),
+    add({
+      id: sampleId(227),
+      kind: 'policies',
+      name: 'Eastport regional fleet cover',
+      reference: 'POL-128',
+      policyNumber: 'QBE-MOT-27045',
+      insuranceClass: 'Motor',
+      customerId: customerRecords[5].id,
+      companyId: companies[1].id,
+      supplierId: supplierRecords[1].id,
+      createdDate: '2026-12-10',
+      createdBy: users[1],
+      issuingDate: '2026-12-12',
+      effectiveDate: '2026-12-13',
+      expiryDate: '2027-12-12',
+      renewable: 'Renewable',
+    }),
+  ];
+  for (const [index, sample] of [
+    {
+      policy: upcomingPolicies[0],
+      name: 'Extend warehouse transit cover',
+      date: '2027-01-10',
+      change: { name: { old: 'Peninsula warehouse cover', new: upcomingPolicies[0].name } },
+    },
+    {
+      policy: upcomingPolicies[1],
+      name: 'Add transit to fleet cover',
+      date: '2027-01-15',
+      change: { name: { old: 'Eastport fleet cover', new: 'Eastport fleet and transit cover' } },
+    },
+    {
+      policy: upcomingPolicies[1],
+      name: 'Update regional fleet details',
+      date: '2027-02-01',
+      change: {
+        name: { old: 'Eastport fleet and transit cover', new: upcomingPolicies[1].name },
+        policyNumber: { old: 'QBE-MOT-26045', new: upcomingPolicies[1].policyNumber! },
+      },
+    },
+  ].entries()) {
+    add({
+      id: sampleId(450 + index),
+      kind: 'endorsements',
+      name: sample.name,
+      reference: 'EN-' + String(151 + index),
+      policyId: sample.policy.id,
+      endorsementType: 'Non-premium',
+      createdDate: '2026-12-' + String(14 + index),
+      createdBy: users[index],
+      effectiveDate: sample.date,
+      change: sample.change,
+    });
+  }
+
   auditEvents.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   return { records, auditEvents };
 }
@@ -750,14 +823,20 @@ export function addExpandedSamples(data: PrototypeData): PrototypeData {
       record.id === '01JGFJJZ08RJCVEQEES4536BWE' &&
       (record.policyNumber === 'MG-MAR-8104' || record.reference === 'VESSEL-014'),
   );
-  if (data.expandedSamplesSeeded || !hasOriginalPolicy) return data;
+  if ((data.expandedSamplesSeeded && data.upcomingEndorsementSamplesSeeded) || !hasOriginalPolicy)
+    return data;
   const expanded = createExpandedSamples();
   const existingIds = new Set(data.records.map((record) => record.id));
-  const additions = expanded.records.filter((record) => !existingIds.has(record.id));
+  const upcomingIds = new Set([226, 227, 450, 451, 452].map(sampleId));
+  const additions = expanded.records.filter(
+    (record) =>
+      !existingIds.has(record.id) && (!data.expandedSamplesSeeded || upcomingIds.has(record.id)),
+  );
   const addedIds = new Set(additions.map((record) => record.id));
   return {
     ...data,
     expandedSamplesSeeded: true,
+    upcomingEndorsementSamplesSeeded: true,
     records: [...data.records, ...additions],
     auditEvents: [
       ...expanded.auditEvents.filter((event) => addedIds.has(event.resourceId)),

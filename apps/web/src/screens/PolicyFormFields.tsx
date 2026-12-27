@@ -41,12 +41,10 @@ export function PolicyFormFields({
   fields,
   renderField,
   urls,
-  afterFields,
 }: {
   fields: FieldDefinition[];
   renderField: (field: FieldDefinition) => ReactNode;
   urls: ReactNode;
-  afterFields?: ReactNode;
 }) {
   return (
     <>
@@ -74,7 +72,6 @@ export function PolicyFormFields({
           </Fragment>
         );
       })}
-      {afterFields}
     </>
   );
 }

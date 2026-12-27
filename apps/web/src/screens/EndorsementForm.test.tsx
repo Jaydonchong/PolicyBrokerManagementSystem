@@ -27,6 +27,6 @@ it('prefills the selected policy and disables fields outside the endorsement sco
   expect(markup).toContain('Open calendar for Issuing date');
   expect(markup).toContain('Open calendar for Effective date');
   expect(markup).not.toContain('Open calendar for Cancellation date');
-  expect(markup).toMatch(/<input[^>]*disabled[^>]*value="Effective"/);
+  expect(markup).toContain('Open calendar for Expiry date');
   expect(markup).toContain('No policy changes recorded.');
 });

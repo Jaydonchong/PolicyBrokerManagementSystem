@@ -60,6 +60,7 @@ export const endorsablePolicyFields = [
   'customerId',
   'issuingDate',
   'effectiveDate',
+  'expiryDate',
   'cancellationDate',
   'name',
   'policyNumber',

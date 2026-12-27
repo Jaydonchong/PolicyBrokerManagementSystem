@@ -8,7 +8,6 @@ import {
   DEMO_DATE,
   endorsablePolicyFields,
   formatDate,
-  recordStatus,
   type InsuranceRecord,
   type PolicyChanges,
 } from '../data/model';
@@ -69,8 +68,9 @@ export function EndorsementForm({
     }
     if (!values.name.trim()) nextErrors.name = 'Name is required.';
     if (!values.effectiveDate) nextErrors.effectiveDate = 'Effective date is required.';
+    if (!values.expiryDate) nextErrors.expiryDate = 'Expiry date is required.';
     if (!values.endorsementType) nextErrors.endorsementType = 'Type is required.';
-    if (values.effectiveDate && policy.expiryDate && values.effectiveDate > policy.expiryDate)
+    if (values.effectiveDate && values.expiryDate && values.effectiveDate > values.expiryDate)
       nextErrors.effectiveDate = 'Effective date must be on or before the expiry date.';
     if (!Object.keys(changes).length) nextErrors.change = 'Change at least one policy field.';
     setErrors(nextErrors);
@@ -116,7 +116,12 @@ export function EndorsementForm({
         }
         key={field.key}
       >
-        {field.key === 'customerId' ? (
+        {field.input === 'textarea' ? (
+          <div className="q-field endorsement-description">
+            <span className="q-muted">{field.label}</span>
+            <p>{value || '—'}</p>
+          </div>
+        ) : field.key === 'customerId' ? (
           <CustomerField
             records={records}
             value={value}
@@ -144,11 +149,7 @@ export function EndorsementForm({
         ) : !editable ? (
           <label className="q-field">
             <span>{field.label}</span>
-            {field.input === 'textarea' ? (
-              <textarea rows={3} value={value} disabled />
-            ) : (
-              <input value={display} disabled />
-            )}
+            <input value={display} disabled />
           </label>
         ) : field.input === 'date' ? (
           <DatePicker label={label} value={value || null} onChange={(date) => update(date ?? '')} />
@@ -225,12 +226,6 @@ export function EndorsementForm({
             )}
             renderField={renderPolicyField}
             urls={<PolicyUrlFields urls={policyUrls(policy)} disabled onChange={() => {}} />}
-            afterFields={
-              <label className="q-field">
-                <span>Status</span>
-                <input value={recordStatus({ ...values, kind: 'endorsements' })} disabled />
-              </label>
-            }
           />
         </div>
       </section>

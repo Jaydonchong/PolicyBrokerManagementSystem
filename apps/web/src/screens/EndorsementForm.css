@@ -11,3 +11,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 0;
 }
+
+.endorsement-description > span {
+  font-weight: 650;
+}
+
+.endorsement-description p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

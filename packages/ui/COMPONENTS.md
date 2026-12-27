@@ -30,6 +30,7 @@ Components receive values and report changes through callbacks where applicable.
 - `StringListInput` adds trimmed strings with the add button or Enter.
   Select an entry to remove it, or use Clear to remove all entries.
   `maxItems` limits the number of entries.
+  Set `disabled` to disable editing controls.
 - `Select` supports text, chip and user displays.
   Searchable linked options show the name, ID and reference ID on separate rows.
   Set `linked` to retain the linked input height when no options are available.

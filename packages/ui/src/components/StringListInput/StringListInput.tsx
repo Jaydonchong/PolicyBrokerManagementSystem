@@ -6,6 +6,7 @@ export interface StringListInputProps {
   itemLabel: string;
   value: string[];
   maxItems: number;
+  disabled?: boolean;
   onChange: (value: string[]) => void;
 }
 
@@ -14,6 +15,7 @@ export function StringListInput({
   itemLabel,
   value,
   maxItems,
+  disabled = false,
   onChange,
 }: StringListInputProps) {
   const [draft, setDraft] = useState('');
@@ -57,7 +59,7 @@ export function StringListInput({
             ref={list}
             size={5}
             aria-label={label}
-            disabled={!value.length}
+            disabled={disabled || !value.length}
             value={selected}
             onChange={(event) => setSelected(event.target.value)}
           >
@@ -74,7 +76,7 @@ export function StringListInput({
             <button
               className="q-button"
               type="button"
-              disabled={!value.length}
+              disabled={disabled || !value.length}
               onClick={clearItems}
             >
               Clear
@@ -83,7 +85,7 @@ export function StringListInput({
               className="q-button"
               type="button"
               aria-label={`Remove selected ${itemLabel}`}
-              disabled={selectedIndex < 0 || selectedIndex >= value.length}
+              disabled={disabled || selectedIndex < 0 || selectedIndex >= value.length}
               onClick={removeItem}
             >
               −
@@ -97,7 +99,7 @@ export function StringListInput({
             aria-label={`New ${itemLabel}`}
             placeholder={itemLabel}
             value={draft}
-            disabled={isFull}
+            disabled={disabled || isFull}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
@@ -113,7 +115,7 @@ export function StringListInput({
             className="q-button q-primary"
             type="button"
             aria-label={`Add ${itemLabel}`}
-            disabled={isFull || !draft.trim()}
+            disabled={disabled || isFull || !draft.trim()}
             onClick={addItem}
           >
             +

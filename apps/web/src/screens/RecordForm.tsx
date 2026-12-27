@@ -32,6 +32,7 @@ import {
 import type { OptionValues } from '../data/optionValues';
 import { CustomerField, useCustomerDraft } from './CustomerField';
 import { PolicyDocuments } from './PolicyDocuments';
+import { PolicyFormFields, policyFieldsInOrder } from './PolicyFormFields';
 import { PolicyUrlFields } from './PolicyUrlFields';
 import { NewEndorsement } from './EndorsementForm';
 import { relationshipOptions } from './relationshipOptions';
@@ -52,40 +53,6 @@ interface RecordFormProps {
   ) => void;
   onCancel: () => void;
 }
-
-const policyFormOrder: StringField[] = [
-  'insuranceClass',
-  'renewable',
-  'name',
-  'reference',
-  'policyNumber',
-  'customerId',
-  'companyId',
-  'supplierId',
-  'rootPolicyId',
-  'description',
-  'description2',
-  'effectiveDate',
-  'expiryDate',
-  'issuingDate',
-  'cancellationDate',
-];
-
-const policySectionHeadings: Partial<Record<StringField, string>> = {
-  insuranceClass: 'Insurance',
-  name: 'Policy details',
-  customerId: 'Relationships',
-  effectiveDate: 'Dates',
-};
-
-function policyFieldPosition(key: StringField) {
-  const position = policyFormOrder.indexOf(key);
-  return position < 0 ? policyFormOrder.length : position;
-}
-
-const policyFormFields = [...fieldsByKind.policies].sort(
-  (first, second) => policyFieldPosition(first.key) - policyFieldPosition(second.key),
-);
 
 const quoteFormOrder: StringField[] = [
   'name',
@@ -254,17 +221,17 @@ export function RecordForm({
   const [documentsReading, setDocumentsReading] = useState(false);
   const [pendingRecords, setPendingRecords] = useState<InsuranceRecord[]>([]);
   const customer = useCustomerDraft();
-  const isPolicyCreation = kind === 'policies' && !record;
   const isQuoteCreation = kind === 'quotes' && !record;
   const isInvoiceCreation = kind === 'invoices' && !record;
-  const hasSections = isPolicyCreation || isQuoteCreation || isInvoiceCreation;
-  const formFields = isPolicyCreation
-    ? policyFormFields
-    : isQuoteCreation
-      ? quoteFormFields
-      : isInvoiceCreation
-        ? invoiceFormFields
-        : fieldsByKind[kind];
+  const hasSections = kind === 'policies' || isQuoteCreation || isInvoiceCreation;
+  const formFields =
+    kind === 'policies'
+      ? policyFieldsInOrder()
+      : isQuoteCreation
+        ? quoteFormFields
+        : isInvoiceCreation
+          ? invoiceFormFields
+          : fieldsByKind[kind];
   const fields = formFields.filter((field) => {
     if (field.readOnly) return false;
     if (['invoices', 'endorsements'].includes(kind) && field.key === 'cancellationDate')
@@ -375,18 +342,16 @@ export function RecordForm({
     const fieldLabel = isQuoteCreation && field.key === 'companyId' ? 'Company' : field.label;
     const label = fieldLabel + (field.required ? ' *' : '');
     const value = values[field.key] ?? '';
-    const heading = isPolicyCreation
-      ? policySectionHeadings[field.key]
-      : isQuoteCreation
-        ? quoteSectionHeadings[field.key]
-        : isInvoiceCreation
-          ? invoiceSectionHeadings[field.key]
-          : undefined;
+    const heading = isQuoteCreation
+      ? quoteSectionHeadings[field.key]
+      : isInvoiceCreation
+        ? invoiceSectionHeadings[field.key]
+        : undefined;
     return (
       <Fragment key={field.key}>
         {heading && <h3 className="policy-form-heading">{heading}</h3>}
         <div
-          data-field={hasSections || kind === 'policies' ? field.key : undefined}
+          data-field={hasSections ? field.key : undefined}
           className={
             field.key === 'customerId' && customer.editing
               ? 'form-field customer-field-open'
@@ -510,31 +475,23 @@ export function RecordForm({
               ? 'form-grid policy-form-grid invoice-form-grid'
               : hasSections
                 ? 'form-grid policy-form-grid'
-                : kind === 'policies'
-                  ? 'form-grid policy-form-grid'
-                  : 'form-grid'
+                : 'form-grid'
         }
       >
-        {fields.map((field) => {
-          if (kind !== 'policies') return renderField(field);
-          if (field.key === 'description' || field.key === 'description2') return null;
-          if (field.key !== 'rootPolicyId') return renderField(field);
-          const policyFields = fields.filter((item) =>
-            ['rootPolicyId', 'description', 'description2'].includes(item.key),
-          );
-          return (
-            <Fragment key={field.key}>
-              {isPolicyCreation && <h3 className="policy-form-heading">Description</h3>}
-              <div className="policy-description-layout">
-                {policyFields.map(renderField)}
-                <PolicyUrlFields
-                  urls={policyUrls(values)}
-                  onChange={(urls) => setValues((previous) => ({ ...previous, urls }))}
-                />
-              </div>
-            </Fragment>
-          );
-        })}
+        {kind === 'policies' ? (
+          <PolicyFormFields
+            fields={fields}
+            renderField={renderField}
+            urls={
+              <PolicyUrlFields
+                urls={policyUrls(values)}
+                onChange={(urls) => setValues((previous) => ({ ...previous, urls }))}
+              />
+            }
+          />
+        ) : (
+          fields.map(renderField)
+        )}
         {values.cancellationDate && values.cancellationDate !== record?.cancellationDate && (
           <label className="q-field">
             Remarks
@@ -544,7 +501,7 @@ export function RecordForm({
             />
           </label>
         )}
-        {(isPolicyCreation || isQuoteCreation) && (
+        {(kind === 'policies' || isQuoteCreation) && (
           <PolicyDocuments
             documents={values.documents ?? []}
             creators={records.filter((record) => record.kind === 'users')}

@@ -123,9 +123,10 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     { ...created, readOnly: true },
   ],
   policies: [
-    name,
+    { ...name, label: 'Insured' },
     reference,
     { key: 'policyNumber', label: 'Policy number' },
+    { key: 'coverNoteNumber', label: 'Cover Note no.' },
     insuranceClass,
     customer,
     company,

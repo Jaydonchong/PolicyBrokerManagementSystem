@@ -31,7 +31,7 @@ describe('record audit', () => {
       resourceId: 'policy-1',
       userId: 'user-1',
       event: 'Edited',
-      changes: [{ field: 'Name', old: 'Motor', new: 'Fleet' }],
+      changes: [{ field: 'Insured', old: 'Motor', new: 'Fleet' }],
     });
   });
 });

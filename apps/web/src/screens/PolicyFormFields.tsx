@@ -8,6 +8,7 @@ const policyFieldOrder: StringField[] = [
   'name',
   'reference',
   'policyNumber',
+  'coverNoteNumber',
   'customerId',
   'companyId',
   'supplierId',

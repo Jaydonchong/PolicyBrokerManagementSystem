@@ -105,6 +105,7 @@ export interface InsuranceRecord {
   reference: string;
   chipColor?: ChipColor;
   policyNumber?: string;
+  coverNoteNumber?: string;
   status?: string;
   description?: string;
   description2?: string;

@@ -426,7 +426,7 @@ function RecordsContent({
     setFilters({ selections: {}, ranges: {} });
   }
   return (
-    <section className={customerId === undefined ? 'screen' : 'section-heading'}>
+    <section className={customerId === undefined ? 'screen resource-screen' : 'section-heading'}>
       {customerId === undefined ? (
         <div className="screen-heading">
           <h1>{entityLabels[kind].plural}</h1>

@@ -18,6 +18,7 @@ import { linkedPendingRecords } from '../data/invoiceDraft';
 import { discountValue, invoiceTotal, isCompleteInvoiceItem } from '../data/invoiceAmounts';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
 import { policyUrls } from '../data/policyUrls';
+import { referenceExists } from '../data/referenceValidation';
 import {
   DEMO_DATE,
   DEFAULT_POLICY_RENEWABILITY,
@@ -286,19 +287,13 @@ export function RecordForm({
       nextErrors.reference =
         'Reference ID must be at most ' + DIRECTORY_REFERENCE_MAX_LENGTH + ' characters.';
     }
-    if (
-      records.some(
-        (item) =>
-          item.kind === kind &&
-          item.id !== next.id &&
-          (kind !== 'policies' || item.companyId === next.companyId) &&
-          item.reference.toLowerCase() === next.reference.trim().toLowerCase(),
-      )
-    ) {
+    if (referenceExists(records, next)) {
       nextErrors.reference =
         kind === 'policies'
-          ? 'Reference ID already exists for this company.'
-          : 'Reference ID already exists for this record type.';
+          ? 'Reference ID already exists for another policy.'
+          : kind === 'quotes'
+            ? 'Quote number already exists.'
+            : 'Reference ID already exists for this record type.';
     }
     if (next.expiryDate && next.effectiveDate && next.expiryDate < next.effectiveDate) {
       nextErrors.expiryDate = 'Expiry must be on or after the effective date.';

@@ -1,4 +1,13 @@
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { Dialog } from '../Dialog/Dialog';
 import { TextFilter } from '../TextFilter/TextFilter';
 import './styles.scss';
 
@@ -36,6 +45,23 @@ export interface TableListProps<T> {
 
 type SortDirection = 'descending' | 'ascending';
 
+const phoneQuery = '(max-width: 560px)';
+
+function subscribeToPhoneViewport(notify: () => void) {
+  if (typeof window.matchMedia !== 'function') return () => {};
+  const media = window.matchMedia(phoneQuery);
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+}
+
+function isPhoneViewport() {
+  return typeof window.matchMedia === 'function' && window.matchMedia(phoneQuery).matches;
+}
+
+function serverPhoneViewport() {
+  return false;
+}
+
 export function TableList<T>({
   rows,
   columns,
@@ -55,7 +81,13 @@ export function TableList<T>({
   showToolbar = true,
 }: TableListProps<T>) {
   const filterPanelId = useId();
+  const columnPanelId = useId();
   const detailsId = useId();
+  const phone = useSyncExternalStore(
+    subscribeToPhoneViewport,
+    isPhoneViewport,
+    serverPhoneViewport,
+  );
   const filterButton = useRef<HTMLButtonElement>(null);
   const filterPanel = useRef<HTMLDivElement>(null);
   const [showColumns, setShowColumns] = useState(false);
@@ -66,7 +98,7 @@ export function TableList<T>({
   const setQuery = onSearchChange ?? setLocalQuery;
   const [sort, setSort] = useState<{ key: string; direction: SortDirection } | null>(null);
   useEffect(() => {
-    if (!showFilters) return;
+    if (!showFilters || phone) return;
     function handlePointerDown(event: PointerEvent) {
       const target = event.target as Node;
       if (filterPanel.current?.contains(target) || filterButton.current?.contains(target)) return;
@@ -74,7 +106,7 @@ export function TableList<T>({
     }
     document.addEventListener('pointerdown', handlePointerDown, true);
     return () => document.removeEventListener('pointerdown', handlePointerDown, true);
-  }, [showFilters]);
+  }, [showFilters, phone]);
   const search = query.trim().toLowerCase();
   const matchingRows =
     search && searchFields?.length
@@ -132,12 +164,24 @@ export function TableList<T>({
       current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
     );
   }
+  const columnOptions = columns.map((column) => (
+    <label key={column.key}>
+      <input
+        type="checkbox"
+        checked={column.hideable === false || visibleKeys.includes(column.key)}
+        disabled={column.hideable === false}
+        onChange={() => toggleColumn(column.key)}
+      />
+      {column.label}
+    </label>
+  ));
   return (
     <div className={surface ? 'q-surface q-table-list' : 'q-table-list'}>
       {showToolbar && (
         <div
           className="q-table-toolbar"
           onBlur={(event) => {
+            if (phone) return;
             if (
               !event.currentTarget.contains(event.relatedTarget) &&
               (event.relatedTarget || !showFilters)
@@ -176,6 +220,7 @@ export function TableList<T>({
                 aria-label={filters.count ? `Filters, ${filters.count} applied` : 'Filters'}
                 title="Filters"
                 aria-expanded={showFilters}
+                aria-haspopup={phone ? 'dialog' : undefined}
                 aria-controls={filterPanelId}
                 onClick={() => {
                   setShowFilters(!showFilters);
@@ -188,7 +233,7 @@ export function TableList<T>({
                 {filters.count > 0 && <span className="q-filter-count">{filters.count}</span>}
               </button>
             )}
-            {filters && showFilters && (
+            {filters && showFilters && !phone && (
               <div
                 ref={filterPanel}
                 id={filterPanelId}
@@ -207,6 +252,8 @@ export function TableList<T>({
                   aria-label="Visible fields"
                   title="Visible fields"
                   aria-expanded={showColumns}
+                  aria-haspopup={phone ? 'dialog' : undefined}
+                  aria-controls={columnPanelId}
                   onClick={() => {
                     setShowColumns(!showColumns);
                     setShowFilters(false);
@@ -220,26 +267,42 @@ export function TableList<T>({
                     <circle cx="12" cy="12" r="3" />
                   </svg>
                 </button>
-                {showColumns && (
-                  <div className="q-menu q-column-menu">
+                {showColumns && !phone && (
+                  <div id={columnPanelId} className="q-menu q-column-menu">
                     <strong>Visible fields</strong>
-                    {columns.map((column) => (
-                      <label key={column.key}>
-                        <input
-                          type="checkbox"
-                          checked={column.hideable === false || visibleKeys.includes(column.key)}
-                          disabled={column.hideable === false}
-                          onChange={() => toggleColumn(column.key)}
-                        />
-                        {column.label}
-                      </label>
-                    ))}
+                    {columnOptions}
                   </div>
                 )}
               </div>
             )}
           </div>
         </div>
+      )}
+      {phone && filters && (
+        <Dialog
+          open={showFilters}
+          onOpenChange={setShowFilters}
+          title="Filters"
+          variant="action"
+          className="q-table-menu-drawer"
+        >
+          <div id={filterPanelId} className="q-table-drawer-filters">
+            {filters.content}
+          </div>
+        </Dialog>
+      )}
+      {phone && showColumnPicker && (
+        <Dialog
+          open={showColumns}
+          onOpenChange={setShowColumns}
+          title="Visible fields"
+          variant="action"
+          className="q-table-menu-drawer"
+        >
+          <div id={columnPanelId} className="q-table-drawer-columns">
+            {columnOptions}
+          </div>
+        </Dialog>
       )}
       <div
         className={stickyHeader ? 'q-table-scroll q-table-sticky' : 'q-table-scroll'}

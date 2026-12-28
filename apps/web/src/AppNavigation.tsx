@@ -178,21 +178,6 @@ export function AppNavigation({
                 Dashboard
               </NavLink>
             </div>
-            {page === 'dashboard' && (
-              <nav className="settings-nav" aria-label="Dashboard sections">
-                <span className="eyebrow">Sections</span>
-                {dashboardSections.map(([section, label]) => (
-                  <Link
-                    key={section}
-                    to={pathForDashboardSection(section)}
-                    aria-current={dashboardSection === section ? 'page' : undefined}
-                    onClick={handlePageLinkClick}
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </nav>
-            )}
             <div className="nav-group" role="group" aria-label="Records">
               {entityKinds
                 .filter((kind) => !isSettingsSection(kind) && kind !== 'customers')
@@ -219,9 +204,24 @@ export function AppNavigation({
                 Settings
               </Link>
             </div>
+            {page === 'dashboard' && (
+              <nav className="settings-nav" aria-label="Dashboards">
+                <span className="eyebrow">Dashboards</span>
+                {dashboardSections.map(([section, label]) => (
+                  <Link
+                    key={section}
+                    to={pathForDashboardSection(section)}
+                    aria-current={dashboardSection === section ? 'page' : undefined}
+                    onClick={handlePageLinkClick}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            )}
             {isSettingsSection(page) && (
-              <nav className="settings-nav" aria-label="Settings sections">
-                <span className="eyebrow">Sections</span>
+              <nav className="settings-nav" aria-label="Setting Groups">
+                <span className="eyebrow">Setting Groups</span>
                 {settingsSections.map((section) => (
                   <NavLink
                     caseSensitive

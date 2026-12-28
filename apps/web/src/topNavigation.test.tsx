@@ -32,8 +32,24 @@ it('includes dashboard sections in the mobile navigation with the current sectio
     </MemoryRouter>,
   );
   const sidebar = markup.match(/<aside[^>]*id="app-navigation"[\s\S]*?<\/aside>/)?.[0] ?? '';
-  expect(sidebar).toContain('aria-label="Dashboard sections"');
+  expect(sidebar).toContain('aria-label="Dashboards"');
+  expect(sidebar).toContain('class="eyebrow">Dashboards</span>');
+  expect(sidebar.indexOf('>Settings</a>')).toBeLessThan(sidebar.indexOf('aria-label="Dashboards"'));
   expect(sidebar).toContain('href="/dashboard"');
   expect(sidebar).toMatch(/aria-current="page"[^>]*href="\/dashboard\?section=quotes"/);
   expect(sidebar).toContain('href="/dashboard?section=invoices"');
+});
+
+it('labels settings sections as Setting Groups on mobile and desktop', () => {
+  vi.stubGlobal('localStorage', { getItem: () => 'active' });
+  const markup = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/settings/companies']}>
+      <App />
+    </MemoryRouter>,
+  );
+  const sidebar = markup.match(/<aside[^>]*id="app-navigation"[\s\S]*?<\/aside>/)?.[0] ?? '';
+  const desktopNav =
+    markup.match(/<nav class="settings-nav desktop-settings-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  expect(sidebar).toContain('class="eyebrow">Setting Groups</span>');
+  expect(desktopNav).toContain('class="eyebrow">Setting Groups</span>');
 });

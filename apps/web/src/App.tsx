@@ -375,8 +375,8 @@ export function App() {
           )}
           <div className={isSettingsSection(page) ? 'settings-layout' : undefined}>
             {isSettingsSection(page) && (
-              <nav className="settings-nav desktop-settings-nav" aria-label="Settings sections">
-                <span className="eyebrow">Sections</span>
+              <nav className="settings-nav desktop-settings-nav" aria-label="Setting Groups">
+                <span className="eyebrow">Setting Groups</span>
                 {settingsSections.map((section) => (
                   <NavLink
                     caseSensitive

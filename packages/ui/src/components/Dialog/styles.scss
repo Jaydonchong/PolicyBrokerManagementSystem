@@ -123,6 +123,11 @@ body:has(.q-dialog[open]) {
 }
 
 @media (max-width: 560px) {
+  .q-dialog-header {
+    align-items: flex-end;
+    padding: 8px;
+  }
+
   .q-form-dialog[open] {
     height: 100vh;
     height: 100dvh;

@@ -32,7 +32,7 @@ import { LinkedResource } from './LinkedResource';
 import { InsuranceClassChip } from './InsuranceClassChip';
 import { PolicyEndorsements } from './PolicyEndorsements';
 import { PolicyEndorsementWarning } from './PolicyEndorsementWarning';
-import { PolicyRenewalArrows } from './PolicyRenewalIndicator';
+import { PolicyRenewalArrows, PolicyRenewalIndicator } from './PolicyRenewalIndicator';
 import { PolicyRenewalHistory } from './PolicyRenewalHistory';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { PolicyEndorsementView } from './PolicyEndorsementView';
@@ -234,7 +234,10 @@ export function RecordDetails({
 
   function renderDetailField(field: FieldDefinition) {
     const value = record[field.key];
-    const display = field.relationship ? (
+    const isPolicyRenewable = record.kind === 'policies' && field.key === 'renewable';
+    const display = isPolicyRenewable ? (
+      <PolicyRenewalIndicator status={policyRenewalStatus(record, records)} />
+    ) : field.relationship ? (
       <LinkedResource
         id={value}
         kind={field.relationship}

@@ -128,6 +128,31 @@ it('shows a secondary wrench button for creating policy endorsements', () => {
   );
 });
 
+it('shows the renewable datatable icon in policy details', () => {
+  const policy: InsuranceRecord = {
+    id: 'policy',
+    kind: 'policies',
+    name: 'Cargo cover',
+    reference: 'POL-1',
+    renewable: 'Renewable',
+  };
+  const markup = renderToStaticMarkup(
+    <RecordDetails
+      record={policy}
+      records={[policy]}
+      onEdit={() => {}}
+      onDelete={() => {}}
+      onBack={() => {}}
+      onViewRecord={() => {}}
+      onRemoveDocument={() => {}}
+      onDownloadDocument={() => {}}
+    />,
+  );
+  expect(markup).toMatch(
+    /<dt>Renewable<\/dt><dd><span class="policy-renewal-indicator"[^>]*aria-label="Renewable"[^>]*><span class="policy-renewal-arrows"/,
+  );
+});
+
 it('shows Renew only for renewable policies', () => {
   const { records } = createSeedData();
   const policy = records.find((record) => record.kind === 'policies')!;

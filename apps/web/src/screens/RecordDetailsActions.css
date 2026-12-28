@@ -59,14 +59,6 @@
   flex: none;
 }
 
-.q-action-drawer .record-details-actions .record-delete-button {
-  color: var(--q-danger-text);
-}
-
-.q-action-drawer .record-details-actions .record-edit-button {
-  color: var(--q-accent);
-}
-
 .screen-heading .record-details-actions .q-button {
   position: relative;
   width: 44px;
@@ -80,12 +72,12 @@
   height: 17px;
 }
 
-.record-details-actions .q-button.record-endorsement-button {
+.screen-heading .record-details-actions .q-button.record-endorsement-button {
   background: var(--q-soft);
   color: var(--q-accent);
 }
 
-.record-details-actions .q-button.record-secure-button svg {
+.screen-heading .record-details-actions .q-button.record-secure-button svg {
   color: var(--q-muted);
 }
 .record-reference {

@@ -93,6 +93,28 @@
   outline-offset: -3px;
 }
 
+.record-actions-drawer .q-dialog-body {
+  gap: 4px;
+}
+
+.record-actions-drawer .q-dialog-body > :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--q-radius);
+  background: transparent;
+  color: var(--q-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.record-actions-drawer .q-dialog-body > :is(a, button):hover {
+  background: var(--q-soft);
+}
+
 .record-copy-status {
   position: fixed;
   z-index: 40;

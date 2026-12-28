@@ -385,7 +385,9 @@ export function TableList<T>({
                             const target = event.target;
                             if (!(target instanceof Element)) return;
                             if (
-                              target.closest('a, button, input, select, textarea, label, [popover]')
+                              target.closest(
+                                'a, button, input, select, textarea, label, dialog, [popover]',
+                              )
                             ) {
                               return;
                             }

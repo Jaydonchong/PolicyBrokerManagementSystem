@@ -1,4 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Dialog, useDialogDismiss } from '@qbe/ui';
+import { useMediaQuery } from '../useMediaQuery';
+import { pathForRecord } from '../navigation';
 import {
   canCreateInvoice,
   DELETED_STATUS,
@@ -49,6 +52,8 @@ export function RecordActions({
   const showCreatePayment = !isDeleted && record.kind === 'invoices' && Boolean(onCreatePayment);
   const showSecure = !isDeleted && record.kind === 'quotes' && Boolean(onSecure);
   const extraActions = Number(showCreateInvoice) + Number(showCreatePayment) + Number(showSecure);
+  const mobile = useMediaQuery('(max-width: 560px)');
+  const recordPath = pathForRecord(record);
   const menuId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -68,6 +73,11 @@ export function RecordActions({
     if (!button || !row) return;
 
     function openRowMenu(event: MouseEvent) {
+      if (mobile) {
+        event.preventDefault();
+        setExpanded(true);
+        return;
+      }
       const actionMenu = menu.current;
       if (!actionMenu || !button) return;
       event.preventDefault();
@@ -86,9 +96,41 @@ export function RecordActions({
       actionMenu.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
     }
 
+    function handleRowClick(event: MouseEvent) {
+      if (
+        !mobile ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const target = event.target;
+      if (!(target instanceof Element) || target.closest('dialog')) return;
+      const interactive = target.closest('a, button, input, select, textarea, label, [popover]');
+      if (interactive && interactive.getAttribute('href') !== recordPath) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setExpanded(true);
+    }
+
     row.addEventListener('contextmenu', openRowMenu);
-    return () => row.removeEventListener('contextmenu', openRowMenu);
-  }, [extraActions]);
+    row.addEventListener('click', handleRowClick, true);
+    return () => {
+      row.removeEventListener('contextmenu', openRowMenu);
+      row.removeEventListener('click', handleRowClick, true);
+    };
+  }, [extraActions, mobile, recordPath]);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 560px)');
+    function closeOnResize() {
+      setExpanded(false);
+    }
+    media.addEventListener('change', closeOnResize);
+    return () => media.removeEventListener('change', closeOnResize);
+  }, []);
 
   function positionMenu(button: HTMLButtonElement) {
     setMessage('');
@@ -96,7 +138,6 @@ export function RecordActions({
   }
 
   async function copyReference() {
-    menu.current?.hidePopover();
     try {
       await navigator.clipboard.writeText(record.reference);
       setMessage('Reference ID copied.');
@@ -104,6 +145,30 @@ export function RecordActions({
       setMessage('Could not copy reference ID.');
     }
   }
+
+  function closeMenu() {
+    if (mobile) setExpanded(false);
+    else menu.current?.hidePopover();
+  }
+
+  const menuItems = (
+    <RecordActionItems
+      record={record}
+      onView={onView}
+      onClose={closeMenu}
+      onCopy={() => void copyReference()}
+      showSecure={showSecure}
+      secureDisabled={
+        Boolean(record.cancellationDate || record.securedDate) ||
+        recordStatus(record, records) === 'Paid'
+      }
+      onSecure={onSecure}
+      showCreateInvoice={showCreateInvoice}
+      onCreateInvoice={onCreateInvoice}
+      showCreatePayment={showCreatePayment}
+      onCreatePayment={onCreatePayment}
+    />
+  );
 
   return (
     <>
@@ -117,9 +182,13 @@ export function RecordActions({
         type="button"
         aria-label={'Actions for ' + record.reference}
         aria-expanded={expanded}
-        aria-controls={menuId}
-        popoverTarget={menuId}
-        onClick={(event) => positionMenu(event.currentTarget)}
+        aria-controls={mobile ? undefined : menuId}
+        aria-haspopup={mobile ? 'dialog' : undefined}
+        popoverTarget={mobile ? undefined : menuId}
+        onClick={(event) => {
+          if (mobile) setExpanded(true);
+          else positionMenu(event.currentTarget);
+        }}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="5" cy="12" r="2" />
@@ -127,61 +196,95 @@ export function RecordActions({
           <circle cx="19" cy="12" r="2" />
         </svg>
       </button>
-      <div
-        ref={menu}
-        id={menuId}
-        popover="auto"
-        className="q-menu record-actions-menu"
-        style={position}
-        onToggle={(event) => setExpanded(event.currentTarget.matches(':popover-open'))}
-      >
-        <RecordLink record={record} onView={onView}>
-          Open
-        </RecordLink>
-        {showSecure && (
-          <button
-            type="button"
-            disabled={
-              Boolean(record.cancellationDate || record.securedDate) ||
-              recordStatus(record, records) === 'Paid'
-            }
-            onClick={() => {
-              menu.current?.hidePopover();
-              onSecure?.(record);
-            }}
-          >
-            Secure
-          </button>
-        )}
-        {showCreateInvoice && (
-          <button
-            type="button"
-            onClick={() => {
-              menu.current?.hidePopover();
-              onCreateInvoice?.(record);
-            }}
-          >
-            Create invoice
-          </button>
-        )}
-        {showCreatePayment && (
-          <button
-            type="button"
-            onClick={() => {
-              menu.current?.hidePopover();
-              onCreatePayment?.(record);
-            }}
-          >
-            Create payment
-          </button>
-        )}
-        <button type="button" onClick={() => void copyReference()}>
-          Copy reference ID
-        </button>
-      </div>
+      {mobile ? (
+        <Dialog
+          open={expanded}
+          onOpenChange={setExpanded}
+          title="Record actions"
+          description={record.name + ' · ' + record.reference}
+          variant="action"
+          className="record-actions-drawer"
+        >
+          {menuItems}
+        </Dialog>
+      ) : (
+        <div
+          ref={menu}
+          id={menuId}
+          popover="auto"
+          className="q-menu record-actions-menu"
+          style={position}
+          onToggle={(event) => setExpanded(event.currentTarget.matches(':popover-open'))}
+        >
+          {menuItems}
+        </div>
+      )}
       <span className={message ? 'record-copy-status' : 'q-sr-only'} role="status">
         {message}
       </span>
+    </>
+  );
+}
+
+function RecordActionItems({
+  record,
+  onView,
+  onClose,
+  onCopy,
+  showSecure,
+  secureDisabled,
+  onSecure,
+  showCreateInvoice,
+  onCreateInvoice,
+  showCreatePayment,
+  onCreatePayment,
+}: {
+  record: InsuranceRecord;
+  onView: (record: InsuranceRecord) => void;
+  onClose: () => void;
+  onCopy: () => void;
+  showSecure: boolean;
+  secureDisabled: boolean;
+  onSecure?: (record: InsuranceRecord) => void;
+  showCreateInvoice: boolean;
+  onCreateInvoice?: (record: InsuranceRecord) => void;
+  showCreatePayment: boolean;
+  onCreatePayment?: (record: InsuranceRecord) => void;
+}) {
+  const dismiss = useDialogDismiss();
+  function run(action: () => void) {
+    dismiss(() => {
+      onClose();
+      action();
+    });
+  }
+  return (
+    <>
+      <RecordLink record={record} onView={() => run(() => onView(record))}>
+        Open
+      </RecordLink>
+      {showSecure && (
+        <button
+          type="button"
+          disabled={secureDisabled}
+          onClick={() => run(() => onSecure?.(record))}
+        >
+          Secure
+        </button>
+      )}
+      {showCreateInvoice && (
+        <button type="button" onClick={() => run(() => onCreateInvoice?.(record))}>
+          Create invoice
+        </button>
+      )}
+      {showCreatePayment && (
+        <button type="button" onClick={() => run(() => onCreatePayment?.(record))}>
+          Create payment
+        </button>
+      )}
+      <button type="button" onClick={() => run(onCopy)}>
+        Copy reference ID
+      </button>
     </>
   );
 }

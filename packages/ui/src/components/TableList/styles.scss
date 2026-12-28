@@ -125,6 +125,8 @@
   font-size: inherit;
 }
 .q-table-scroll {
+  // Keep absolutely positioned accessibility text within the table's scroll area.
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -192,14 +194,6 @@
 }
 
 @media (max-width: 560px) {
-  .q-table-menu-drawer {
-    inset: 100dvh auto auto 0;
-    width: 100vw;
-    max-width: 100vw;
-    margin: 0;
-    translate: 0 -100%;
-  }
-
   .q-table-list .q-table th,
   .q-table-list .q-table td {
     padding: 6px 10px;

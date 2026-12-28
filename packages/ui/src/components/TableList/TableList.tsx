@@ -279,13 +279,7 @@ export function TableList<T>({
         </div>
       )}
       {phone && filters && (
-        <Dialog
-          open={showFilters}
-          onOpenChange={setShowFilters}
-          title="Filters"
-          variant="action"
-          className="q-table-menu-drawer"
-        >
+        <Dialog open={showFilters} onOpenChange={setShowFilters} title="Filters" variant="action">
           <div id={filterPanelId} className="q-table-drawer-filters">
             {filters.content}
           </div>
@@ -297,7 +291,6 @@ export function TableList<T>({
           onOpenChange={setShowColumns}
           title="Visible fields"
           variant="action"
-          className="q-table-menu-drawer"
         >
           <div id={columnPanelId} className="q-table-drawer-columns">
             {columnOptions}

@@ -629,57 +629,65 @@ export function RecordDetails({
           <summary>
             <h2>Linked Resource</h2>
           </summary>
-          <div
-            className={
-              record.kind === 'policies'
-                ? 'resource-section-content policy-linked-tables'
-                : 'resource-section-content'
-            }
-          >
-            {record.kind === 'policies' && (
-              <PolicyRenewalHistory policy={record} records={records} onViewRecord={onViewRecord} />
-            )}
-            {record.kind === 'policies' && (
-              <PolicyEndorsements
-                headingLevel="h3"
-                policyId={record.id}
-                records={records}
-                onViewRecord={onViewRecord}
-                onCreateInvoice={isDeleted ? undefined : onCreateInvoice}
-              />
-            )}
-            {['policies', 'quotes', 'endorsements'].includes(record.kind) && (
-              <LinkedInvoices
-                headingLevel="h3"
-                record={record}
-                records={records}
-                onViewRecord={onViewRecord}
-              />
-            )}
-            {record.kind === 'invoices' && (
-              <InvoicePayments
-                headingLevel="h3"
-                invoice={record}
-                records={records}
-                onCreate={!isDeleted && onCreatePayment ? () => onCreatePayment(record) : undefined}
-              />
-            )}
-            {record.kind === 'customers' &&
-              (['policies', 'quotes', 'invoices', 'endorsements'] as const).map((kind) => (
-                <Records
-                  key={kind}
-                  headingLevel="h3"
-                  kind={kind}
+          <div className="resource-section-slide">
+            <div
+              className={
+                record.kind === 'policies'
+                  ? 'resource-section-content policy-linked-tables'
+                  : 'resource-section-content'
+              }
+            >
+              {record.kind === 'policies' && (
+                <PolicyRenewalHistory
+                  policy={record}
                   records={records}
-                  optionValues={optionValues}
-                  insuranceClassColors={insuranceClassColors}
-                  customerId={record.id}
-                  onView={onViewRecord}
-                  onCreateInvoice={onCreateInvoice}
-                  onCreatePayment={onCreatePayment}
-                  onSecure={onSecure}
+                  onViewRecord={onViewRecord}
                 />
-              ))}
+              )}
+              {record.kind === 'policies' && (
+                <PolicyEndorsements
+                  headingLevel="h3"
+                  policyId={record.id}
+                  records={records}
+                  onViewRecord={onViewRecord}
+                  onCreateInvoice={isDeleted ? undefined : onCreateInvoice}
+                />
+              )}
+              {['policies', 'quotes', 'endorsements'].includes(record.kind) && (
+                <LinkedInvoices
+                  headingLevel="h3"
+                  record={record}
+                  records={records}
+                  onViewRecord={onViewRecord}
+                />
+              )}
+              {record.kind === 'invoices' && (
+                <InvoicePayments
+                  headingLevel="h3"
+                  invoice={record}
+                  records={records}
+                  onCreate={
+                    !isDeleted && onCreatePayment ? () => onCreatePayment(record) : undefined
+                  }
+                />
+              )}
+              {record.kind === 'customers' &&
+                (['policies', 'quotes', 'invoices', 'endorsements'] as const).map((kind) => (
+                  <Records
+                    key={kind}
+                    headingLevel="h3"
+                    kind={kind}
+                    records={records}
+                    optionValues={optionValues}
+                    insuranceClassColors={insuranceClassColors}
+                    customerId={record.id}
+                    onView={onViewRecord}
+                    onCreateInvoice={onCreateInvoice}
+                    onCreatePayment={onCreatePayment}
+                    onSecure={onSecure}
+                  />
+                ))}
+            </div>
           </div>
         </details>
       )}
@@ -687,9 +695,11 @@ export function RecordDetails({
         <summary>
           <h2>Appendix</h2>
         </summary>
-        <div className="resource-section-content resource-appendix">
-          {documentsSection}
-          {auditTrail}
+        <div className="resource-section-slide">
+          <div className="resource-section-content resource-appendix">
+            {documentsSection}
+            {auditTrail}
+          </div>
         </div>
       </details>
       {secureDialogOpen && onSecure && record.kind === 'quotes' && (

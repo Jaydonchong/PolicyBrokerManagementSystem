@@ -23,3 +23,17 @@ it('keeps desktop navigation in the header and provides mobile navigation', () =
   expect(markup).toContain('aria-controls="app-navigation"');
   expect(navigation).toContain('href="/dashboard"');
 });
+
+it('includes dashboard sections in the mobile navigation with the current section marked', () => {
+  vi.stubGlobal('localStorage', { getItem: () => 'active' });
+  const markup = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/dashboard?section=quotes']}>
+      <App />
+    </MemoryRouter>,
+  );
+  const sidebar = markup.match(/<aside[^>]*id="app-navigation"[\s\S]*?<\/aside>/)?.[0] ?? '';
+  expect(sidebar).toContain('aria-label="Dashboard sections"');
+  expect(sidebar).toContain('href="/dashboard"');
+  expect(sidebar).toMatch(/aria-current="page"[^>]*href="\/dashboard\?section=quotes"/);
+  expect(sidebar).toContain('href="/dashboard?section=invoices"');
+});

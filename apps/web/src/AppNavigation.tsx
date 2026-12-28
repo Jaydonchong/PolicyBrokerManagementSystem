@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { entityKinds, entityLabels } from './data/model';
-import { isSettingsSection, pathForPage, settingsSections, type Page } from './navigation';
+import {
+  dashboardSectionFromParams,
+  dashboardSections,
+  isSettingsSection,
+  pathForDashboardSection,
+  pathForPage,
+  settingsSections,
+  type Page,
+} from './navigation';
 import { useMediaQuery } from './useMediaQuery';
 
 export function AppNavigation({
@@ -20,6 +28,8 @@ export function AppNavigation({
   children: ReactNode;
 }) {
   const narrow = useMediaQuery('(max-width: 800px)');
+  const location = useLocation();
+  const dashboardSection = dashboardSectionFromParams(new URLSearchParams(location.search));
   const [navigation, setNavigation] = useState<{ narrow: boolean; open: boolean } | null>(null);
   const open = navigation?.narrow === narrow ? navigation.open : false;
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -168,6 +178,21 @@ export function AppNavigation({
                 Dashboard
               </NavLink>
             </div>
+            {page === 'dashboard' && (
+              <nav className="settings-nav" aria-label="Dashboard sections">
+                <span className="eyebrow">Sections</span>
+                {dashboardSections.map(([section, label]) => (
+                  <Link
+                    key={section}
+                    to={pathForDashboardSection(section)}
+                    aria-current={dashboardSection === section ? 'page' : undefined}
+                    onClick={handlePageLinkClick}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+            )}
             <div className="nav-group" role="group" aria-label="Records">
               {entityKinds
                 .filter((kind) => !isSettingsSection(kind) && kind !== 'customers')

@@ -114,27 +114,17 @@
   border: 1px solid var(--q-line);
   border-radius: 5px;
 }
+@media (max-width: 800px) {
+  .dashboard-layout {
+    display: block;
+  }
+  .dashboard-layout > .settings-nav {
+    display: none;
+  }
+}
 @media (max-width: 560px) {
   .dashboard-money-row {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .dashboard-layout,
-  .dashboard-layout.dashboard-nav-collapsed {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .dashboard-layout .settings-nav {
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-    padding: 12px 0 8px;
-    border-right: 0;
-    border-bottom: 1px solid var(--q-line);
-  }
-  .dashboard-nav-links {
-    display: flex;
-    flex-wrap: wrap;
-    width: auto;
   }
   .dashboard-screen .kpi-grid {
     grid-template-columns: minmax(0, 1fr);

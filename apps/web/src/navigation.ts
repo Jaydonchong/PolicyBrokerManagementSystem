@@ -6,6 +6,22 @@ export type Page = EntityKind | 'dashboard' | 'documents' | 'options' | 'control
 export const settingsSections = ['companies', 'suppliers', 'users', 'options'] as const;
 export type SettingsSection = (typeof settingsSections)[number];
 
+export const dashboardSections = [
+  ['policies', 'Policy'],
+  ['quotes', 'Quotes'],
+  ['invoices', 'Invoice'],
+] as const;
+export type DashboardSection = (typeof dashboardSections)[number][0];
+
+export function dashboardSectionFromParams(params: URLSearchParams): DashboardSection {
+  const section = params.get('section');
+  return section === 'quotes' || section === 'invoices' ? section : 'policies';
+}
+
+export function pathForDashboardSection(section: DashboardSection): string {
+  return section === 'policies' ? '/dashboard' : '/dashboard?section=' + section;
+}
+
 export function isSettingsSection(page: Page | null): page is SettingsSection {
   return settingsSections.some((section) => section === page);
 }

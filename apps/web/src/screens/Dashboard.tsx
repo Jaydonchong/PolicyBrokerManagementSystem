@@ -12,6 +12,11 @@ import {
   policyDashboardUrl,
 } from '../data/policyDashboard';
 import type { RecordFilterState } from '../data/recordFilters';
+import {
+  dashboardSectionFromParams,
+  dashboardSections,
+  pathForDashboardSection,
+} from '../navigation';
 import './Dashboard.css';
 
 const renewalTypes = ['Renewable', 'Non-renewable'];
@@ -113,8 +118,7 @@ function PolicyDashboard({ data }: { data: PrototypeData }) {
 
 export function Dashboard({ data }: { data: PrototypeData }) {
   const [params] = useSearchParams();
-  const section = params.get('section');
-  const active = section === 'quotes' || section === 'invoices' ? section : 'policies';
+  const active = dashboardSectionFromParams(params);
   const [navOpen, setNavOpen] = useState(true);
   return (
     <div className={`settings-layout dashboard-layout${navOpen ? '' : ' dashboard-nav-collapsed'}`}>
@@ -134,16 +138,10 @@ export function Dashboard({ data }: { data: PrototypeData }) {
           {navOpen && <span>Collapse</span>}
         </button>
         <div id="dashboard-nav-links" className="dashboard-nav-links" hidden={!navOpen}>
-          {(
-            [
-              ['policies', 'Policy'],
-              ['quotes', 'Quotes'],
-              ['invoices', 'Invoice'],
-            ] as const
-          ).map(([key, label]) => (
+          {dashboardSections.map(([key, label]) => (
             <Link
               key={key}
-              to={key === 'policies' ? '/dashboard' : '/dashboard?section=' + key}
+              to={pathForDashboardSection(key)}
               aria-current={active === key ? 'page' : undefined}
             >
               {label}

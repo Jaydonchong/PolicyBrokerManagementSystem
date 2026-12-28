@@ -200,8 +200,7 @@ export function RecordActions({
         <Dialog
           open={expanded}
           onOpenChange={setExpanded}
-          title="Record actions"
-          description={record.name + ' · ' + record.reference}
+          title="Actions"
           variant="action"
           className="record-actions-drawer"
         >

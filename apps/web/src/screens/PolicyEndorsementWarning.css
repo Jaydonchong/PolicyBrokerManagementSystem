@@ -13,11 +13,6 @@
   vertical-align: middle;
 }
 
-.policy-endorsement-warning:hover,
-.policy-endorsement-warning[aria-expanded='true'] {
-  background: var(--q-warning-background);
-}
-
 .policy-endorsement-warning:focus-visible,
 .policy-endorsement-popover:focus-visible {
   outline: 3px solid var(--q-focus);

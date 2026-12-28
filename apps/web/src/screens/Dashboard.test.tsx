@@ -5,14 +5,16 @@ import { createSeedData } from '../data/seed';
 import { Dashboard } from './Dashboard';
 
 describe('Policy dashboard', () => {
-  it('provides an accessible toggle for dashboard navigation', () => {
+  it('shows dashboard navigation links without a collapse toggle', () => {
     const markup = renderToStaticMarkup(
       <MemoryRouter>
         <Dashboard data={createSeedData()} />
       </MemoryRouter>,
     );
-    expect(markup).toContain('aria-label="Toggle dashboard navigation"');
-    expect(markup).toContain('aria-expanded="true"');
+    const navigation = markup.match(/<nav[^>]*aria-label="Dashboard sections"[\s\S]*?<\/nav>/)?.[0];
+    expect(navigation).toContain('href="/dashboard"');
+    expect(navigation).toContain('href="/dashboard?section=quotes"');
+    expect(navigation).not.toContain('<button');
   });
 
   it('shows daily issues and linked workload tables in the Policy view', () => {

@@ -205,7 +205,7 @@ export function AppNavigation({
               </Link>
             </div>
             {page === 'dashboard' && (
-              <nav className="settings-nav" aria-label="Dashboards">
+              <nav className="settings-nav dashboard-navigation" aria-label="Dashboards">
                 <span className="eyebrow">Dashboards</span>
                 {dashboardSections.map(([section, label]) => (
                   <Link

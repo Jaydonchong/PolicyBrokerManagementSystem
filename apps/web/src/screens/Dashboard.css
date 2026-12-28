@@ -1,33 +1,10 @@
 .dashboard-screen {
   min-width: 0;
 }
-.dashboard-layout.dashboard-nav-collapsed {
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 12px;
-}
-.dashboard-layout .settings-nav {
-  align-items: flex-start;
-}
-.dashboard-nav-links {
+.dashboard-layout {
   display: grid;
-  gap: 4px;
-  width: 100%;
-}
-.dashboard-nav-links[hidden] {
-  display: none;
-}
-.dashboard-nav-toggle svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.dashboard-nav-collapsed .settings-nav {
-  padding-right: 8px;
-}
-.dashboard-nav-collapsed .dashboard-nav-toggle {
-  padding: 7px;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
 }
 .dashboard-range,
 .dashboard-period,
@@ -114,15 +91,18 @@
   border: 1px solid var(--q-line);
   border-radius: 5px;
 }
-@media (max-width: 800px) {
+@media (min-width: 561px) and (max-width: 800px) {
+  .app-navigation .dashboard-navigation {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
   .dashboard-layout {
     display: block;
   }
   .dashboard-layout > .settings-nav {
     display: none;
   }
-}
-@media (max-width: 560px) {
   .dashboard-money-row {
     grid-template-columns: minmax(0, 1fr);
   }

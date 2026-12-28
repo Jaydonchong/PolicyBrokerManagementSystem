@@ -854,6 +854,16 @@ a {
   }
 }
 
+.desktop-settings-nav,
+.dashboard-section-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 24px 16px 0 0;
+  border-right: 1px solid var(--q-line);
+}
+
 /* Desktop navigation remains in the header, with settings sections beside the page. */
 @media (min-width: 801px) {
   .app-header {
@@ -894,14 +904,6 @@ a {
     display: grid;
     grid-template-columns: 180px minmax(0, 1fr);
     gap: 24px;
-  }
-  .desktop-settings-nav {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    padding: 24px 16px 0 0;
-    border-right: 1px solid var(--q-line);
   }
   .desktop-settings-nav .eyebrow {
     padding: 0 6px 4px;

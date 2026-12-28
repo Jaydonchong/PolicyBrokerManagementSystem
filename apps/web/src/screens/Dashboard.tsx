@@ -119,35 +119,18 @@ function PolicyDashboard({ data }: { data: PrototypeData }) {
 export function Dashboard({ data }: { data: PrototypeData }) {
   const [params] = useSearchParams();
   const active = dashboardSectionFromParams(params);
-  const [navOpen, setNavOpen] = useState(true);
   return (
-    <div className={`settings-layout dashboard-layout${navOpen ? '' : ' dashboard-nav-collapsed'}`}>
-      <nav className="settings-nav" aria-label="Dashboard sections">
-        <button
-          type="button"
-          className="q-button dashboard-nav-toggle"
-          aria-label="Toggle dashboard navigation"
-          aria-expanded={navOpen}
-          aria-controls="dashboard-nav-links"
-          title={navOpen ? 'Collapse navigation' : 'Expand navigation'}
-          onClick={() => setNavOpen((open) => !open)}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d={navOpen ? 'M12 5 7 10 12 15' : 'M8 5 13 10 8 15'} />
-          </svg>
-          {navOpen && <span>Collapse</span>}
-        </button>
-        <div id="dashboard-nav-links" className="dashboard-nav-links" hidden={!navOpen}>
-          {dashboardSections.map(([key, label]) => (
-            <Link
-              key={key}
-              to={pathForDashboardSection(key)}
-              aria-current={active === key ? 'page' : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
+    <div className="dashboard-layout">
+      <nav className="settings-nav dashboard-section-nav" aria-label="Dashboard sections">
+        {dashboardSections.map(([key, label]) => (
+          <Link
+            key={key}
+            to={pathForDashboardSection(key)}
+            aria-current={active === key ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
       {active === 'policies' ? (
         <PolicyDashboard data={data} />

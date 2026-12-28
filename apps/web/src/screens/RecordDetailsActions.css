@@ -5,7 +5,7 @@
 }
 
 .record-action-trigger {
-  display: grid;
+  display: none;
   place-items: center;
   min-width: 44px;
   min-height: 44px;
@@ -65,4 +65,62 @@
 
 .q-action-drawer .record-details-actions .record-edit-button {
   color: var(--q-accent);
+}
+
+.screen-heading .record-details-actions .q-button {
+  position: relative;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.screen-heading .record-details-actions .q-button svg,
+.screen-heading .record-details-actions .policy-renewal-arrows {
+  width: 17px;
+  height: 17px;
+}
+
+.record-details-actions .q-button.record-endorsement-button {
+  background: var(--q-soft);
+  color: var(--q-accent);
+}
+
+.record-details-actions .q-button.record-secure-button svg {
+  color: var(--q-muted);
+}
+.record-reference {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.q-button.record-reference-copy {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--q-muted);
+}
+
+.q-button.record-reference-copy:hover {
+  color: var(--q-accent);
+}
+
+.desktop-record-actions .record-details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.desktop-record-actions .q-button > span:not(.policy-renewal-arrows) {
+  display: none;
+}
+@media (max-width: 800px) {
+  .record-action-trigger {
+    display: grid;
+  }
+  .desktop-record-actions {
+    display: none;
+  }
 }

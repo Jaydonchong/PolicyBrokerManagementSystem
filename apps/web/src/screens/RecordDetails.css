@@ -64,7 +64,10 @@
 }
 
 .record-details-screen .screen-heading {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 14px;
   min-width: 0;
 }
 
@@ -244,4 +247,10 @@
 
 .record-reference {
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  .record-details-screen .screen-heading {
+    display: block;
+  }
 }

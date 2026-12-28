@@ -21,7 +21,7 @@ export function AppNavigation({
 }) {
   const narrow = useMediaQuery('(max-width: 800px)');
   const [navigation, setNavigation] = useState<{ narrow: boolean; open: boolean } | null>(null);
-  const open = navigation?.narrow === narrow ? navigation.open : !narrow;
+  const open = navigation?.narrow === narrow ? navigation.open : false;
   const menuButton = useRef<HTMLButtonElement>(null);
   const sidebar = useRef<HTMLElement>(null);
 
@@ -90,6 +90,37 @@ export function AppNavigation({
           </span>
           <strong>QBE Insurance</strong>
         </Link>
+        <nav className="desktop-main-nav" aria-label="Main navigation">
+          <div className="nav-group" role="group" aria-label="Records">
+            {entityKinds
+              .filter((kind) => !isSettingsSection(kind) && kind !== 'customers')
+              .map((kind) => (
+                <NavLink
+                  caseSensitive
+                  key={kind}
+                  to={pathForPage(kind)}
+                  onClick={handlePageLinkClick}
+                >
+                  {entityLabels[kind].plural}
+                </NavLink>
+              ))}
+          </div>
+          <div className="nav-group nav-actions" role="group" aria-label="Configuration">
+            <NavLink caseSensitive to={pathForPage('customers')} onClick={handlePageLinkClick}>
+              Customers
+            </NavLink>
+            <Link
+              to={pathForPage('companies')}
+              aria-current={isSettingsSection(page) ? 'page' : undefined}
+              onClick={handlePageLinkClick}
+            >
+              Settings
+            </Link>
+            <button className="reset-button" type="button" onClick={onReset}>
+              Reset sample data
+            </button>
+          </div>
+        </nav>
         <details
           className="nav-user"
           onBlur={(event) => {
@@ -128,8 +159,8 @@ export function AppNavigation({
           id="app-navigation"
           className="app-navigation"
           data-open={open}
-          inert={!open}
-          aria-hidden={!open}
+          inert={!narrow || !open}
+          aria-hidden={!narrow || !open}
         >
           <nav aria-label="Main navigation">
             <div className="nav-group">

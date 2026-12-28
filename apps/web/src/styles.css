@@ -853,3 +853,79 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Desktop navigation remains in the header, with settings sections beside the page. */
+@media (min-width: 801px) {
+  .app-header {
+    position: static;
+    gap: 16px;
+    border: 0;
+  }
+  .navigation-toggle,
+  .app-navigation,
+  .app-navigation[data-open='false'],
+  .navigation-scrim {
+    display: none;
+  }
+  .app-body {
+    display: block;
+    min-height: 0;
+  }
+  .desktop-main-nav,
+  .desktop-main-nav .nav-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .desktop-main-nav {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 4px;
+  }
+  .desktop-main-nav .nav-group {
+    flex: none;
+  }
+  .desktop-main-nav .nav-actions {
+    margin-left: auto;
+  }
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 24px;
+  }
+  .desktop-settings-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 24px 16px 0 0;
+    border-right: 1px solid var(--q-line);
+  }
+  .desktop-settings-nav .eyebrow {
+    padding: 0 6px 4px;
+  }
+}
+@media (min-width: 801px) and (max-width: 960px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .app-header .desktop-main-nav {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    overflow: visible;
+    order: 1;
+  }
+  .desktop-main-nav .nav-group {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 800px) {
+  .desktop-main-nav,
+  .desktop-settings-nav {
+    display: none;
+  }
+}

@@ -20,4 +20,8 @@ it('places record actions in a named drawer behind an ellipsis button', () => {
   expect(markup).toContain('class="q-dialog q-action-drawer"');
   expect(markup).toMatch(/Record actions<\/h2>[\s\S]*?>Edit<\/span>/);
   expect(markup).toMatch(/Record actions<\/h2>[\s\S]*?>Delete<\/span>/);
+  const heading = markup.split('<dialog')[0];
+  expect(heading).toMatch(
+    /class="heading-actions desktop-record-actions"[\s\S]*aria-label="Delete Cargo cover"[\s\S]*aria-label="Edit Cargo cover"/,
+  );
 });

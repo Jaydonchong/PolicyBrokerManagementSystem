@@ -1,6 +1,6 @@
 import { ConfirmationDialog, Dialog, DocumentList, EnumEditor, Select } from '@qbe/ui';
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AppNavigation } from './AppNavigation';
 import { useMediaQuery } from './useMediaQuery';
 import {
@@ -29,6 +29,7 @@ import {
 } from './data/storage';
 import {
   isSettingsSection,
+  settingsSections,
   pageFromPath,
   pathForPage,
   pathForRecord,
@@ -372,7 +373,22 @@ export function App() {
               </button>
             </div>
           )}
-          <div>
+          <div className={isSettingsSection(page) ? 'settings-layout' : undefined}>
+            {isSettingsSection(page) && (
+              <nav className="settings-nav desktop-settings-nav" aria-label="Settings sections">
+                <span className="eyebrow">Sections</span>
+                {settingsSections.map((section) => (
+                  <NavLink
+                    caseSensitive
+                    key={section}
+                    to={pathForPage(section)}
+                    onClick={handlePageLinkClick}
+                  >
+                    {section === 'options' ? 'Option values' : entityLabels[section].plural}
+                  </NavLink>
+                ))}
+              </nav>
+            )}
             <div className={isSettingsSection(page) ? 'settings-content' : undefined}>
               {page === 'dashboard' && <Dashboard data={data} />}
               {page === null && (

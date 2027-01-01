@@ -2,6 +2,7 @@ import { DateRangePicker, MultiSelect, Select, StatusBadge, type TableColumn } f
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { useInRouterContext, useSearchParams } from 'react-router-dom';
 import { fieldsByKind } from '../data/fields';
+import { policyCreationLookback } from '../data/policyDashboard';
 import {
   DIRECTORY_REFERENCE_FIXED_WIDTH,
   DIRECTORY_REFERENCE_MIN_WIDTH,
@@ -497,6 +498,51 @@ function RecordsContent({
                 />
                 <span>Show deleted</span>
               </label>
+              {kind === 'policies' && (
+                <>
+                  <label className="policy-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={filters.issued === false}
+                      onChange={(event) => {
+                        const checked = event.target.checked;
+                        setFilters((previous) => {
+                          const next = { ...previous };
+                          if (checked) {
+                            next.issued = false;
+                            if (
+                              !previous.ranges.createdDate?.from &&
+                              !previous.ranges.createdDate?.to
+                            )
+                              next.ranges = {
+                                ...previous.ranges,
+                                createdDate: policyCreationLookback(),
+                              };
+                          } else {
+                            delete next.issued;
+                          }
+                          return next;
+                        });
+                      }}
+                    />
+                    <span>No issue date</span>
+                  </label>
+                  <label className="policy-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={filters.excludeRenewed ?? false}
+                      onChange={(event) => {
+                        const checked = event.target.checked;
+                        setFilters((previous) => ({
+                          ...previous,
+                          excludeRenewed: checked || undefined,
+                        }));
+                      }}
+                    />
+                    <span>Exclude renewed</span>
+                  </label>
+                </>
+              )}
               {definitions?.map((definition) => {
                 if (customerId !== undefined && definition.key === 'customerId') return null;
                 if (definition.type === 'multi') {
@@ -641,7 +687,10 @@ function RecordsContent({
                   'excludeRenewed',
                 ] as const
               ).map((key) =>
-                filters[key] === undefined ? null : (
+                filters[key] === undefined ||
+                (kind === 'policies' &&
+                  (key === 'excludeRenewed' ||
+                    (key === 'issued' && filters.issued === false))) ? null : (
                   <button
                     key={key}
                     className="q-button"

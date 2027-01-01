@@ -150,6 +150,9 @@ export const recordFiltersByKind: Partial<Record<EntityKind, RecordFilterDefinit
     { type: 'multi', key: 'customerId', label: 'Customer' },
     { type: 'multi', key: 'status', label: 'Status' },
     { type: 'date', key: 'effectiveDate', label: 'Effective date range' },
+    { type: 'date', key: 'expiryDate', label: 'Expiry date range' },
+    { type: 'date', key: 'createdDate', label: 'Created date range' },
+    { type: 'date', key: 'paidDate', label: 'Paid date range' },
   ],
   quotes: [
     { type: 'multi', key: 'securedBy', label: 'Secured by' },
@@ -157,11 +160,18 @@ export const recordFiltersByKind: Partial<Record<EntityKind, RecordFilterDefinit
     { type: 'date', key: 'expiryDate', label: 'Expiry date range' },
     { type: 'multi', key: 'companyId', label: entityLabels.companies.singular },
     { type: 'multi', key: 'customerId', label: 'Customer' },
+    { type: 'date', key: 'createdDate', label: 'Created date range' },
+    { type: 'date', key: 'cancellationDate', label: 'Cancellation date range' },
+    { type: 'date', key: 'securedDate', label: 'Secured date range' },
   ],
   invoices: [
     { type: 'multi', key: 'customerId', label: 'Customer' },
     { type: 'multi', key: 'companyId', label: entityLabels.companies.singular },
     { type: 'multi', key: 'status', label: 'Status' },
+    { type: 'date', key: 'createdDate', label: 'Created date range' },
+    { type: 'date', key: 'paidDate', label: 'Paid date range' },
+    { type: 'date', key: 'expiryDate', label: 'Expiry date range' },
+    { type: 'date', key: 'issuingDate', label: 'Issued date range' },
   ],
 };
 

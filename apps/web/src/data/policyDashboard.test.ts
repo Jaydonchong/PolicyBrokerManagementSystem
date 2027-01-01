@@ -68,10 +68,17 @@ describe('Policy dashboard workloads', () => {
     expect(policyDashboardRows(policies, filters.pending).map((p) => p.id)).toEqual(['p3']);
     const query = new URL(policyDashboardUrl(filters.pending), 'https://example.test').searchParams;
     expect(query.get('issued')).toBe('false');
-    expect(query.get('createdBefore')).toBe('2026-12-03');
+    expect(query.get('createdDateFrom')).toBe('2025-12-17');
+    expect(query.get('createdDateTo')).toBe('2026-12-02');
     expect(policyDashboardRows(policies, recordFiltersFromParams(query)).map((p) => p.id)).toEqual([
       'p3',
     ]);
+    const older = { ...policies[2], id: 'older', createdDate: '2025-12-16' };
+    const boundary = { ...policies[2], id: 'boundary', createdDate: '2025-12-17' };
+    const scheduled = { ...policies[2], id: 'scheduled', issuingDate: '2027-01-01' };
+    expect(
+      policyDashboardRows([older, boundary, scheduled], filters.pending).map((p) => p.id),
+    ).toEqual(['boundary']);
   });
 
   it('finds unissued policies fully paid at least the selected number of days ago', () => {

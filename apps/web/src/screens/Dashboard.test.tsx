@@ -30,8 +30,8 @@ describe('Policy dashboard', () => {
     expect(markup).toContain('type="number"');
     expect(markup).toContain('paidDateTo=');
     expect(markup).toContain('issued=false');
-    expect(markup).toContain('createdBefore=');
-    expect(markup).toContain('expiryBefore=');
+    expect(markup).toContain('createdDateFrom=2025-12-17');
+    expect(markup).toContain('expiryDateFrom=');
     expect(markup).not.toContain('q-banner-warning');
   });
 });

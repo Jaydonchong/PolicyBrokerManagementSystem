@@ -39,3 +39,9 @@ npm run build
 
 Keep sample data separate from shared components.
 Keep browser persistence behind the application storage boundary.
+
+## Dashboard filters and drill-downs
+
+Before implementing a dashboard filter or drill-down, check that the destination resource table has an editable control for every filter the dashboard uses.
+If any control is missing, explain the missing filters and ask for confirmation on how to handle them before continuing.
+Wait for the user's decision before implementing the affected dashboard or drill-down.

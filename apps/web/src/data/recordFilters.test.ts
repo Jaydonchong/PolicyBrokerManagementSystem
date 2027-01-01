@@ -14,6 +14,9 @@ describe('record filter options', () => {
       'customerId',
       'status',
       'effectiveDate',
+      'expiryDate',
+      'createdDate',
+      'paidDate',
     ]);
     expect(recordFiltersByKind.quotes?.map((filter) => filter.key)).toEqual([
       'securedBy',
@@ -21,11 +24,18 @@ describe('record filter options', () => {
       'expiryDate',
       'companyId',
       'customerId',
+      'createdDate',
+      'cancellationDate',
+      'securedDate',
     ]);
     expect(recordFiltersByKind.invoices?.map((filter) => filter.key)).toEqual([
       'customerId',
       'companyId',
       'status',
+      'createdDate',
+      'paidDate',
+      'expiryDate',
+      'issuingDate',
     ]);
   });
 

@@ -19,6 +19,10 @@ function policyFilters(): RecordFilterState {
   return { selections: {}, ranges: {} };
 }
 
+export function policyCreationLookback() {
+  return { from: offsetDate(DEMO_DATE, -365), to: DEMO_DATE };
+}
+
 export function dashboardPolicyFilters(
   from: string,
   to: string,
@@ -37,23 +41,19 @@ export function dashboardPolicyFilters(
       status: ['Issued'],
       renewable: renewable.length ? renewable : ['__none__'],
     },
-    ranges: {},
-    issued: true,
+    ranges: { expiryDate: { from: DEMO_DATE, to: offsetDate(DEMO_DATE, period) } },
     excludeRenewed: true,
-    expiryAfter: offsetDate(DEMO_DATE, -1),
-    expiryBefore: offsetDate(DEMO_DATE, period + 1),
   });
   const expired: RecordFilterState = {
     selections: { status: ['Expired'] },
-    ranges: {},
-    expiryAfter: offsetDate(DEMO_DATE, -31),
-    expiryBefore: DEMO_DATE,
+    ranges: { expiryDate: { from: offsetDate(DEMO_DATE, -30), to: offsetDate(DEMO_DATE, -1) } },
   };
   const pending: RecordFilterState = {
     selections: { status: ['Created'] },
-    ranges: {},
+    ranges: {
+      createdDate: { ...policyCreationLookback(), to: offsetDate(DEMO_DATE, -15) },
+    },
     issued: false,
-    createdBefore: offsetDate(DEMO_DATE, -14),
   };
   const paidPending: RecordFilterState = {
     selections: { status: ['Created'] },

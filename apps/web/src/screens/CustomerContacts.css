@@ -32,11 +32,10 @@
   --contact-footer-height: 40px;
   --contact-star-gutter: 32px;
   max-height: calc(
-    var(--contact-header-height) + 5 * var(--contact-row-height) + var(--contact-footer-height) +
-      8px
+    var(--contact-header-height) + 5 * var(--contact-row-height) + var(--contact-footer-height)
   );
   overflow: auto;
-  padding: 4px 2px;
+  padding: 0 2px;
 }
 
 .contact-table {
@@ -194,6 +193,10 @@
   top: 50%;
   left: 2px;
   transform: translateY(-50%);
+}
+
+.contact-primary-star:focus-visible {
+  outline-offset: -3px;
 }
 
 .contact-primary-star svg,

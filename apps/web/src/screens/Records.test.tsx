@@ -194,7 +194,7 @@ describe('Records list', () => {
     expect(markup).toContain(
       'style="min-width:max(28ch, 12rem)"><button type="button" class="q-table-sort">Customer',
     );
-    for (const label of ['Company', 'Supplier']) {
+    for (const label of ['Agency', 'Insurer']) {
       expect(markup).toContain(`class="q-table-sort">${label}`);
     }
     expect(markup.match(/<col style="width:calc\(12ch \+ 3.5rem\)"\/>/g)).toHaveLength(2);
@@ -217,8 +217,8 @@ describe('Records list', () => {
     expect([...header.matchAll(/class="q-table-sort">([^<]+)/g)].map((match) => match[1])).toEqual([
       'Name / reference',
       'Customer',
-      'Company',
-      'Supplier',
+      'Agency',
+      'Insurer',
       'Class',
       'Renewable',
       'Issued date',

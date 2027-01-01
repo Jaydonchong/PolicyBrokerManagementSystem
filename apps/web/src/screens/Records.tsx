@@ -549,7 +549,7 @@ function RecordsContent({
                 <>
                   {kind === 'suppliers' && (
                     <Select
-                      label="Company"
+                      label="Agency"
                       options={companies}
                       value={filters.selections.companyId?.[0] ?? null}
                       onChange={(value) =>

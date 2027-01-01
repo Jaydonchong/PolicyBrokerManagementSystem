@@ -16,8 +16,8 @@ export type EntityKind = (typeof entityKinds)[number];
 export const entityLabels: Record<EntityKind, { singular: string; plural: string }> = {
   users: { singular: 'User', plural: 'Users' },
   customers: { singular: 'Customer', plural: 'Customers' },
-  companies: { singular: 'Company', plural: 'Companies' },
-  suppliers: { singular: 'Supplier', plural: 'Suppliers' },
+  companies: { singular: 'Agency', plural: 'Agencies' },
+  suppliers: { singular: 'Insurer', plural: 'Insurers' },
   policies: { singular: 'Policy', plural: 'Policies' },
   quotes: { singular: 'Quote', plural: 'Quotes' },
   invoices: { singular: 'Invoice', plural: 'Invoices' },

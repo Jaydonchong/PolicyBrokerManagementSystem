@@ -29,7 +29,7 @@ it('groups quote creation fields and documents into sections', () => {
   ]);
   expect(markup).not.toContain('Secured by');
   expect(markup).not.toContain('Cancellation date');
-  expect(markup).toContain('>Company *<');
+  expect(markup).toContain('>Agency *<');
   expect(markup).toContain('policy-form-grid');
   expect(markup).toContain('<textarea rows="3"');
   expect(markup).not.toContain('Insurance class');

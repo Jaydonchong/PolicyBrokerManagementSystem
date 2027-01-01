@@ -58,15 +58,15 @@ it('groups related fields and uses three description rows when creating a policy
   const labels = Array.from(markup.matchAll(/<label[^>]*>([^<]+)<\/label>/g), (match) => match[1]);
   expect(
     labels.filter((label) =>
-      /^(Customer|Company|Insurance class|Effective date|Expiry date) \*$/.test(label),
+      /^(Customer|Agency|Insurance class|Effective date|Expiry date) \*$/.test(label),
     ),
-  ).toEqual(['Insurance class *', 'Company *', 'Customer *', 'Effective date *', 'Expiry date *']);
+  ).toEqual(['Insurance class *', 'Agency *', 'Customer *', 'Effective date *', 'Expiry date *']);
   expect(markup).toContain('<textarea rows="3"');
   expect(markup).toContain('Issued date');
   expect(markup).not.toContain('Cancellation date');
 });
 
-it('places Supplier and Company together when creating a policy', () => {
+it('places Insurer and Agency together when creating a policy', () => {
   const data = createSeedData();
   const markup = renderToStaticMarkup(
     <RecordForm
@@ -79,9 +79,9 @@ it('places Supplier and Company together when creating a policy', () => {
     />,
   );
   const labels = Array.from(markup.matchAll(/<label[^>]*>([^<]+)<\/label>/g), (match) => match[1]);
-  const supplierIndex = labels.indexOf('Supplier *');
+  const supplierIndex = labels.indexOf('Insurer *');
   expect(supplierIndex).toBeGreaterThanOrEqual(0);
-  expect(labels[supplierIndex + 1]).toBe('Company *');
+  expect(labels[supplierIndex + 1]).toBe('Agency *');
 });
 
 it('offers inline customer creation on a policy form', () => {
@@ -648,4 +648,22 @@ describe('record relationship selectors', () => {
 
     expect(markup).toContain('value="Marine Cargo · policy-42 · POL-042"');
   });
+});
+
+it('shows Agency and Insurer on the policy edit form', () => {
+  const data = createSeedData();
+  const record = data.records.find((item) => item.kind === 'policies')!;
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="policies"
+      record={record}
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+      embedded
+    />,
+  );
+  expect(markup).toContain('>Agency *</label>');
+  expect(markup).toContain('>Insurer *</label>');
 });

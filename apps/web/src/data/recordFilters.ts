@@ -1,5 +1,6 @@
 import {
   DELETED_STATUS,
+  entityLabels,
   policyRenewalStatus,
   recordStatus,
   type EntityKind,
@@ -128,8 +129,8 @@ export const recordFiltersByKind: Partial<Record<EntityKind, RecordFilterDefinit
     { type: 'date', key: 'issuingDate', label: 'Issued date range' },
     { type: 'multi', key: 'renewable', label: 'Renewable' },
     { type: 'multi', key: 'insuranceClass', label: 'Class' },
-    { type: 'multi', key: 'supplierId', label: 'Supplier' },
-    { type: 'multi', key: 'companyId', label: 'Company' },
+    { type: 'multi', key: 'supplierId', label: entityLabels.suppliers.singular },
+    { type: 'multi', key: 'companyId', label: entityLabels.companies.singular },
     { type: 'multi', key: 'customerId', label: 'Customer' },
     { type: 'multi', key: 'status', label: 'Status' },
     { type: 'date', key: 'effectiveDate', label: 'Effective date range' },
@@ -138,12 +139,12 @@ export const recordFiltersByKind: Partial<Record<EntityKind, RecordFilterDefinit
     { type: 'multi', key: 'securedBy', label: 'Secured by' },
     { type: 'multi', key: 'status', label: 'Status' },
     { type: 'date', key: 'expiryDate', label: 'Expiry date range' },
-    { type: 'multi', key: 'companyId', label: 'Company' },
+    { type: 'multi', key: 'companyId', label: entityLabels.companies.singular },
     { type: 'multi', key: 'customerId', label: 'Customer' },
   ],
   invoices: [
     { type: 'multi', key: 'customerId', label: 'Customer' },
-    { type: 'multi', key: 'companyId', label: 'Company' },
+    { type: 'multi', key: 'companyId', label: entityLabels.companies.singular },
     { type: 'multi', key: 'status', label: 'Status' },
   ],
 };

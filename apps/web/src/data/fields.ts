@@ -1,4 +1,4 @@
-import type { EntityKind, InsuranceRecord } from './model';
+import { entityLabels, type EntityKind, type InsuranceRecord } from './model';
 import type { OptionKey } from './optionValues';
 
 export type StringField = {
@@ -40,7 +40,7 @@ const customer: FieldDefinition = {
 };
 const company: FieldDefinition = {
   key: 'companyId',
-  label: 'Company',
+  label: entityLabels.companies.singular,
   input: 'relationship',
   relationship: 'companies',
   display: 'chip',
@@ -48,7 +48,7 @@ const company: FieldDefinition = {
 };
 const supplier: FieldDefinition = {
   key: 'supplierId',
-  label: 'Supplier',
+  label: entityLabels.suppliers.singular,
   input: 'relationship',
   relationship: 'suppliers',
   required: true,
@@ -187,7 +187,7 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
     { ...reference, label: 'Quote number' },
     insuranceClass,
     customer,
-    { ...company, label: 'Provider company' },
+    { ...company, label: 'Provider agency' },
     supplier,
     { key: 'insured', label: 'Insured', required: true },
     created,

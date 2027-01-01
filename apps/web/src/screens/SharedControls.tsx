@@ -47,9 +47,9 @@ export function SharedControls({ records }: { records: InsuranceRecord[] }) {
           />
         </div>
         <div className="q-surface control-example">
-          <h2>Company selector</h2>
+          <h2>Agency selector</h2>
           <Select
-            label="Company"
+            label="Agency"
             options={options('companies')}
             value={company}
             onChange={setCompany}

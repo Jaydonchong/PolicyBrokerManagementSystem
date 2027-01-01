@@ -53,3 +53,19 @@ it('labels settings sections as Setting Groups on mobile and desktop', () => {
   expect(sidebar).toContain('class="eyebrow">Setting Groups</span>');
   expect(desktopNav).toContain('class="eyebrow">Setting Groups</span>');
 });
+
+it('shows Agencies and Insurers in desktop and mobile settings navigation', () => {
+  vi.stubGlobal('localStorage', { getItem: () => 'active' });
+  const markup = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/settings/companies']}>
+      <App />
+    </MemoryRouter>,
+  );
+  const sidebar = markup.match(/<aside[^>]*id="app-navigation"[\s\S]*?<\/aside>/)?.[0] ?? '';
+  const desktopNav =
+    markup.match(/<nav class="settings-nav desktop-settings-nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  for (const navigation of [sidebar, desktopNav]) {
+    expect(navigation).toContain('>Agencies</a>');
+    expect(navigation).toContain('>Insurers</a>');
+  }
+});

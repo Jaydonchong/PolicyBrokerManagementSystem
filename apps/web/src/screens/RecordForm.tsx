@@ -352,7 +352,8 @@ export function RecordForm({
   }
 
   function renderField(field: FieldDefinition) {
-    const fieldLabel = isQuoteCreation && field.key === 'companyId' ? 'Company' : field.label;
+    const fieldLabel =
+      isQuoteCreation && field.key === 'companyId' ? entityLabels.companies.singular : field.label;
     const label = fieldLabel + (field.required ? ' *' : '');
     const value = values[field.key] ?? '';
     const heading = isQuoteCreation

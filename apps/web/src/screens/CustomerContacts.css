@@ -10,7 +10,11 @@
 }
 
 .contact-table-scroll {
-  --contact-row-height: 43px;
+  --contact-name-font-size: 13px;
+  --contact-name-line-height: 1.45;
+  --contact-row-height: calc(
+    var(--contact-name-font-size) * var(--contact-name-line-height) + 13px
+  );
   --contact-header-height: 32px;
   --contact-footer-height: 40px;
   max-height: calc(
@@ -65,7 +69,7 @@
 }
 
 .contact-table td {
-  font-size: 13px;
+  font-size: var(--contact-name-font-size);
 }
 
 .contact-cell-text {
@@ -81,7 +85,7 @@
   z-index: 1;
   height: var(--contact-footer-height);
   padding: 2px 0;
-  background: var(--q-surface);
+  background: var(--q-paper);
 }
 
 .contact-add {
@@ -92,7 +96,7 @@
   padding: 5px 6px;
   border: 0;
   border-radius: 5px;
-  background: transparent;
+  background: var(--q-paper);
   color: var(--q-accent);
   font: inherit;
   font-size: 12px;
@@ -121,6 +125,8 @@
 
 .contact-name-cell {
   position: relative;
+  line-height: var(--contact-name-line-height);
+  font-weight: 700;
 }
 
 .contact-primary-star,
@@ -189,6 +195,17 @@
   width: 64px;
 }
 
+.contact-actions-cell {
+  position: relative;
+}
+
+.contact-actions-cell .contact-icon-button {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+}
+
 .q-menu.contact-actions-menu {
   position: fixed;
   inset: auto;
@@ -232,14 +249,7 @@
     opacity: 1;
   }
 
-  .contact-primary-star,
-  .contact-icon-button {
-    width: 44px;
-    height: 44px;
-  }
-
   .contact-table-scroll {
-    --contact-row-height: 57px;
     --contact-footer-height: 50px;
     padding-left: 46px;
   }

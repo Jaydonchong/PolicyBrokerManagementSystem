@@ -105,7 +105,7 @@ export function App() {
     }
   }
 
-  function commit(update: (previous: PrototypeData) => PrototypeData): boolean {
+  function commit(update: (previous: PrototypeData) => PrototypeData, notify = true): boolean {
     const next = update(dataRef.current);
     if (!savePrototypeData(next)) {
       setNotice('Changes could not be saved. Browser storage may be full or unavailable.');
@@ -114,7 +114,7 @@ export function App() {
     dataRef.current = next;
     setData(next);
     setNotice('');
-    setSaveToast((previous) => previous + 1);
+    if (notify) setSaveToast((previous) => previous + 1);
     return true;
   }
 
@@ -123,6 +123,7 @@ export function App() {
     customer?: InsuranceRecord,
     related: InsuranceRecord[] = [],
     renewedFrom?: string,
+    notify = true,
   ): boolean {
     if (!loginId) return false;
     return commit((previous) => {
@@ -153,7 +154,7 @@ export function App() {
             : []),
         ],
       };
-    });
+    }, notify);
   }
 
   function navigate(next: Page) {
@@ -586,6 +587,9 @@ export function App() {
                     onCancelResource={updateRecord}
                     auditEvents={data.auditEvents}
                     onSecure={updateRecord}
+                    onUpdateRecord={(record) =>
+                      updateRecord(record, undefined, [], undefined, false)
+                    }
                     onEdit={() => {
                       setNotice('');
                       setMode({ type: 'edit', id: current.id });

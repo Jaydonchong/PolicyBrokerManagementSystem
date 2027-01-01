@@ -16,7 +16,7 @@ import {
   type OptionValues,
 } from '../data/optionValues';
 import { ResourceDocuments } from './ResourceDocuments';
-import { CustomerContactsTable } from './CustomerContacts';
+import { CustomerContacts, CustomerContactsTable } from './CustomerContacts';
 import { LinkedInvoices } from './LinkedInvoices';
 import { InvoicePayments } from './InvoicePayments';
 import { InvoiceDiscountTip } from './InvoiceDiscountTip';
@@ -80,6 +80,7 @@ export function RecordDetails({
   onCancelResource,
   auditEvents = [],
   onSecure,
+  onUpdateRecord,
   onDelete,
   onBack,
   onViewRecord,
@@ -102,6 +103,7 @@ export function RecordDetails({
   onCancelResource?: (record: InsuranceRecord) => boolean;
   auditEvents?: AuditEvent[];
   onSecure?: (record: InsuranceRecord) => boolean;
+  onUpdateRecord?: (record: InsuranceRecord) => boolean;
   onDelete: () => void;
   onBack: () => void;
   onViewRecord: (record: InsuranceRecord) => void;
@@ -547,7 +549,15 @@ export function RecordDetails({
             <div className="customer-detail-contacts">
               <dt>Contacts</dt>
               <dd>
-                <CustomerContactsTable contacts={record.contacts ?? []} />
+                {!isDeleted && onUpdateRecord ? (
+                  <CustomerContacts
+                    contacts={record.contacts ?? []}
+                    showHeading={false}
+                    onChange={(contacts) => onUpdateRecord({ ...record, contacts })}
+                  />
+                ) : (
+                  <CustomerContactsTable contacts={record.contacts ?? []} />
+                )}
               </dd>
             </div>
           )}

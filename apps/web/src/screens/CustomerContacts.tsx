@@ -117,14 +117,15 @@ export function CustomerContactsTable({
   onPrimary,
   onEdit,
   onRemove,
+  onAdd,
 }: {
   contacts: CustomerContact[];
   onPrimary?: (id: string) => void;
   onEdit?: (id: string) => void;
   onRemove?: (id: string) => void;
+  onAdd?: () => void;
 }) {
   const editable = Boolean(onPrimary && onEdit && onRemove);
-  if (!contacts.length) return <p className="q-muted">No contacts yet.</p>;
 
   return (
     <div className={'contact-table-scroll' + (editable ? ' contact-table-editable' : '')}>
@@ -138,12 +139,19 @@ export function CustomerContactsTable({
             ))}
             {editable && (
               <th scope="col" className="contact-actions-heading">
-                <span className="q-sr-only">Actions</span>
+                Actions
               </th>
             )}
           </tr>
         </thead>
         <tbody>
+          {!contacts.length && (
+            <tr>
+              <td colSpan={editable ? 5 : 4} className="q-muted">
+                No contacts yet.
+              </td>
+            </tr>
+          )}
           {contacts.map((contact, index) => (
             <tr key={contact.id}>
               <td className="contact-name-cell">
@@ -167,11 +175,17 @@ export function CustomerContactsTable({
                     <StarIcon />
                   </button>
                 ) : null}
-                {contact.name || '—'}
+                <span className="contact-cell-text" title={contact.name}>
+                  {contact.name || '—'}
+                </span>
               </td>
-              <td>{contact.email || '—'}</td>
-              <td>{contact.contactNo || '—'}</td>
-              <td>{contact.remark || '—'}</td>
+              {(['email', 'contactNo', 'remark'] as const).map((field) => (
+                <td key={field}>
+                  <span className="contact-cell-text" title={contact[field]}>
+                    {contact[field] || '—'}
+                  </span>
+                </td>
+              ))}
               {editable && (
                 <td className="contact-actions-cell">
                   <ContactActions
@@ -184,6 +198,20 @@ export function CustomerContactsTable({
             </tr>
           ))}
         </tbody>
+        {onAdd && (
+          <tfoot>
+            <tr>
+              <td colSpan={editable ? 5 : 4}>
+                <button className="contact-add" type="button" onClick={onAdd}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Add contact
+                </button>
+              </td>
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
   );
@@ -192,9 +220,11 @@ export function CustomerContactsTable({
 export function CustomerContacts({
   contacts = [],
   onChange,
+  showHeading = true,
 }: {
   contacts?: CustomerContact[];
-  onChange: (contacts: CustomerContact[]) => void;
+  onChange: (contacts: CustomerContact[]) => boolean | void;
+  showHeading?: boolean;
 }) {
   const [editor, setEditor] = useState<{ id?: string; values: ContactValues } | null>(null);
   const [pending, setPending] = useState<{ type: 'primary' | 'remove'; id: string } | null>(null);
@@ -236,20 +266,21 @@ export function CustomerContacts({
       contactNo: editor.values.contactNo.trim(),
       remark: editor.values.remark.trim(),
     };
-    onChange(
+    const saved = onChange(
       editor.id
         ? contacts.map((contact) =>
             contact.id === editor.id ? { ...contact, ...values } : contact,
           )
         : [...contacts, { id: ulid(), ...values }],
     );
+    if (saved === false) return;
     setEditor(null);
     setToast({ text: editor.id ? 'Contact updated.' : 'Contact added.', tone: 'success' });
   }
 
   function confirmPrimary() {
     if (!selected) return;
-    onChange(makePrimaryContact(contacts, selected.id));
+    if (onChange(makePrimaryContact(contacts, selected.id)) === false) return;
     setPending(null);
     setToast({ text: selected.name + ' is now the primary contact.', tone: 'success' });
   }
@@ -258,7 +289,7 @@ export function CustomerContacts({
     if (!selected) return;
     const remaining = removeCustomerContact(contacts, selected.id);
     const removedPrimary = contacts[0]?.id === selected.id;
-    onChange(remaining);
+    if (onChange(remaining) === false) return;
     setPending(null);
     setToast({
       text:
@@ -271,17 +302,10 @@ export function CustomerContacts({
 
   return (
     <section className="customer-contacts" aria-label="Customer contacts">
-      <div className="customer-contacts-heading">
-        <h3>Contacts</h3>
-        <button className="q-button" type="button" onClick={() => editContact()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Add contact
-        </button>
-      </div>
+      {showHeading && <h3>Contacts</h3>}
       <CustomerContactsTable
         contacts={contacts}
+        onAdd={() => editContact()}
         onPrimary={(id) => setPending({ type: 'primary', id })}
         onEdit={(id) => editContact(id)}
         onRemove={(id) => setPending({ type: 'remove', id })}

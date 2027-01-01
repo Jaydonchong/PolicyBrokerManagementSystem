@@ -9,15 +9,14 @@
   min-width: 0;
 }
 
-.customer-contacts-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .contact-table-scroll {
+  --contact-row-height: 43px;
+  --contact-header-height: 32px;
+  --contact-footer-height: 40px;
+  max-height: calc(
+    var(--contact-header-height) + 5 * var(--contact-row-height) + var(--contact-footer-height) +
+      8px
+  );
   overflow: auto;
   padding: 4px 2px 4px 32px;
 }
@@ -25,7 +24,9 @@
 .contact-table {
   width: 100%;
   min-width: 520px;
-  border-collapse: collapse;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
   text-align: left;
 }
 
@@ -37,15 +38,79 @@
 }
 
 .contact-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--contact-header-height);
   background: var(--q-soft);
   color: var(--q-muted);
   font-size: 11px;
   font-weight: 700;
 }
 
+.contact-table th:first-child {
+  width: 24%;
+}
+
+.contact-table th:nth-child(2) {
+  width: 27%;
+}
+
+.contact-table th:nth-child(3) {
+  width: 18%;
+}
+
+.contact-table tbody td {
+  height: var(--contact-row-height);
+}
+
 .contact-table td {
-  overflow-wrap: anywhere;
   font-size: 13px;
+}
+
+.contact-cell-text {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.contact-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  height: var(--contact-footer-height);
+  padding: 2px 0;
+  background: var(--q-surface);
+}
+
+.contact-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--q-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.contact-add:hover {
+  background: var(--q-soft);
+}
+
+.contact-add svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .contact-table td:nth-child(2),
@@ -121,7 +186,7 @@
 
 .contact-actions-heading,
 .contact-actions-cell {
-  width: 44px;
+  width: 64px;
 }
 
 .q-menu.contact-actions-menu {
@@ -174,6 +239,12 @@
   }
 
   .contact-table-scroll {
+    --contact-row-height: 57px;
+    --contact-footer-height: 50px;
     padding-left: 46px;
+  }
+
+  .contact-add {
+    min-height: 44px;
   }
 }

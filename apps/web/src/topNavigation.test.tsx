@@ -69,3 +69,16 @@ it('shows Agencies and Insurers in desktop and mobile settings navigation', () =
     expect(navigation).toContain('>Insurers</a>');
   }
 });
+
+it('keeps Endorsements in mobile navigation only', () => {
+  vi.stubGlobal('localStorage', { getItem: () => 'active' });
+  const markup = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/dashboard']}>
+      <App />
+    </MemoryRouter>,
+  );
+  const header = markup.match(/<header class="app-header">([\s\S]*?)<\/header>/)?.[1] ?? '';
+  const sidebar = markup.match(/<aside[^>]*id="app-navigation"[\s\S]*?<\/aside>/)?.[0] ?? '';
+  expect(header).not.toContain('href="/endorsements"');
+  expect(sidebar).toContain('href="/endorsements"');
+});

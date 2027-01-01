@@ -103,7 +103,10 @@ export function AppNavigation({
         <nav className="desktop-main-nav" aria-label="Main navigation">
           <div className="nav-group" role="group" aria-label="Records">
             {entityKinds
-              .filter((kind) => !isSettingsSection(kind) && kind !== 'customers')
+              .filter(
+                (kind) =>
+                  !isSettingsSection(kind) && kind !== 'customers' && kind !== 'endorsements',
+              )
               .map((kind) => (
                 <NavLink
                   caseSensitive

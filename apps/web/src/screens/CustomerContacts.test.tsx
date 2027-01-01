@@ -37,3 +37,37 @@ it('allows contacts to be managed directly from the customer details', () => {
   expect(markup.match(/<tfoot>.*?<\/tfoot>/)?.[0]).toContain('Add contact');
   expect(markup).toContain('Actions for Alex');
 });
+
+it('shows the contact count beside Contacts in the form and resource view', () => {
+  const form = renderToStaticMarkup(
+    <CustomerContacts contacts={customer.contacts} onChange={() => {}} />,
+  );
+  const details = renderToStaticMarkup(
+    <RecordDetails
+      record={customer}
+      records={[customer]}
+      onEdit={() => {}}
+      onDelete={() => {}}
+      onBack={() => {}}
+      onViewRecord={() => {}}
+      onRemoveDocument={() => {}}
+      onDownloadDocument={() => {}}
+    />,
+  );
+  expect(form).toMatch(/<h3>Contacts<\/h3><span[^>]*>1<\/span>/);
+  expect(details).toMatch(/<dt[^>]*>Contacts<span[^>]*>1<\/span><\/dt>/);
+});
+
+it('makes nonempty remarks available to keyboard users', () => {
+  const markup = renderToStaticMarkup(
+    <CustomerContacts
+      contacts={[
+        { id: 'contact-1', name: 'Alex', email: '', contactNo: '', remark: 'Full remark' },
+      ]}
+      onChange={() => {}}
+    />,
+  );
+  expect(markup).toContain(
+    'class="contact-cell-text contact-remark" tabindex="0">Full remark</span>',
+  );
+});

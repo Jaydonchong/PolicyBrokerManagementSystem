@@ -1,5 +1,6 @@
 import { ConfirmationDialog, Dialog } from '@qbe/ui';
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ulid } from 'ulid';
 import { makePrimaryContact, removeCustomerContact } from '../data/customerContacts';
 import type { CustomerContact } from '../data/model';
@@ -14,6 +15,104 @@ const contactFields = [
 
 type ContactValues = Omit<CustomerContact, 'id'>;
 const emptyContact: ContactValues = { name: '', email: '', contactNo: '', remark: '' };
+
+export function ContactCount({ count }: { count: number }) {
+  return (
+    <span
+      className="q-chip contact-count"
+      aria-label={`${count} ${count === 1 ? 'contact' : 'contacts'}`}
+    >
+      {count}
+    </span>
+  );
+}
+
+function ContactRemark({ remark }: { remark: string }) {
+  const id = useId();
+  const trigger = useRef<HTMLSpanElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const [position, setPosition] = useState<{
+    left: number;
+    top: number;
+    placement: 'above' | 'below';
+    container: Element;
+  } | null>(null);
+  const open = position !== null;
+
+  function showRemark() {
+    window.clearTimeout(closeTimer.current);
+    if (!trigger.current) return;
+    const bounds = trigger.current.getBoundingClientRect();
+    const placement = bounds.top > window.innerHeight / 2 ? 'above' : 'below';
+    setPosition({
+      left: bounds.left,
+      top: placement === 'above' ? bounds.top : bounds.bottom,
+      placement,
+      container: trigger.current.closest('dialog[open]') ?? document.body,
+    });
+  }
+
+  function hideRemark() {
+    closeTimer.current = window.setTimeout(() => {
+      if (document.activeElement !== trigger.current) setPosition(null);
+    }, 150);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('.contact-remark-tooltip'))
+        return;
+      setPosition(null);
+    };
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('resize', close);
+    return () => {
+      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close);
+    };
+  }, [open]);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  return (
+    <>
+      <span
+        ref={trigger}
+        className="contact-cell-text contact-remark"
+        tabIndex={0}
+        aria-describedby={open ? id : undefined}
+        onMouseEnter={showRemark}
+        onMouseLeave={hideRemark}
+        onFocus={showRemark}
+        onBlur={() => setPosition(null)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setPosition(null);
+        }}
+      >
+        {remark}
+      </span>
+      {position &&
+        createPortal(
+          <span
+            id={id}
+            role="tooltip"
+            className="contact-remark-tooltip"
+            data-placement={position.placement}
+            style={{
+              left: `clamp(8px, ${position.left}px, calc(100vw - min(24rem, 100vw - 16px) - 8px))`,
+              top: position.top,
+            }}
+            onMouseEnter={() => window.clearTimeout(closeTimer.current)}
+            onMouseLeave={hideRemark}
+          >
+            {remark}
+          </span>,
+          position.container,
+        )}
+    </>
+  );
+}
 
 function StarIcon({ filled = false }: { filled?: boolean }) {
   return (
@@ -181,9 +280,13 @@ export function CustomerContactsTable({
               </td>
               {(['email', 'contactNo', 'remark'] as const).map((field) => (
                 <td key={field}>
-                  <span className="contact-cell-text" title={contact[field]}>
-                    {contact[field] || '—'}
-                  </span>
+                  {field === 'remark' && contact.remark ? (
+                    <ContactRemark remark={contact.remark} />
+                  ) : (
+                    <span className="contact-cell-text" title={contact[field]}>
+                      {contact[field] || '—'}
+                    </span>
+                  )}
                 </td>
               ))}
               {editable && (
@@ -302,7 +405,12 @@ export function CustomerContacts({
 
   return (
     <section className="customer-contacts" aria-label="Customer contacts">
-      {showHeading && <h3>Contacts</h3>}
+      {showHeading && (
+        <div className="contact-heading">
+          <h3>Contacts</h3>
+          <ContactCount count={contacts.length} />
+        </div>
+      )}
       <CustomerContactsTable
         contacts={contacts}
         onAdd={() => editContact()}

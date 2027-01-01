@@ -16,7 +16,7 @@ import {
   type OptionValues,
 } from '../data/optionValues';
 import { ResourceDocuments } from './ResourceDocuments';
-import { CustomerContacts, CustomerContactsTable } from './CustomerContacts';
+import { ContactCount, CustomerContacts, CustomerContactsTable } from './CustomerContacts';
 import { LinkedInvoices } from './LinkedInvoices';
 import { InvoicePayments } from './InvoicePayments';
 import { InvoiceDiscountTip } from './InvoiceDiscountTip';
@@ -547,7 +547,10 @@ export function RecordDetails({
           )}
           {record.kind === 'customers' && (
             <div className="customer-detail-contacts">
-              <dt>Contacts</dt>
+              <dt className="contact-heading">
+                Contacts
+                <ContactCount count={record.contacts?.length ?? 0} />
+              </dt>
               <dd>
                 {!isDeleted && onUpdateRecord ? (
                   <CustomerContacts

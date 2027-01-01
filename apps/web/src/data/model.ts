@@ -49,6 +49,14 @@ export interface Payment {
   createdBy: string;
 }
 
+export interface CustomerContact {
+  id: string;
+  name: string;
+  email: string;
+  contactNo: string;
+  remark: string;
+}
+
 export const invoiceItemKinds: Partial<Record<InvoiceItem['type'], EntityKind>> = {
   QUOTE: 'quotes',
   POLICY: 'policies',
@@ -116,8 +124,9 @@ export interface InsuranceRecord {
   address?: string;
   postcode?: string;
   state?: string;
-  contact?: string;
-  email?: string;
+  tinNo?: string;
+  ssmNo?: string;
+  contacts?: CustomerContact[];
   alias?: string;
   customerId?: string;
   companyId?: string;

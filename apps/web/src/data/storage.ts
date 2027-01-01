@@ -33,13 +33,14 @@ export function loadPrototypeData(): PrototypeData {
         }
       }
       const normalized = { ...data, optionValues: defaults };
+      const customerData = migrateCustomerContacts(normalized);
       const migratedData = removeUserRoles(
         seedAdditionalUsers(
           ensureLoginUsers(
             migratePolicyRenewability(
               migrateRecordStatuses(
                 migrateInvoicePayments(
-                  migrateResourceIds(migrateLegacyChanges(migrateSeedReferences(normalized))),
+                  migrateResourceIds(migrateLegacyChanges(migrateSeedReferences(customerData))),
                 ),
               ),
             ),
@@ -67,6 +68,24 @@ export function loadPrototypeData(): PrototypeData {
     // Storage may be unavailable or contain an invalid value.
   }
   return createSeedData();
+}
+
+function migrateCustomerContacts(data: PrototypeData): PrototypeData {
+  let changed = false;
+  const records = data.records.map((record) => {
+    if (record.kind !== 'customers') return record;
+    const legacy = record as typeof record & { contact?: string; email?: string };
+    if (!('contact' in legacy) && !('email' in legacy)) return record;
+    const { contact, email, ...updated } = legacy;
+    changed = true;
+    if (!updated.contacts && (contact?.trim() || email?.trim())) {
+      updated.contacts = [
+        { id: ulid(), name: contact ?? '', email: email ?? '', contactNo: '', remark: '' },
+      ];
+    }
+    return updated;
+  });
+  return changed ? { ...data, records } : data;
 }
 
 function migrateSeedReferences(data: PrototypeData): PrototypeData {

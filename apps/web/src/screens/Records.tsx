@@ -202,22 +202,16 @@ function RecordsContent({
                 .join(', ') || '—',
           },
           {
-            key: 'contact',
-            label: 'Main contact',
-            sortValue: (record: InsuranceRecord) => record.contact,
-            render: (record: InsuranceRecord) => record.contact || '—',
+            key: 'primaryContact',
+            label: 'Primary contact',
+            sortValue: (record: InsuranceRecord) => record.contacts?.[0]?.name,
+            render: (record: InsuranceRecord) => record.contacts?.[0]?.name || '—',
           },
           {
             key: 'state',
             label: 'State',
             sortValue: (record: InsuranceRecord) => record.state,
             render: (record: InsuranceRecord) => record.state || '—',
-          },
-          {
-            key: 'email',
-            label: 'Primary email',
-            sortValue: (record: InsuranceRecord) => record.email,
-            render: (record: InsuranceRecord) => record.email || '—',
           },
         ]
       : []),

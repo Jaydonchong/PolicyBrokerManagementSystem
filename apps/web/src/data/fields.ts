@@ -129,10 +129,10 @@ export const fieldsByKind: Record<EntityKind, FieldDefinition[]> = {
   customers: [
     name,
     reference,
+    { key: 'tinNo', label: 'TIN No.' },
+    { key: 'ssmNo', label: 'SSM No.' },
     ...address,
     { ...state, input: 'select', options: malaysianStates },
-    { key: 'contact', label: 'Main contact' },
-    { key: 'email', label: 'Primary email' },
     description,
     { ...creator, readOnly: true },
     { ...created, readOnly: true },

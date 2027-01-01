@@ -5,7 +5,15 @@ export const newCustomerValue = 'new-customer';
 
 export type CustomerDraft = Pick<
   InsuranceRecord,
-  'name' | 'reference' | 'address' | 'postcode' | 'state' | 'contact' | 'email' | 'description'
+  | 'name'
+  | 'reference'
+  | 'address'
+  | 'postcode'
+  | 'state'
+  | 'tinNo'
+  | 'ssmNo'
+  | 'contacts'
+  | 'description'
 >;
 
 export function resolveCustomerLink(

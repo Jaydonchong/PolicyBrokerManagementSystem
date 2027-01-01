@@ -46,3 +46,35 @@ it('shows three description rows when creating an inline customer', () => {
   );
   expect(markup).toContain('<textarea rows="3"');
 });
+
+it('shows customer tax and registration identifiers as text fields', () => {
+  const data = createSeedData();
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="customers"
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+  expect(markup).toContain('TIN No.');
+  expect(markup).toContain('SSM No.');
+});
+
+it('places the contact table after the customer description', () => {
+  const data = createSeedData();
+  const markup = renderToStaticMarkup(
+    <RecordForm
+      kind="customers"
+      records={data.records}
+      optionValues={data.optionValues}
+      onSave={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+  expect(markup).toContain('aria-label="Customer contacts"');
+  expect(markup.indexOf('Description')).toBeLessThan(
+    markup.indexOf('aria-label="Customer contacts"'),
+  );
+});

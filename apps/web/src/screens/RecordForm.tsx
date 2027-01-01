@@ -44,6 +44,7 @@ import {
 } from '../data/model';
 import type { InsuranceClassColors, OptionValues } from '../data/optionValues';
 import { CustomerField, useCustomerDraft } from './CustomerField';
+import { CustomerContacts } from './CustomerContacts';
 import { InvoiceDiscountTip } from './InvoiceDiscountTip';
 import { ResourceDocuments } from './ResourceDocuments';
 import { PolicyFormFields, policyFieldsInOrder } from './PolicyFormFields';
@@ -508,6 +509,14 @@ export function RecordForm({
           />
         ) : (
           fields.map(renderField)
+        )}
+        {kind === 'customers' && (
+          <div className="customer-contacts-field">
+            <CustomerContacts
+              contacts={values.contacts}
+              onChange={(contacts) => setValues((previous) => ({ ...previous, contacts }))}
+            />
+          </div>
         )}
         {(kind === 'policies' || isQuoteCreation) && (
           <ResourceDocuments

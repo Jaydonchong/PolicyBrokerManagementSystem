@@ -401,8 +401,15 @@ export function createExpandedSamples(): {
       address,
       postcode,
       state,
-      contact,
-      email: contact.toLowerCase().replace(' ', '.') + '@example.com',
+      contacts: [
+        {
+          id: sampleId(100 + index) + '-contact-1',
+          name: contact,
+          email: contact.toLowerCase().replace(' ', '.') + '@example.com',
+          contactNo: '',
+          remark: '',
+        },
+      ],
       createdDate: '2025-04-01',
       createdBy: users[index % users.length],
     }),

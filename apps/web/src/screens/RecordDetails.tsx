@@ -16,6 +16,7 @@ import {
   type OptionValues,
 } from '../data/optionValues';
 import { ResourceDocuments } from './ResourceDocuments';
+import { CustomerContactsTable } from './CustomerContacts';
 import { LinkedInvoices } from './LinkedInvoices';
 import { InvoicePayments } from './InvoicePayments';
 import { InvoiceDiscountTip } from './InvoiceDiscountTip';
@@ -540,6 +541,14 @@ export function RecordDetails({
             <div>
               <dt>Total (MYR)</dt>
               <dd>{(record.amount ?? 0).toFixed(2)}</dd>
+            </div>
+          )}
+          {record.kind === 'customers' && (
+            <div className="customer-detail-contacts">
+              <dt>Contacts</dt>
+              <dd>
+                <CustomerContactsTable contacts={record.contacts ?? []} />
+              </dd>
             </div>
           )}
           {['invoices', 'endorsements'].includes(record.kind) && record.cancellationDate && (

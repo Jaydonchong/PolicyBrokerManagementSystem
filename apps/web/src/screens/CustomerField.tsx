@@ -6,6 +6,7 @@ import { fieldsByKind } from '../data/fields';
 import type { InsuranceRecord } from '../data/model';
 import { referenceExists } from '../data/referenceValidation';
 import { relationshipOptions, unsavedLabel } from './relationshipOptions';
+import { CustomerContacts } from './CustomerContacts';
 import './CustomerField.css';
 
 export function useCustomerDraft() {
@@ -81,8 +82,9 @@ const emptyDraft: CustomerDraft = {
   address: '',
   postcode: '',
   state: '',
-  contact: '',
-  email: '',
+  tinNo: '',
+  ssmNo: '',
+  contacts: [],
   description: '',
 };
 
@@ -99,10 +101,10 @@ function CustomerDraftForm({
 }) {
   const [draft, setDraft] = useState<CustomerDraft>(initial ?? emptyDraft);
   const [error, setError] = useState('');
-  const required = fieldsByKind.customers.filter((field) => field.required);
-  const complete = required.every((field) =>
-    Boolean(draft[field.key as keyof CustomerDraft]?.trim()),
-  );
+  const editableFields = fieldsByKind.customers.filter((field) => !field.readOnly);
+  const required = editableFields.filter((field) => field.required);
+  type DraftField = Exclude<keyof CustomerDraft, 'contacts'>;
+  const complete = required.every((field) => Boolean(draft[field.key as DraftField]?.trim()));
 
   function create() {
     if (!complete) return;
@@ -121,8 +123,9 @@ function CustomerDraftForm({
       address: draft.address?.trim(),
       postcode: draft.postcode?.trim(),
       state: draft.state?.trim(),
-      contact: draft.contact?.trim(),
-      email: draft.email?.trim(),
+      tinNo: draft.tinNo?.trim(),
+      ssmNo: draft.ssmNo?.trim(),
+      contacts: draft.contacts ?? [],
       description: draft.description?.trim(),
     });
   }
@@ -140,8 +143,8 @@ function CustomerDraftForm({
     >
       <h3>Create customer</h3>
       <div className="form-grid">
-        {fieldsByKind.customers.map((field) => {
-          const key = field.key as keyof CustomerDraft;
+        {editableFields.map((field) => {
+          const key = field.key as DraftField;
           if (field.input === 'select') {
             return (
               <Select
@@ -182,6 +185,12 @@ function CustomerDraftForm({
             </label>
           );
         })}
+        <div className="customer-contacts-field">
+          <CustomerContacts
+            contacts={draft.contacts}
+            onChange={(contacts) => setDraft((previous) => ({ ...previous, contacts }))}
+          />
+        </div>
       </div>
       {error && (
         <span className="field-error" role="alert">

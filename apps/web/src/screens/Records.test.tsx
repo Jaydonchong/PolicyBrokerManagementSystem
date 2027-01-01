@@ -261,11 +261,10 @@ describe('Records list', () => {
 
     expect(markup).toContain('>Full address</button>');
     expect(markup).toContain('12 Port Klang Road, Selangor, 42000');
-    expect(markup).toContain('>Main contact</button>');
+    expect(markup).toContain('>Primary contact</button>');
     expect(markup).toContain('Aina Rahman');
     expect(markup).toContain('>State</button>');
-    expect(markup).toContain('>Primary email</button>');
-    expect(markup).toContain('aina@example.com');
+    expect(markup).not.toContain('>Primary email</button>');
   });
 
   it('shows policy issuing and effective dates', () => {

@@ -66,8 +66,17 @@ const records: InsuranceRecord[] = [
     address: '12 Port Klang Road',
     postcode: '42000',
     state: 'Selangor',
-    contact: 'Aina Rahman',
-    email: 'aina@example.com',
+    tinNo: 'C00123456780',
+    ssmNo: '202301012345',
+    contacts: [
+      {
+        id: 'selat-contact-1',
+        name: 'Aina Rahman',
+        email: 'aina@example.com',
+        contactNo: '',
+        remark: '',
+      },
+    ],
   },
   {
     id: '01JGFJJZ03RVZKM8253NQ63NPP',
@@ -77,8 +86,15 @@ const records: InsuranceRecord[] = [
     address: '8 Industrial Park',
     postcode: '40150',
     state: 'Selangor',
-    contact: 'Daniel Lim',
-    email: 'daniel@example.com',
+    contacts: [
+      {
+        id: 'rimba-contact-1',
+        name: 'Daniel Lim',
+        email: 'daniel@example.com',
+        contactNo: '',
+        remark: '',
+      },
+    ],
   },
   {
     id: '01JGFJJZ04Y9F4A38NBBM0GHA6',

@@ -24,7 +24,7 @@ describe('TableList filters', () => {
     expect(markup).toContain('<th scope="col">Actions</th>');
   });
 
-  it('labels the visibility button without displaying the Fields text', () => {
+  it('labels the Columns button', () => {
     const markup = renderToStaticMarkup(
       <TableList
         rows={[]}
@@ -36,8 +36,8 @@ describe('TableList filters', () => {
       />,
     );
 
-    expect(markup).toContain('aria-label="Visible fields"');
-    expect(markup).not.toContain(' Fields</button>');
+    expect(markup).toContain('aria-label="Columns"');
+    expect(markup).toContain('Columns</button>');
   });
 
   it('places a search field before the filter control when searchable fields are supplied', () => {
@@ -93,4 +93,30 @@ describe('TableList filters', () => {
     expect(markup).toContain('q-filter-active');
     expect(markup).toContain('<span class="q-filter-count">3</span>');
   });
+});
+
+it('renders the saved column order while keeping Name first and Actions last', () => {
+  const markup = renderToStaticMarkup(
+    <TableList
+      rows={[{ name: 'Marine' }]}
+      columns={[
+        { key: 'name', label: 'Name', hideable: false, render: (row) => row.name },
+        { key: 'date', label: 'Date', render: () => 'Today' },
+        { key: 'status', label: 'Status', render: () => 'Active' },
+        { key: 'actions', label: 'Actions', hideable: false, render: () => 'View' },
+      ]}
+      rowKey={(row) => row.name}
+      visibleKeys={['name', 'date', 'status', 'actions']}
+      columnOrder={['actions', 'status', 'name', 'date']}
+      onVisibleKeysChange={() => {}}
+      emptyMessage="No records"
+    />,
+  );
+  const header = markup.match(/<thead>.*?<\/thead>/)?.[0] ?? '';
+  expect([...header.matchAll(/<th[^>]*>([^<]+)/g)].map((match) => match[1])).toEqual([
+    'Name',
+    'Status',
+    'Date',
+    'Actions',
+  ]);
 });

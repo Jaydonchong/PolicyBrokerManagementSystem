@@ -8,6 +8,9 @@ import {
   type ReactNode,
 } from 'react';
 import { Dialog } from '../Dialog/Dialog';
+import { ColumnPicker } from './ColumnPicker';
+import { orderedColumns, type TableColumnLayout } from './columnLayout';
+export type { TableColumnLayout } from './columnLayout';
 import { TextFilter } from '../TextFilter/TextFilter';
 import './styles.scss';
 
@@ -31,6 +34,9 @@ export interface TableListProps<T> {
   onRowClick?: (row: T) => void;
   rowDetails?: { heading: string; label: (row: T) => string; render: (row: T) => ReactNode };
   visibleKeys: string[];
+  columnOrder?: string[];
+  defaultVisibleKeys?: string[];
+  onColumnLayoutChange?: (layout: TableColumnLayout) => boolean | void;
   onVisibleKeysChange: (keys: string[]) => void;
   emptyMessage: string;
   filters?: { count: number; content: ReactNode };
@@ -69,6 +75,9 @@ export function TableList<T>({
   onRowClick,
   rowDetails,
   visibleKeys,
+  columnOrder,
+  defaultVisibleKeys,
+  onColumnLayoutChange,
   onVisibleKeysChange,
   emptyMessage,
   filters,
@@ -82,6 +91,8 @@ export function TableList<T>({
 }: TableListProps<T>) {
   const filterPanelId = useId();
   const columnPanelId = useId();
+  const [initialVisibleKeys] = useState(visibleKeys);
+  const [localOrder, setLocalOrder] = useState<string[] | undefined>();
   const detailsId = useId();
   const phone = useSyncExternalStore(
     subscribeToPhoneViewport,
@@ -118,9 +129,21 @@ export function TableList<T>({
           ),
         )
       : rows;
-  const visible = columns.filter(
+  const ordered = orderedColumns(columns, columnOrder ?? localOrder);
+  const visible = ordered.filter(
     (column) => column.hideable === false || visibleKeys.includes(column.key),
   );
+  function saveLayout(layout: TableColumnLayout) {
+    if (onColumnLayoutChange) {
+      if (onColumnLayoutChange(layout) === false) return false;
+    } else {
+      setLocalOrder(layout.order);
+      onVisibleKeysChange(layout.visibleKeys);
+    }
+    if (sort && !layout.visibleKeys.includes(sort.key)) setSort(null);
+    setShowColumns(false);
+    return true;
+  }
   const hasFixedColumns = visible.some((column) => column.fixedWidth);
   const flexibleColumn = visible.find((column) => !column.fixedWidth);
   const tableMinWidth = hasFixedColumns
@@ -151,30 +174,11 @@ export function TableList<T>({
       return null;
     });
   }
-  function toggleColumn(key: string) {
-    if (sort?.key === key && visibleKeys.includes(key)) setSort(null);
-    onVisibleKeysChange(
-      visibleKeys.includes(key)
-        ? visibleKeys.filter((item) => item !== key)
-        : [...visibleKeys, key],
-    );
-  }
   function toggleRow(key: string) {
     setExpandedRows((current) =>
       current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
     );
   }
-  const columnOptions = columns.map((column) => (
-    <label key={column.key}>
-      <input
-        type="checkbox"
-        checked={column.hideable === false || visibleKeys.includes(column.key)}
-        disabled={column.hideable === false}
-        onChange={() => toggleColumn(column.key)}
-      />
-      {column.label}
-    </label>
-  ));
   return (
     <div className={surface ? 'q-surface q-table-list' : 'q-table-list'}>
       {showToolbar && (
@@ -186,7 +190,6 @@ export function TableList<T>({
               !event.currentTarget.contains(event.relatedTarget) &&
               (event.relatedTarget || !showFilters)
             ) {
-              setShowColumns(false);
               setShowFilters(false);
             }
           }}
@@ -247,13 +250,13 @@ export function TableList<T>({
             {showColumnPicker && (
               <div className="q-column-picker">
                 <button
-                  className="q-button q-table-action-button"
+                  className="q-button q-table-action-button q-column-trigger"
                   type="button"
-                  aria-label="Visible fields"
-                  title="Visible fields"
+                  aria-label="Columns"
+                  title="Columns"
                   aria-expanded={showColumns}
-                  aria-haspopup={phone ? 'dialog' : undefined}
-                  aria-controls={columnPanelId}
+                  aria-haspopup="dialog"
+                  aria-controls={showColumns ? columnPanelId : undefined}
                   onClick={() => {
                     setShowColumns(!showColumns);
                     setShowFilters(false);
@@ -266,13 +269,8 @@ export function TableList<T>({
                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
+                  Columns
                 </button>
-                {showColumns && !phone && (
-                  <div id={columnPanelId} className="q-menu q-column-menu">
-                    <strong>Visible fields</strong>
-                    {columnOptions}
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -285,17 +283,16 @@ export function TableList<T>({
           </div>
         </Dialog>
       )}
-      {phone && showColumnPicker && (
-        <Dialog
-          open={showColumns}
-          onOpenChange={setShowColumns}
-          title="Visible fields"
-          variant="action"
-        >
-          <div id={columnPanelId} className="q-table-drawer-columns">
-            {columnOptions}
-          </div>
-        </Dialog>
+      {showColumns && showColumnPicker && (
+        <ColumnPicker
+          id={columnPanelId}
+          columns={ordered}
+          visibleKeys={visibleKeys}
+          defaultOrder={columns.map((column) => column.key)}
+          defaultVisibleKeys={defaultVisibleKeys ?? initialVisibleKeys}
+          onClose={() => setShowColumns(false)}
+          onSave={saveLayout}
+        />
       )}
       <div
         className={stickyHeader ? 'q-table-scroll q-table-sticky' : 'q-table-scroll'}

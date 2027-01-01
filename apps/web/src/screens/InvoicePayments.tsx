@@ -62,6 +62,7 @@ export function InvoicePayments({
         )}
       </div>
       <ResourceTable
+        preferenceKey="invoice-payments"
         queryPrefix="payments."
         rows={invoice.payments ?? []}
         columns={columns}

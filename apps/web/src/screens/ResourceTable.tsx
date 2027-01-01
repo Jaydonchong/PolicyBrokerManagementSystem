@@ -1,9 +1,54 @@
-import { TableList, type TableListProps } from '@qbe/ui';
+import { TableList, type TableColumnLayout, type TableListProps } from '@qbe/ui';
+import { useState } from 'react';
 import { useInRouterContext, useSearchParams } from 'react-router-dom';
+import { useCurrentUser } from '../data/CurrentUserContext';
+import { loadTablePreferences, saveTablePreferences } from '../data/storage';
 
-type ResourceTableProps<T> = TableListProps<T> & { queryPrefix?: string };
+type ResourceTableProps<T> = TableListProps<T> & { queryPrefix?: string; preferenceKey?: string };
 
-export function ResourceTable<T>({ queryPrefix = '', ...props }: ResourceTableProps<T>) {
+export function ResourceTable<T>({ preferenceKey, ...props }: ResourceTableProps<T>) {
+  const user = useCurrentUser();
+  if (!preferenceKey) return <SearchableResourceTable {...props} />;
+  return (
+    <PreferredResourceTable
+      key={user.id + ':' + preferenceKey}
+      userId={user.id}
+      preferenceKey={preferenceKey}
+      {...props}
+    />
+  );
+}
+
+function PreferredResourceTable<T>({
+  userId,
+  preferenceKey,
+  ...props
+}: ResourceTableProps<T> & { userId: string; preferenceKey: string }) {
+  const [layout, setLayout] = useState<TableColumnLayout | null>(() =>
+    loadTablePreferences(userId, preferenceKey),
+  );
+  const visibleKeys = layout
+    ? [...layout.visibleKeys, ...props.visibleKeys.filter((key) => !layout.order.includes(key))]
+    : props.visibleKeys;
+
+  function saveLayout(next: TableColumnLayout) {
+    if (!saveTablePreferences(userId, preferenceKey, next)) return false;
+    setLayout(next);
+    return true;
+  }
+
+  return (
+    <SearchableResourceTable
+      {...props}
+      visibleKeys={visibleKeys}
+      defaultVisibleKeys={props.visibleKeys}
+      columnOrder={layout?.order}
+      onColumnLayoutChange={saveLayout}
+    />
+  );
+}
+
+function SearchableResourceTable<T>({ queryPrefix = '', ...props }: ResourceTableProps<T>) {
   const inRouter = useInRouterContext();
   return inRouter ? (
     <RoutedResourceTable {...props} queryPrefix={queryPrefix} />

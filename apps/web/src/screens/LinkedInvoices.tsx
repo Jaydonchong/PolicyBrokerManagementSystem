@@ -86,6 +86,7 @@ export function LinkedInvoices({
     <section className="section-heading">
       <Heading>Invoices</Heading>
       <ResourceTable
+        preferenceKey={'linked-invoices:' + record.kind}
         queryPrefix="invoices."
         rows={invoices}
         columns={

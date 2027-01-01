@@ -63,6 +63,18 @@ interface RecordsProps {
 
 type FilterSetter = Dispatch<SetStateAction<RecordFilterState>>;
 
+const policyColumnOrder = [
+  'name',
+  'issuingDate',
+  'effectiveDate',
+  'expiry',
+  'companyId',
+  'supplierId',
+  'customerId',
+  'class',
+  'renewable',
+];
+
 const dateFilterLabels: Record<DateFilterKey, string> = {
   issuingDate: 'Issuing date',
   effectiveDate: 'Effective date',
@@ -419,6 +431,13 @@ function RecordsContent({
       ),
     },
   ];
+  if (kind === 'policies') {
+    const priority = (key: string) => {
+      const index = policyColumnOrder.indexOf(key);
+      return index < 0 ? policyColumnOrder.length : index;
+    };
+    columns.sort((first, second) => priority(first.key) - priority(second.key));
+  }
   const activeKeys = visibleKeys ?? columns.map((column) => column.key);
   const filterCount =
     Object.values(filters.selections).filter((values) => values.length > 0).length +
@@ -451,6 +470,7 @@ function RecordsContent({
         <Heading>{entityLabels[kind].plural}</Heading>
       )}
       <ResourceTable
+        preferenceKey={'records:' + kind + (customerId === undefined ? ':all' : ':customer')}
         queryPrefix={customerId === undefined ? '' : kind + '.'}
         stickyHeader
         rows={rows}

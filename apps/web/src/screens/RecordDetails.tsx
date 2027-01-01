@@ -1,4 +1,4 @@
-import { Dialog, StatusBadge, TableList, useDialogDismiss, type TableColumn } from '@qbe/ui';
+import { Dialog, StatusBadge, useDialogDismiss, type TableColumn } from '@qbe/ui';
 import { Fragment, useEffect, useState, type ComponentProps } from 'react';
 import { useMediaQuery } from '../useMediaQuery';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
@@ -31,6 +31,7 @@ import { PolicyRenewalHistory } from './PolicyRenewalHistory';
 import { PolicyChangeDiff } from './PolicyChangeDiff';
 import { PolicyEndorsementView } from './PolicyEndorsementView';
 import { Records } from './Records';
+import { ResourceTable } from './ResourceTable';
 import { SecureQuoteDialog } from './SecureQuoteDialog';
 import './RecordDetails.css';
 import './RecordDetailsActions.css';
@@ -796,7 +797,8 @@ function InvoiceItemTable({
     },
   ];
   return (
-    <TableList
+    <ResourceTable
+      preferenceKey="invoice-items"
       rows={items}
       columns={columns}
       rowKey={(item) => item.id}

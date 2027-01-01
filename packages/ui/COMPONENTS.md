@@ -56,6 +56,8 @@ Components receive values and report changes through callbacks where applicable.
 - Select two calendar dates and use Apply, or select a quick range to apply immediately.
 - The calendar shows one month on narrow screens and two months on wider screens.
 - `TableList` uses `TableColumn<T>` render functions.
+  Supply `columnOrder` and `onColumnLayoutChange` to persist layouts externally.
+  Name stays first and Actions stays last when present.
   Supply `searchValue` and `onSearchChange` to control the search input.
   Set `showColumnPicker` to `false` to hide the visible fields control.
   Set `surface` to `false` to omit the table surface.

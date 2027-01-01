@@ -293,3 +293,46 @@ export function savePrototypeData(data: PrototypeData): boolean {
     return false;
   }
 }
+
+export interface TablePreferences {
+  order: string[];
+  visibleKeys: string[];
+}
+
+function tablePreferencesKey(userId: string, resource: string): string {
+  return (
+    'qbe-insurance-table-columns-v1:' +
+    encodeURIComponent(userId) +
+    ':' +
+    encodeURIComponent(resource)
+  );
+}
+
+export function loadTablePreferences(userId: string, resource: string): TablePreferences | null {
+  try {
+    const raw = localStorage.getItem(tablePreferencesKey(userId, resource));
+    if (!raw) return null;
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object') return null;
+    const { order, visibleKeys } = value as Partial<TablePreferences>;
+    if (!Array.isArray(order) || !order.every((key) => typeof key === 'string')) return null;
+    if (!Array.isArray(visibleKeys) || !visibleKeys.every((key) => typeof key === 'string'))
+      return null;
+    return { order, visibleKeys };
+  } catch {
+    return null;
+  }
+}
+
+export function saveTablePreferences(
+  userId: string,
+  resource: string,
+  layout: TablePreferences,
+): boolean {
+  try {
+    localStorage.setItem(tablePreferencesKey(userId, resource), JSON.stringify(layout));
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -86,6 +86,7 @@ export function PolicyEndorsements({
     <section className="section-heading policy-endorsements">
       <Heading>Endorsements</Heading>
       <ResourceTable
+        preferenceKey="policy-endorsements"
         queryPrefix="endorsements."
         rows={endorsements}
         columns={columns}

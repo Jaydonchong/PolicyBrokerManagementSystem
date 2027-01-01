@@ -27,9 +27,6 @@
   transform: rotate(180deg);
 }
 
-.q-column-picker {
-  position: relative;
-}
 .q-table-toolbar {
   position: relative;
   display: flex;
@@ -59,6 +56,11 @@
   border: 0;
   background: transparent;
 }
+.q-button.q-column-trigger {
+  width: auto;
+  padding: 0 10px;
+}
+
 .q-button.q-table-action-button:not(.q-filter-active):hover {
   background: var(--q-soft);
 }
@@ -90,39 +92,6 @@
 }
 .q-table-filter-panel > .q-button {
   justify-self: start;
-}
-.q-column-menu {
-  left: auto;
-  right: 0;
-  min-width: 200px;
-}
-.q-column-menu strong {
-  display: block;
-  padding: 5px 7px;
-  font-size: 12px;
-}
-.q-column-menu label,
-.q-table-drawer-columns label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 4px 7px;
-  cursor: pointer;
-  font-size: 12px;
-}
-.q-column-menu input,
-.q-table-drawer-columns input {
-  accent-color: var(--q-accent);
-}
-.q-table-drawer-filters,
-.q-table-drawer-columns {
-  display: grid;
-  gap: 12px;
-}
-.q-table-drawer-columns label {
-  min-height: 44px;
-  font-size: inherit;
 }
 .q-table-scroll {
   // Keep absolutely positioned accessibility text within the table's scroll area.

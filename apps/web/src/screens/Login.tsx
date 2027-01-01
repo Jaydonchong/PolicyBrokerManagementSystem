@@ -22,10 +22,7 @@ export function Login({ onLogin }: { onLogin: (userId: string) => void }) {
     <main className="login-page">
       <section className="q-surface login-panel" aria-labelledby="login-title">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            Q
-          </span>
-          <strong>QBE Insurance</strong>
+          <img src={`${import.meta.env.BASE_URL}ims-logo.svg`} alt="IMS" width="120" height="24" />
         </div>
         <h1 id="login-title">Log in</h1>
         <form className="login-form" onSubmit={handleSubmit}>

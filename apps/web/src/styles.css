@@ -142,25 +142,9 @@ a {
 .brand {
   display: flex;
   flex: none;
-  gap: 6px;
   align-items: center;
-  white-space: nowrap;
   color: inherit;
   text-decoration: none;
-}
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--q-radius);
-  background: var(--q-accent);
-  color: white;
-  font-size: 17px;
-  font-weight: 750;
-}
-.brand strong {
-  font-size: 13px;
 }
 .nav-user {
   position: relative;

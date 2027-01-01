@@ -17,7 +17,10 @@ it('keeps desktop navigation in the header and provides mobile navigation', () =
     markup.match(
       /<aside[^>]*id="app-navigation"[\s\S]*?<nav aria-label="Main navigation">([\s\S]*?)<\/nav>/,
     )?.[1] ?? '';
-  expect(header).toMatch(/<a[^>]*href="\/dashboard"[^>]*>[\s\S]*?QBE Insurance/);
+  expect(header).toMatch(
+    /<a[^>]*aria-label="Dashboard"[^>]*href="\/dashboard"[^>]*><img[^>]*src="[^"]*ims-logo\.svg"/,
+  );
+  expect(header).not.toContain('QBE Insurance');
   expect(header).toContain('aria-label="Main navigation"');
   expect(header).toMatch(/>Customers<\/a>[\s\S]*?>Settings<\/a>/);
   expect(markup).toContain('aria-controls="app-navigation"');

@@ -94,11 +94,13 @@ export function AppNavigation({
             <path d="M3 6h18M3 12h18M3 18h18" />
           </svg>
         </button>
-        <Link className="brand" to={pathForPage('dashboard')} onClick={handlePageLinkClick}>
-          <span className="brand-mark" aria-hidden="true">
-            Q
-          </span>
-          <strong>QBE Insurance</strong>
+        <Link
+          className="brand"
+          aria-label="Dashboard"
+          to={pathForPage('dashboard')}
+          onClick={handlePageLinkClick}
+        >
+          <img src={`${import.meta.env.BASE_URL}ims-logo.svg`} alt="" width="120" height="24" />
         </Link>
         <nav className="desktop-main-nav" aria-label="Main navigation">
           <div className="nav-group" role="group" aria-label="Records">

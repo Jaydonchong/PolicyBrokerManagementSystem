@@ -100,6 +100,7 @@ export function TableList<T>({
     serverPhoneViewport,
   );
   const filterButton = useRef<HTMLButtonElement>(null);
+  const columnButton = useRef<HTMLButtonElement>(null);
   const filterPanel = useRef<HTMLDivElement>(null);
   const [showColumns, setShowColumns] = useState(false);
   const [expandedRows, setExpandedRows] = useState<string[]>([]);
@@ -250,6 +251,7 @@ export function TableList<T>({
             {showColumnPicker && (
               <div className="q-column-picker">
                 <button
+                  ref={columnButton}
                   className="q-button q-table-action-button q-column-trigger"
                   type="button"
                   aria-label="Columns"
@@ -269,7 +271,6 @@ export function TableList<T>({
                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
                     <circle cx="12" cy="12" r="3" />
                   </svg>
-                  Columns
                 </button>
               </div>
             )}
@@ -290,6 +291,8 @@ export function TableList<T>({
           visibleKeys={visibleKeys}
           defaultOrder={columns.map((column) => column.key)}
           defaultVisibleKeys={defaultVisibleKeys ?? initialVisibleKeys}
+          phone={phone}
+          trigger={columnButton}
           onClose={() => setShowColumns(false)}
           onSave={saveLayout}
         />

@@ -24,7 +24,7 @@ describe('TableList filters', () => {
     expect(markup).toContain('<th scope="col">Actions</th>');
   });
 
-  it('labels the Columns button', () => {
+  it('names the icon-only Columns button accessibly', () => {
     const markup = renderToStaticMarkup(
       <TableList
         rows={[]}
@@ -37,7 +37,10 @@ describe('TableList filters', () => {
     );
 
     expect(markup).toContain('aria-label="Columns"');
-    expect(markup).toContain('Columns</button>');
+    const trigger = markup.match(/<button[^>]*aria-label="Columns".*?<\/button>/)?.[0];
+    expect(trigger).toBeDefined();
+    expect(trigger).toContain('<svg');
+    expect(trigger).not.toContain('>Columns</button>');
   });
 
   it('places a search field before the filter control when searchable fields are supplied', () => {

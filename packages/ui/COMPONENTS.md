@@ -56,6 +56,7 @@ Components receive values and report changes through callbacks where applicable.
 - Select two calendar dates and use Apply, or select a quick range to apply immediately.
 - The calendar shows one month on narrow screens and two months on wider screens.
 - `TableList` uses `TableColumn<T>` render functions.
+  The Columns icon opens an anchored popover on desktop and tablet and a bottom drawer on phones.
   Supply `columnOrder` and `onColumnLayoutChange` to persist layouts externally.
   Name stays first and Actions stays last when present.
   Supply `searchValue` and `onSearchChange` to control the search input.

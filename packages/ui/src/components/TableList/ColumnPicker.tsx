@@ -1,6 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Dialog } from '../Dialog/Dialog';
+import { ColumnPopover } from './ColumnPopover';
 import type { TableColumnLayout } from './columnLayout';
 import './ColumnPicker.scss';
 
@@ -16,6 +24,8 @@ interface ColumnPickerProps {
   visibleKeys: string[];
   defaultOrder: string[];
   defaultVisibleKeys: string[];
+  phone: boolean;
+  trigger: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onSave: (layout: TableColumnLayout) => boolean;
 }
@@ -25,7 +35,7 @@ interface DragState {
   pointerId: number;
   offset: number;
   originalOrder: string[];
-  portalTarget: HTMLDialogElement;
+  portalTarget: HTMLElement;
   top: number;
   left: number;
   width: number;
@@ -58,6 +68,8 @@ export function ColumnPicker({
   visibleKeys,
   defaultOrder,
   defaultVisibleKeys,
+  phone,
+  trigger,
   onClose,
   onSave,
 }: ColumnPickerProps) {
@@ -111,7 +123,7 @@ export function ColumnPicker({
   function startDrag(event: PointerEvent<HTMLButtonElement>, key: string) {
     if (event.button !== 0 || dragRef.current || !list.current) return;
     const row = event.currentTarget.closest<HTMLElement>('[data-column-key]');
-    const portalTarget = row?.closest('dialog');
+    const portalTarget = row?.closest<HTMLElement>('dialog, .q-column-popover');
     if (!row || !portalTarget) return;
     event.preventDefault();
     const rect = row.getBoundingClientRect();
@@ -214,47 +226,39 @@ export function ColumnPicker({
 
   const byKey = new Map(columns.map((column) => [column.key, column]));
   const ghostColumn = drag ? byKey.get(drag.key) : undefined;
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-      title="Columns"
-      variant="action"
-      className="q-column-dialog"
-      footer={
-        <>
-          <button
-            type="button"
-            className="q-button q-column-reset"
-            disabled={!!drag}
-            onClick={() => {
-              const allowed = new Set(columns.map((column) => column.key));
-              const order = defaultOrder.filter((key) => allowed.has(key));
-              setLayout({ order, visibleKeys: [...defaultVisibleKeys] });
-              setError('');
-            }}
-          >
-            Reset to default
-          </button>
-          <button type="button" className="q-button" disabled={!!drag} onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="q-button q-primary"
-            disabled={!!drag}
-            onClick={() => {
-              if (!onSave(layout))
-                setError('Could not save column preferences. Check browser storage and try again.');
-            }}
-          >
-            Save changes
-          </button>
-        </>
-      }
-    >
+  const footer = (
+    <>
+      <button
+        type="button"
+        className="q-button q-column-reset"
+        disabled={!!drag}
+        onClick={() => {
+          const allowed = new Set(columns.map((column) => column.key));
+          const order = defaultOrder.filter((key) => allowed.has(key));
+          setLayout({ order, visibleKeys: [...defaultVisibleKeys] });
+          setError('');
+        }}
+      >
+        Reset to default
+      </button>
+      <button type="button" className="q-button" disabled={!!drag} onClick={onClose}>
+        Cancel
+      </button>
+      <button
+        type="button"
+        className="q-button q-primary"
+        disabled={!!drag}
+        onClick={() => {
+          if (!onSave(layout))
+            setError('Could not save column preferences. Check browser storage and try again.');
+        }}
+      >
+        Save changes
+      </button>
+    </>
+  );
+  const content = (
+    <>
       <div
         id={id}
         ref={list}
@@ -356,6 +360,24 @@ export function ColumnPicker({
           {error}
         </p>
       )}
+    </>
+  );
+  return phone ? (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title="Columns"
+      variant="action"
+      className="q-column-dialog"
+      footer={footer}
+    >
+      {content}
     </Dialog>
+  ) : (
+    <ColumnPopover trigger={trigger} onClose={onClose} footer={footer}>
+      {content}
+    </ColumnPopover>
   );
 }

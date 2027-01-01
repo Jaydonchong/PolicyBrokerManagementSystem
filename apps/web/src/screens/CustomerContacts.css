@@ -30,12 +30,13 @@
   );
   --contact-header-height: 32px;
   --contact-footer-height: 40px;
+  --contact-star-gutter: 32px;
   max-height: calc(
     var(--contact-header-height) + 5 * var(--contact-row-height) + var(--contact-footer-height) +
       8px
   );
   overflow: auto;
-  padding: 4px 2px 4px 32px;
+  padding: 4px 2px;
 }
 
 .contact-table {
@@ -66,7 +67,13 @@
 }
 
 .contact-table th:first-child {
-  width: 24%;
+  width: calc(24% + var(--contact-star-gutter));
+  padding-left: calc(6px + var(--contact-star-gutter));
+  background: linear-gradient(
+    to right,
+    var(--q-paper) var(--contact-star-gutter),
+    var(--q-soft) var(--contact-star-gutter)
+  );
 }
 
 .contact-table th:nth-child(2) {
@@ -164,6 +171,7 @@
 
 .contact-name-cell {
   position: relative;
+  padding-left: calc(6px + var(--contact-star-gutter));
   line-height: var(--contact-name-line-height);
   font-weight: 700;
 }
@@ -184,7 +192,7 @@
 .contact-primary-star {
   position: absolute;
   top: 50%;
-  right: calc(100% + 2px);
+  left: 2px;
   transform: translateY(-50%);
 }
 
@@ -290,7 +298,6 @@
 
   .contact-table-scroll {
     --contact-footer-height: 50px;
-    padding-left: 46px;
   }
 
   .contact-add {

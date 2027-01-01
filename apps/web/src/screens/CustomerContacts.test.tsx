@@ -71,3 +71,16 @@ it('makes nonempty remarks available to keyboard users', () => {
     'class="contact-cell-text contact-remark" tabindex="0">Full remark</span>',
   );
 });
+
+it('labels the unfilled primary contact star with its tooltip', () => {
+  const markup = renderToStaticMarkup(
+    <CustomerContacts
+      contacts={[
+        { id: '1', name: 'Alex', email: '', contactNo: '', remark: '' },
+        { id: '2', name: 'Sam', email: '', contactNo: '', remark: '' },
+      ]}
+      onChange={() => {}}
+    />,
+  );
+  expect(markup).toContain('title="Make primary contact"');
+});

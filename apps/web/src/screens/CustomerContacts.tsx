@@ -268,7 +268,7 @@ export function CustomerContactsTable({
                     className="contact-primary-star contact-star-trigger"
                     type="button"
                     aria-label={'Set ' + contact.name + ' as primary contact'}
-                    title="Set as primary contact"
+                    title="Make primary contact"
                     onClick={() => onPrimary?.(contact.id)}
                   >
                     <StarIcon />

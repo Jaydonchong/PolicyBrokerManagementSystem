@@ -1,11 +1,4 @@
-import {
-  Dialog,
-  DocumentList,
-  StatusBadge,
-  TableList,
-  useDialogDismiss,
-  type TableColumn,
-} from '@qbe/ui';
+import { Dialog, StatusBadge, TableList, useDialogDismiss, type TableColumn } from '@qbe/ui';
 import { Fragment, useEffect, useState, type ComponentProps } from 'react';
 import { useMediaQuery } from '../useMediaQuery';
 import { fieldsByKind, type FieldDefinition, type StringField } from '../data/fields';
@@ -22,6 +15,7 @@ import {
   type InsuranceClassColors,
   type OptionValues,
 } from '../data/optionValues';
+import { ResourceDocuments } from './ResourceDocuments';
 import { LinkedInvoices } from './LinkedInvoices';
 import { InvoicePayments } from './InvoicePayments';
 import { InvoiceDiscountTip } from './InvoiceDiscountTip';
@@ -52,6 +46,7 @@ import {
   recordStatus,
   statusTone,
   type InsuranceRecord,
+  type StoredDocument,
   type InvoiceItem,
 } from '../data/model';
 
@@ -108,7 +103,7 @@ export function RecordDetails({
   onDelete: () => void;
   onBack: () => void;
   onViewRecord: (record: InsuranceRecord) => void;
-  onAddDocuments?: (files: File[]) => void;
+  onAddDocuments?: (documents: StoredDocument[]) => boolean | void;
   onRemoveDocument: (id: string) => void;
   onDownloadDocument: (id: string) => void;
   onDownloadAllDocuments?: () => void;
@@ -267,8 +262,9 @@ export function RecordDetails({
     record.kind,
   ) && (
     <section className="section-heading">
-      <DocumentList
+      <ResourceDocuments
         headingLevel="h3"
+        categories={optionValues.documentCategory}
         documents={record.documents ?? []}
         creators={records.filter((item) => item.kind === 'users')}
         onAdd={isDeleted ? undefined : onAddDocuments}

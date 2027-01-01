@@ -3,7 +3,7 @@ import type { StoredDocument } from './model';
 
 export const MAX_DOCUMENT_SIZE = 1024 * 1024;
 
-function readDocument(file: File, creatorId: string): Promise<StoredDocument> {
+function readDocument(file: File, creatorId: string, category: string): Promise<StoredDocument> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () =>
@@ -11,6 +11,7 @@ function readDocument(file: File, creatorId: string): Promise<StoredDocument> {
         id: crypto.randomUUID(),
         name: file.name,
         kind: file.type || 'File',
+        category,
         sizeBytes: file.size,
         addedAt: new Date().toISOString(),
         createdBy: creatorId,
@@ -21,11 +22,16 @@ function readDocument(file: File, creatorId: string): Promise<StoredDocument> {
   });
 }
 
-export async function readDocuments(files: File[], creatorId: string): Promise<StoredDocument[]> {
+export async function readDocuments(
+  files: File[],
+  creatorId: string,
+  category: string,
+): Promise<StoredDocument[]> {
+  if (!category.trim()) throw new Error('Select a document category.');
   if (files.some((file) => file.size > MAX_DOCUMENT_SIZE)) {
     throw new Error('Each document must be 1 MB or smaller.');
   }
-  return Promise.all(files.map((file) => readDocument(file, creatorId)));
+  return Promise.all(files.map((file) => readDocument(file, creatorId, category)));
 }
 
 export function downloadStoredDocument(document: StoredDocument): boolean {

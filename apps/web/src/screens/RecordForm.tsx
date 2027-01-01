@@ -45,7 +45,7 @@ import {
 import type { InsuranceClassColors, OptionValues } from '../data/optionValues';
 import { CustomerField, useCustomerDraft } from './CustomerField';
 import { InvoiceDiscountTip } from './InvoiceDiscountTip';
-import { PolicyDocuments } from './PolicyDocuments';
+import { ResourceDocuments } from './ResourceDocuments';
 import { PolicyFormFields, policyFieldsInOrder } from './PolicyFormFields';
 import { PolicyUrlFields } from './PolicyUrlFields';
 import { NewEndorsement } from './EndorsementForm';
@@ -510,8 +510,9 @@ export function RecordForm({
           fields.map(renderField)
         )}
         {(kind === 'policies' || isQuoteCreation) && (
-          <PolicyDocuments
+          <ResourceDocuments
             documents={values.documents ?? []}
+            categories={optionValues.documentCategory}
             creators={records.filter((record) => record.kind === 'users')}
             onReadingChange={setDocumentsReading}
             onAdd={(documents) =>

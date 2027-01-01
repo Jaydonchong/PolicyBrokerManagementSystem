@@ -1,7 +1,8 @@
-import { ConfirmationDialog, Dialog, DocumentList, EnumEditor, Select } from '@qbe/ui';
+import { ConfirmationDialog, Dialog, EnumEditor, Select } from '@qbe/ui';
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AppNavigation } from './AppNavigation';
+import { ResourceDocuments } from './screens/ResourceDocuments';
 import { useMediaQuery } from './useMediaQuery';
 import {
   entityKinds,
@@ -11,8 +12,9 @@ import {
   type InsuranceRecord,
   type Payment,
   type PrototypeData,
+  type StoredDocument,
 } from './data/model';
-import { downloadStoredDocument, downloadStoredDocuments, readDocuments } from './data/documents';
+import { downloadStoredDocument, downloadStoredDocuments } from './data/documents';
 import { createSeedData } from './data/seed';
 import { auditEvent, auditRecordUpdate } from './data/audit';
 import { reconcileEndorsement } from './data/policyEndorsements';
@@ -249,15 +251,10 @@ export function App() {
     }
   }
 
-  async function addDocuments(ownerId: string, files: File[]) {
-    if (!files.length || !loginId) return;
-    try {
-      const documents = await readDocuments(files, loginId);
-      const owner = dataRef.current.records.find((record) => record.id === ownerId);
-      if (owner) updateRecord({ ...owner, documents: [...(owner.documents ?? []), ...documents] });
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'A document could not be read.');
-    }
+  function addDocuments(ownerId: string, documents: StoredDocument[]): boolean {
+    const owner = dataRef.current.records.find((record) => record.id === ownerId);
+    if (!owner || !loginId) return false;
+    return updateRecord({ ...owner, documents: [...(owner.documents ?? []), ...documents] });
   }
 
   function removeDocument(ownerId: string, id: string) {
@@ -602,7 +599,7 @@ export function App() {
                       setMode({ type: 'renew', id: current.id });
                     }}
                     onDelete={() => requestDeleteRecord(current)}
-                    onAddDocuments={(files) => void addDocuments(current.id, files)}
+                    onAddDocuments={(documents) => addDocuments(current.id, documents)}
                     onRemoveDocument={(id) => requestRemoveDocument(current.id, id)}
                     onDownloadDocument={(id) => downloadDocument(current.id, id)}
                     onDownloadAllDocuments={() => downloadAllDocuments(current.id)}
@@ -727,11 +724,12 @@ export function App() {
                     />
                     {owner && (
                       <>
-                        <DocumentList
+                        <ResourceDocuments
                           headingLevel="h2"
+                          categories={data.optionValues.documentCategory}
                           documents={owner.documents ?? []}
                           creators={data.records.filter((record) => record.kind === 'users')}
-                          onAdd={(files) => void addDocuments(owner.id, files)}
+                          onAdd={(documents) => addDocuments(owner.id, documents)}
                           onRemove={(id) => requestRemoveDocument(owner.id, id)}
                           onDownload={(id) => downloadDocument(owner.id, id)}
                           onDownloadAll={() => downloadAllDocuments(owner.id)}

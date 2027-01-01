@@ -19,7 +19,7 @@ Components receive values and report changes through callbacks where applicable.
 | [`ValueChip`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ValueChip/ValueChip.tsx)                            | Display a value with a preset color and optional details popover.   | `label`, `color`, `variant`, `detailsTitle`, `details`, `popoverContent`, `onView`                                 |
 | [`ChipColorSelect`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/ValueChip/ValueChip.tsx)                      | Select a chip color from a square picker.                           | `label`, `value`, `onChange`, `variant`                                                                            |
 | [`Banner`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Banner/Banner.tsx)                                     | Display an informational, warning or error message.                 | `variant`, `title`, `subtext`, `action`                                                                            |
-| [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)                   | Display document metadata and add, download or remove documents.    | `documents`, `headingLevel`, `onAdd`, `onDownloadAll`, `onDownload`, `onRemove`                                    |
+| [`DocumentList`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/DocumentList/DocumentList.tsx)                   | Display document metadata and add, download or remove documents.    | `documents`, `headingLevel`, `onUpload`, `onDownloadAll`, `onDownload`, `onRemove`                                 |
 | [`KpiCard`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/KpiCard/KpiCard.tsx)                                  | Display a metric and optional detail.                               | `label`, `value`, `detail`                                                                                         |
 | [`AnalyticsChart`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/AnalyticsChart/AnalyticsChart.tsx)             | Display a line, bar or pie chart with a data table.                 | `title`, `titleContent`, `headerContent`, `kind`, `points`, `valuePrefix`, `yAxisStep`                             |
 | [`Dialog`](/Users/jaydonchong/repos/policySystem/packages/ui/src/components/Dialog/Dialog.tsx)                                     | Display a modal or mobile bottom drawer.                            | `open`, `onOpenChange`, `title`, `description`, `children`, `footer`, `className`, `variant`                       |
@@ -91,7 +91,8 @@ Components receive values and report changes through callbacks where applicable.
 - `Banner` accepts React content for `subtext` and an optional `action`.
   Use `<strong>` and `<em>` in `subtext` for bold and italic text.
 - `DocumentList` delegates file handling to the caller.
-  The table displays creation dates and resolves \`createdBy\` IDs through \`creators\`.
+  Supply `onUpload` to open the caller’s upload form.
+  The table displays categories and creation dates and resolves \`createdBy\` IDs through \`creators\`.
   Set `headingLevel` to display the Documents heading beside the upload button.
   Supply `onDownloadAll` to display the section download icon.
   Each document has download and remove icons.

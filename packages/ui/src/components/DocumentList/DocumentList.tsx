@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { TableList, type TableColumn } from '../TableList/TableList';
 import './styles.scss';
 
@@ -6,6 +5,7 @@ export interface DocumentItem {
   id: string;
   name: string;
   kind: string;
+  category?: string;
   sizeBytes: number;
   addedAt: string;
   createdBy?: string;
@@ -21,7 +21,7 @@ export interface DocumentListProps {
   documents: DocumentItem[];
   creators?: DocumentCreator[];
   headingLevel?: 'h2' | 'h3';
-  onAdd?: (files: File[]) => void;
+  onUpload?: () => void;
   onDownloadAll?: () => void;
   onDownload: (id: string) => void;
   onRemove: (id: string) => void;
@@ -38,12 +38,11 @@ export function DocumentList({
   documents,
   creators = [],
   headingLevel: Heading,
-  onAdd,
+  onUpload,
   onDownloadAll,
   onDownload,
   onRemove,
 }: DocumentListProps) {
-  const fileInput = useRef<HTMLInputElement>(null);
   const creatorFor = (document: DocumentItem) =>
     creators.find((creator) => creator.id === document.createdBy);
   const columns: TableColumn<DocumentItem>[] = [
@@ -52,6 +51,13 @@ export function DocumentList({
       label: 'Document',
       sortValue: (document) => document.name,
       render: (document) => <strong>{document.name}</strong>,
+    },
+    {
+      key: 'category',
+      label: 'Category',
+      sortValue: (document) => document.category,
+      render: (document) =>
+        document.category ? <span className="q-chip">{document.category}</span> : '—',
     },
     {
       key: 'createdDate',
@@ -109,7 +115,7 @@ export function DocumentList({
   ];
   return (
     <div className="q-document-list">
-      {(Heading || onAdd || onDownloadAll) && (
+      {(Heading || onUpload || onDownloadAll) && (
         <div className="q-document-heading">
           {Heading && (
             <div className="q-document-heading-title">
@@ -125,29 +131,14 @@ export function DocumentList({
             </div>
           )}
           <div className="q-document-heading-actions">
-            {onAdd && (
+            {onUpload && (
               <>
-                <button
-                  className="q-button q-primary"
-                  type="button"
-                  onClick={() => fileInput.current?.click()}
-                >
+                <button className="q-button q-primary" type="button" onClick={onUpload}>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />
                   </svg>
                   Upload
                 </button>
-                <input
-                  ref={fileInput}
-                  type="file"
-                  hidden
-                  multiple
-                  onChange={(event) => {
-                    const files = Array.from(event.target.files ?? []);
-                    event.target.value = '';
-                    if (files.length) onAdd(files);
-                  }}
-                />
               </>
             )}
             {onDownloadAll && (

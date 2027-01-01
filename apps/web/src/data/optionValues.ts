@@ -13,6 +13,10 @@ export function insuranceClassColor(value: string, colors?: InsuranceClassColors
 export const optionGroups = {
   insuranceClass: { label: 'Insurance class', values: ['Car', 'Marine', 'Motor'] },
   endorsementType: { label: 'Endorsement type', values: ['Premium', 'Non-premium'] },
+  documentCategory: {
+    label: 'Document category',
+    values: ['Policy schedule', 'Proposal', 'Other'],
+  },
 };
 
 export type OptionKey = keyof typeof optionGroups;

@@ -348,6 +348,32 @@ describe('option values in browser storage', () => {
     expect(loadPrototypeData().optionValues).toEqual({
       insuranceClass: ['Car', 'Marine', 'Motor'],
       endorsementType: ['Premium', 'Non-premium'],
+      documentCategory: ['Policy schedule', 'Proposal', 'Other'],
     });
   });
+});
+
+it('loads default document categories for older data and preserves configured categories', () => {
+  const data = createSeedData();
+  const olderOptions: Partial<typeof data.optionValues> = { ...data.optionValues };
+  delete olderOptions.documentCategory;
+  let stored = JSON.stringify({ ...data, optionValues: olderOptions });
+  vi.stubGlobal('localStorage', {
+    getItem: () => stored,
+    setItem: (_key: string, value: string) => {
+      stored = value;
+    },
+  });
+  expect(loadPrototypeData().optionValues.documentCategory).toEqual([
+    'Policy schedule',
+    'Proposal',
+    'Other',
+  ]);
+  expect(
+    savePrototypeData({
+      ...data,
+      optionValues: { ...data.optionValues, documentCategory: ['Certificate'] },
+    }),
+  ).toBe(true);
+  expect(loadPrototypeData().optionValues.documentCategory).toEqual(['Certificate']);
 });

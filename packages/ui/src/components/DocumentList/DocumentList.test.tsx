@@ -21,7 +21,7 @@ it('labels upload and the file download icon', () => {
   const markup = renderToStaticMarkup(
     <DocumentList
       documents={[{ id: '1', name: 'Policy.pdf', kind: 'PDF', sizeBytes: 1024, addedAt: 'Today' }]}
-      onAdd={() => {}}
+      onUpload={() => {}}
       onDownload={() => {}}
       onRemove={() => {}}
     />,
@@ -37,7 +37,7 @@ it('offers download all beside upload and a trash icon for each document', () =>
     <DocumentList
       headingLevel="h2"
       documents={[{ id: '1', name: 'Policy.pdf', kind: 'PDF', sizeBytes: 1024, addedAt: 'Today' }]}
-      onAdd={() => {}}
+      onUpload={() => {}}
       onDownloadAll={() => {}}
       onDownload={() => {}}
       onRemove={() => {}}
@@ -94,4 +94,27 @@ it('shows a count chip beside the Documents heading when documents exist', () =>
   expect(render([document, { ...document, id: '2' }])).toContain('aria-label="2 documents"');
   expect(render([document])).toContain('aria-label="1 document"');
   expect(render([])).not.toContain('q-document-count');
+});
+
+it('shows the category tag and handles older documents without a category', () => {
+  const markup = renderToStaticMarkup(
+    <DocumentList
+      documents={[
+        {
+          id: '1',
+          name: 'Schedule.pdf',
+          kind: 'PDF',
+          category: 'Schedule',
+          sizeBytes: 1,
+          addedAt: 'Today',
+        },
+        { id: '2', name: 'Legacy.pdf', kind: 'PDF', sizeBytes: 1, addedAt: 'Today' },
+      ]}
+      onDownload={() => {}}
+      onRemove={() => {}}
+    />,
+  );
+  expect(markup).toContain('>Category</button>');
+  expect(markup).toContain('<span class="q-chip">Schedule</span>');
+  expect(markup).toContain('Legacy.pdf');
 });

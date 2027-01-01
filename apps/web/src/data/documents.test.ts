@@ -25,6 +25,7 @@ it('reads uploaded files with their metadata', async () => {
   const [document] = await readDocuments(
     [new File(['Hello'], 'notes.txt', { type: 'text/plain' })],
     'user-1',
+    'Schedule',
   );
   expect(document).toMatchObject({
     name: 'notes.txt',
@@ -39,7 +40,7 @@ it('reads uploaded files with their metadata', async () => {
 
 it('rejects files larger than the existing document limit', async () => {
   const file = new File([new Uint8Array(1024 * 1024 + 1)], 'large.pdf');
-  await expect(readDocuments([file], 'user-1')).rejects.toThrow(
+  await expect(readDocuments([file], 'user-1', 'Schedule')).rejects.toThrow(
     'Each document must be 1 MB or smaller.',
   );
 });
@@ -87,4 +88,19 @@ it('preserves documents with duplicate filenames in the archive', () => {
   const files = unzipSync(archive.bytes!);
   expect(strFromU8(files['notes.txt']!)).toBe('A');
   expect(strFromU8(files['notes (2).txt']!)).toBe('B');
+});
+
+it('stores the selected category with each uploaded document', async () => {
+  vi.stubGlobal(
+    'FileReader',
+    class {
+      result = 'data:text/plain;base64,QQ==';
+      onload?: () => void;
+      readAsDataURL() {
+        this.onload?.();
+      }
+    },
+  );
+  const [document] = await readDocuments([new File(['A'], 'schedule.txt')], 'user-1', 'Schedule');
+  expect(document?.category).toBe('Schedule');
 });

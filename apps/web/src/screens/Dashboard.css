@@ -75,6 +75,15 @@
   background: var(--q-paper);
   color: var(--q-ink);
 }
+.dashboard-period input[type='number'] {
+  width: 7rem;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid var(--q-line);
+  border-radius: 5px;
+  background: var(--q-paper);
+  color: var(--q-ink);
+}
 .dashboard-renewal {
   border: 0;
   padding: 0;

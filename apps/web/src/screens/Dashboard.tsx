@@ -1,7 +1,8 @@
 import { AnalyticsChart, DateRangePicker, KpiCard, type DateRange } from '@qbe/ui';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { DEMO_DATE, type PrototypeData } from '../data/model';
+import { daysBetween, DEMO_DATE, type PrototypeData } from '../data/model';
+import { recordFilterDate } from '../data/recordFilters';
 import { DashboardWorkloadTable } from './DashboardWorkloadTable';
 import { ResourceDashboard } from './ResourceDashboard';
 import {
@@ -20,15 +21,21 @@ import {
 import './Dashboard.css';
 
 const renewalTypes = ['Renewable', 'Non-renewable'];
+const maxPaidDays = daysBetween('0001-01-01', DEMO_DATE);
 
 function PolicyDashboard({ data }: { data: PrototypeData }) {
   const [range, setRange] = useState<DateRange>(currentMonthRange);
   const [period, setPeriod] = useState(30);
+  const [paidDaysInput, setPaidDaysInput] = useState('15');
   const [renewable, setRenewable] = useState(renewalTypes);
+  const enteredDays = Number(paidDaysInput);
+  const validPaidDays =
+    Number.isInteger(enteredDays) && enteredDays >= 1 && enteredDays <= maxPaidDays;
+  const paidDays = validPaidDays ? enteredDays : 15;
   const month = currentMonthRange();
   const from = range.from ?? month.from;
   const to = range.to ?? month.to;
-  const filters = dashboardPolicyFilters(from, to, period, renewable);
+  const filters = dashboardPolicyFilters(from, to, period, renewable, paidDays);
   const rows = (filter: RecordFilterState) => policyDashboardRows(data.records, filter);
   const metrics = [
     { label: 'Issued', filter: filters.issued },
@@ -102,6 +109,30 @@ function PolicyDashboard({ data }: { data: PrototypeData }) {
         dateOf={(record) => record.createdDate}
         showAge
       />
+      <DashboardWorkloadTable
+        title={`Not issued ${paidDays} ${paidDays === 1 ? 'day' : 'days'} after paid`}
+        rows={rows(filters.paidPending)}
+        records={data.records}
+        to={policyDashboardUrl(filters.paidPending)}
+        dateLabel="Paid date"
+        dateOf={(record) => recordFilterDate(record, 'paidDate', data.records)}
+        showAge
+      >
+        <label className="dashboard-period">
+          Days after paid
+          <input
+            type="number"
+            min={1}
+            max={maxPaidDays}
+            step={1}
+            value={paidDaysInput}
+            onChange={(event) => setPaidDaysInput(event.target.value)}
+            onBlur={() => {
+              if (!validPaidDays) setPaidDaysInput('15');
+            }}
+          />
+        </label>
+      </DashboardWorkloadTable>
       <AnalyticsChart
         title="Policies issued by day"
         titleContent={

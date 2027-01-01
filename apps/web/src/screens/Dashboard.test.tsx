@@ -26,6 +26,9 @@ describe('Policy dashboard', () => {
     expect(markup).toContain('Policies issued by day');
     expect(markup).toContain('Expiry workload');
     expect(markup).toContain('Not issued 15 days after creation');
+    expect(markup).toContain('Not issued 15 days after paid');
+    expect(markup).toContain('type="number"');
+    expect(markup).toContain('paidDateTo=');
     expect(markup).toContain('issued=false');
     expect(markup).toContain('createdBefore=');
     expect(markup).toContain('expiryBefore=');

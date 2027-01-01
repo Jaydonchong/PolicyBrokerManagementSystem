@@ -1,5 +1,6 @@
 import {
   DELETED_STATUS,
+  DEMO_DATE,
   entityLabels,
   policyRenewalStatus,
   recordStatus,
@@ -57,6 +58,21 @@ export function recordFilterDate(
   records: InsuranceRecord[],
 ): string | undefined {
   if (key === 'paidDate') {
+    if (record.kind === 'policies') {
+      return records
+        .filter(
+          (invoice) =>
+            invoice.kind === 'invoices' &&
+            invoice.items?.some(
+              (item) =>
+                (item.type === 'POLICY' || item.type === 'RENEWAL') &&
+                item.referenceId === record.id,
+            ),
+        )
+        .map((invoice) => recordFilterDate(invoice, 'paidDate', records))
+        .filter((date): date is string => !!date && date <= DEMO_DATE)
+        .sort()[0];
+    }
     if (record.kind !== 'invoices' || recordStatus(record, records) !== 'Paid') return undefined;
     const payments = [...(record.payments ?? [])].sort((a, b) =>
       a.createdDate.localeCompare(b.createdDate),

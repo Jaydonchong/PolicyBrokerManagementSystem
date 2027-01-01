@@ -74,6 +74,58 @@ describe('Policy dashboard workloads', () => {
     ]);
   });
 
+  it('finds unissued policies fully paid at least the selected number of days ago', () => {
+    const records: InsuranceRecord[] = [
+      { id: 'pending', kind: 'policies', name: 'Pending', reference: 'P1' },
+      { id: 'recent', kind: 'policies', name: 'Recent', reference: 'P2' },
+      { id: 'partial', kind: 'policies', name: 'Partial', reference: 'P3' },
+      {
+        id: 'issued',
+        kind: 'policies',
+        name: 'Issued',
+        reference: 'P4',
+        issuingDate: '2026-12-05',
+      },
+      ...['pending', 'recent', 'partial', 'issued'].map((id, index): InsuranceRecord => ({
+        id: 'invoice-' + id,
+        kind: 'invoices',
+        name: 'Invoice',
+        reference: 'I' + index,
+        amount: 100,
+        items: [
+          {
+            id: 'item-' + id,
+            type: 'POLICY',
+            referenceId: id,
+            description: '',
+            quantity: 1,
+            unitPrice: 100,
+          },
+        ],
+        payments: [
+          {
+            id: 'payment-' + id,
+            reference: 'PAY',
+            remarks: '',
+            amount: id === 'partial' ? 50 : 100,
+            paidBy: 'Customer',
+            createdDate: id === 'recent' ? '2026-12-03' : '2026-12-02',
+            createdBy: 'user',
+          },
+        ],
+      })),
+    ];
+    const filters = dashboardPolicyFilters('2026-12-01', '2026-12-31', 30, ['Renewable'], 15);
+    expect(policyDashboardRows(records, filters.paidPending).map((record) => record.id)).toEqual([
+      'pending',
+    ]);
+    const query = new URL(policyDashboardUrl(filters.paidPending), 'https://example.test')
+      .searchParams;
+    expect(
+      policyDashboardRows(records, recordFiltersFromParams(query)).map((record) => record.id),
+    ).toEqual(['pending']);
+  });
+
   it('uses the selected month and counts issues on each day', () => {
     expect(currentMonthRange()).toEqual({ from: '2026-12-01', to: '2026-12-31' });
     expect(dailyPolicyIssues(policies, '2026-12-01', '2026-12-03')).toEqual([

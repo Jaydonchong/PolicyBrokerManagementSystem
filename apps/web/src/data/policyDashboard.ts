@@ -24,6 +24,7 @@ export function dashboardPolicyFilters(
   to: string,
   days: number,
   renewable: string[],
+  paidDays = 15,
 ) {
   const issued = policyFilters();
   issued.ranges.issuingDate = { from, to };
@@ -54,7 +55,19 @@ export function dashboardPolicyFilters(
     issued: false,
     createdBefore: offsetDate(DEMO_DATE, -14),
   };
-  return { issued, effective, expiring: expiry(30), expired, workload: expiry(days), pending };
+  const paidPending: RecordFilterState = {
+    selections: { status: ['Created'] },
+    ranges: { paidDate: { from: null, to: offsetDate(DEMO_DATE, -paidDays) } },
+  };
+  return {
+    issued,
+    effective,
+    expiring: expiry(30),
+    expired,
+    workload: expiry(days),
+    pending,
+    paidPending,
+  };
 }
 
 export function policyDashboardRows(records: InsuranceRecord[], filters: RecordFilterState) {

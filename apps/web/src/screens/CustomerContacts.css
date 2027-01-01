@@ -35,7 +35,7 @@
     var(--contact-header-height) + 5 * var(--contact-row-height) + var(--contact-footer-height)
   );
   overflow: auto;
-  padding: 0 2px;
+  padding: 0 2px 0 var(--contact-star-gutter);
 }
 
 .contact-table {
@@ -66,13 +66,18 @@
 }
 
 .contact-table th:first-child {
-  width: calc(24% + var(--contact-star-gutter));
-  padding-left: calc(6px + var(--contact-star-gutter));
-  background: linear-gradient(
-    to right,
-    var(--q-paper) var(--contact-star-gutter),
-    var(--q-soft) var(--contact-star-gutter)
-  );
+  width: 24%;
+}
+
+.contact-table th:first-child::before,
+.contact-table tfoot td::before {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: var(--contact-star-gutter);
+  height: calc(100% + 1px);
+  background: var(--q-paper);
+  content: '';
 }
 
 .contact-table th:nth-child(2) {
@@ -170,7 +175,6 @@
 
 .contact-name-cell {
   position: relative;
-  padding-left: calc(6px + var(--contact-star-gutter));
   line-height: var(--contact-name-line-height);
   font-weight: 700;
 }
@@ -191,7 +195,7 @@
 .contact-primary-star {
   position: absolute;
   top: 50%;
-  left: 2px;
+  right: calc(100% + 2px);
   transform: translateY(-50%);
 }
 

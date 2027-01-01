@@ -159,6 +159,7 @@ export interface PrototypeData {
   expandedSamplesSeeded?: boolean;
   policyLifecycleSamplesSeeded?: boolean;
   upcomingEndorsementSamplesSeeded?: boolean;
+  paidPolicySamplesSeeded?: boolean;
   endorsementStateMaterialized?: boolean;
   optionValues: OptionValues;
   insuranceClassColors?: InsuranceClassColors;

@@ -857,6 +857,65 @@ export function createExpandedSamples(): {
     });
   }
 
+  for (const [index, [name, createdDate, paidDate]] of [
+    ['Peninsula cold storage cover', '2026-11-29', '2026-12-01'],
+    ['Borneo coastal cargo cover', '2026-11-28', '2026-11-30'],
+    ['Kencana equipment cover', '2026-11-14', '2026-11-16'],
+    ['Terra freight cover', '2026-11-13', '2026-11-15'],
+    ['Eastport marine equipment cover', '2026-10-15', '2026-10-17'],
+  ].entries()) {
+    const amount = 3200 + index * 400;
+    const policy = add({
+      id: sampleId(230 + index),
+      kind: 'policies',
+      name,
+      reference: 'POL-' + String(129 + index),
+      insuranceClass: index === 2 ? 'Car' : 'Marine',
+      customerId: customerRecords[index].id,
+      companyId: companies[index % 2].id,
+      supplierId: supplierRecords[index % 2].id,
+      createdDate,
+      createdBy: users[index % users.length],
+      renewable: 'Renewable',
+      effectiveDate: '2026-12-22',
+      expiryDate: '2027-12-21',
+    });
+    const paid = add({
+      id: sampleId(950 + index),
+      kind: 'invoices',
+      name: name + ' invoice',
+      reference: 'INV-2026-' + String(200 + index),
+      customerId: policy.customerId,
+      companyId: policy.companyId,
+      createdDate,
+      issuingDate: createdDate,
+      createdBy: policy.createdBy,
+      amount,
+      items: [
+        {
+          id: 'sample-paid-policy-item-' + index,
+          type: 'POLICY',
+          referenceId: policy.id,
+          description: name,
+          quantity: 1,
+          unitPrice: amount,
+        },
+      ],
+      payments: [
+        {
+          id: 'sample-paid-policy-payment-' + index,
+          reference: 'PAY-2026-' + String(200 + index),
+          remarks: 'Bank transfer',
+          amount,
+          paidBy: customerRecords[index].name,
+          createdDate: paidDate,
+          createdBy: users[index % users.length],
+        },
+      ],
+    });
+    event(paid, paidDate, 'Payment created', { details: paid.payments![0].reference });
+  }
+
   auditEvents.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   return { records, auditEvents };
 }
@@ -870,7 +929,8 @@ export function addExpandedSamples(data: PrototypeData): PrototypeData {
   if (
     (data.expandedSamplesSeeded &&
       data.policyLifecycleSamplesSeeded &&
-      data.upcomingEndorsementSamplesSeeded) ||
+      data.upcomingEndorsementSamplesSeeded &&
+      data.paidPolicySamplesSeeded) ||
     !hasOriginalPolicy
   )
     return data;
@@ -880,12 +940,14 @@ export function addExpandedSamples(data: PrototypeData): PrototypeData {
     [222, 223, 224, 225, 622, 623, 624, 625, 822, 823, 824, 825].map(sampleId),
   );
   const upcomingIds = new Set([226, 227, 450, 451, 452].map(sampleId));
+  const paidPolicyIds = new Set([230, 231, 232, 233, 234, 950, 951, 952, 953, 954].map(sampleId));
   const additions = expanded.records.filter(
     (record) =>
       !existingIds.has(record.id) &&
       (!data.expandedSamplesSeeded ||
         (!data.policyLifecycleSamplesSeeded && lifecycleIds.has(record.id)) ||
-        (!data.upcomingEndorsementSamplesSeeded && upcomingIds.has(record.id))),
+        (!data.upcomingEndorsementSamplesSeeded && upcomingIds.has(record.id)) ||
+        (!data.paidPolicySamplesSeeded && paidPolicyIds.has(record.id))),
   );
   const addedIds = new Set(additions.map((record) => record.id));
   return {
@@ -893,6 +955,7 @@ export function addExpandedSamples(data: PrototypeData): PrototypeData {
     expandedSamplesSeeded: true,
     policyLifecycleSamplesSeeded: true,
     upcomingEndorsementSamplesSeeded: true,
+    paidPolicySamplesSeeded: true,
     records: [...data.records, ...additions],
     auditEvents: [
       ...expanded.auditEvents.filter((event) => addedIds.has(event.resourceId)),

@@ -556,6 +556,7 @@ export function createSeedData(): PrototypeData {
     expandedSamplesSeeded: true,
     policyLifecycleSamplesSeeded: true,
     upcomingEndorsementSamplesSeeded: true,
+    paidPolicySamplesSeeded: true,
     additionalUsersSeeded: true,
     optionValues: defaultOptionValues(),
     followUpOptions: ['Follow up next year', 'Waiting for client', 'Not proceeding'],

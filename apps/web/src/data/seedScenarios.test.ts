@@ -4,6 +4,57 @@ import { invoiceTotal } from './invoiceAmounts';
 import { invoiceItemKinds, policyRenewalStatus, recordStatus, type InsuranceRecord } from './model';
 import { loadPrototypeData } from './storage';
 import { policySnapshot } from './policyEndorsements';
+import { dashboardPolicyFilters, policyDashboardRows } from './policyDashboard';
+
+it('shows the requested paid policies awaiting issue at each dashboard threshold', () => {
+  const { records } = createSeedData();
+  const counts = [15, 30, 60].map((days) => {
+    const filters = dashboardPolicyFilters('2026-12-01', '2026-12-31', 30, [], days);
+    return policyDashboardRows(records, filters.paidPending).length;
+  });
+  expect(counts).toEqual([5, 3, 1]);
+});
+
+it('adds paid policy samples to an existing workspace once without replacing edits', () => {
+  const data = createSeedData();
+  const removedIds = new Set(
+    data.records
+      .filter((record) => /^(POL-12[9]|POL-13[0-3]|INV-2026-20[0-4])$/.test(record.reference))
+      .map((record) => record.id),
+  );
+  data.records = data.records.filter((record) => !removedIds.has(record.id));
+  data.auditEvents = data.auditEvents?.filter((event) => !removedIds.has(event.resourceId));
+  delete data.paidPolicySamplesSeeded;
+  const original = data.records.find((record) => record.reference === 'CUST-001')!;
+  original.name = 'Edited customer';
+  let stored = JSON.stringify(data);
+  vi.stubGlobal('localStorage', {
+    getItem: () => stored,
+    setItem: (_key: string, value: string) => {
+      stored = value;
+    },
+  });
+  try {
+    const loaded = loadPrototypeData();
+    expect(loaded.records.find((record) => record.id === original.id)?.name).toBe(
+      'Edited customer',
+    );
+    expect(loaded.records.filter((record) => removedIds.has(record.id))).toHaveLength(10);
+    const counts = [15, 30, 60].map((days) => {
+      const filters = dashboardPolicyFilters('2026-12-01', '2026-12-31', 30, [], days);
+      return policyDashboardRows(loaded.records, filters.paidPending).length;
+    });
+    expect(counts).toEqual([5, 3, 1]);
+    const sample = loaded.records.find((record) => record.reference === 'POL-129')!;
+    sample.status = 'Deleted';
+    stored = JSON.stringify(loaded);
+    expect(loadPrototypeData().records.filter((record) => record.id === sample.id)).toEqual([
+      sample,
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 it('includes policies with one and multiple upcoming endorsements', () => {
   const { records } = createSeedData();
